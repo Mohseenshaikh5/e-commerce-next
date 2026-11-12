@@ -87,3 +87,4 @@ export const adminCouponSchema = z.object({
 });
 
 export type AdminCouponFormData = z.infer<typeof adminCouponSchema>;
+

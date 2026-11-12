@@ -127,3 +127,4 @@ export function SalesChart() {
     </Card>
   );
 }
+

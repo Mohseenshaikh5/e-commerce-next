@@ -43,3 +43,4 @@ export const selectIsInWishlist = (productId: string) => (state: RootState) =>
   state.wishlist.items.some((item) => item.id === productId);
 
 export default wishlistSlice.reducer;
+

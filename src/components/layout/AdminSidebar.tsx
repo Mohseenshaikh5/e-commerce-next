@@ -101,7 +101,7 @@ export function AdminSidebar() {
                 px: 2,
                 py: 1,
                 backgroundColor: isActive ? '#FFFFFF' : 'transparent',
-                color: isActive ? '#2A1E1E' : 'rgba(255, 255, 255, 0.85)',
+                color: isActive ? '#ffd1d1ff' : 'rgba(255, 255, 255, 0.85)',
                 fontWeight: isActive ? 600 : 400,
                 '&:hover': {
                   backgroundColor: isActive

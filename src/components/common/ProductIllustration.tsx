@@ -349,3 +349,4 @@ export function ProductIllustration({
     </Box>
   );
 }
+

@@ -53,3 +53,4 @@ export function getEstimatedDeliveryDate(pincode: string): {
     isExpressAvailable: valid && (pin.startsWith('11') || pin.startsWith('40') || pin.startsWith('56')),
   };
 }
+

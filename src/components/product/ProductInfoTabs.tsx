@@ -99,3 +99,4 @@ export function ProductInfoTabs({
     </Box>
   );
 }
+

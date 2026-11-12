@@ -129,3 +129,4 @@ export const selectActiveFilterCount = (state: RootState) => {
 };
 
 export default filtersSlice.reducer;
+

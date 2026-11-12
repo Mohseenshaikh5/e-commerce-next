@@ -153,3 +153,4 @@ export function ActiveFilterChips({ totalCount }: ActiveFilterChipsProps) {
     </Box>
   );
 }
+

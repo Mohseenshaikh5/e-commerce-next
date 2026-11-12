@@ -17,3 +17,4 @@ export function Section({ children, sx, ...props }: BoxProps) {
     </Box>
   );
 }
+

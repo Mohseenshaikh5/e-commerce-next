@@ -3,3 +3,4 @@ declare module '@mui/icons-material/*' {
   const icon: SvgIconComponent;
   export default icon;
 }
+

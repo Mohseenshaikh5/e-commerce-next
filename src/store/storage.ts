@@ -20,3 +20,4 @@ const storage =
     : createNoopStorage();
 
 export default storage;
+

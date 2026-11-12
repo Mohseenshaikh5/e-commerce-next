@@ -48,3 +48,4 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
     </Box>
   );
 }
+

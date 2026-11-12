@@ -49,3 +49,4 @@ describe('ProductCard Component', () => {
     expect(screen.getByText('Add to bag')).toBeInTheDocument();
   });
 });
+

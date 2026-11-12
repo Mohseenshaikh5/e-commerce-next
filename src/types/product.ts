@@ -67,3 +67,4 @@ export interface ProductFilters {
   search?: string;
   sort?: SortOption;
 }
+

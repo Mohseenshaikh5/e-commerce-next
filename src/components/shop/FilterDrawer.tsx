@@ -49,3 +49,4 @@ export function FilterDrawer({ open, onClose }: FilterDrawerProps) {
     </Drawer>
   );
 }
+

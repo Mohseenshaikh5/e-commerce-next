@@ -33,3 +33,4 @@ export function AnnouncementBar() {
     </Box>
   );
 }
+

@@ -45,6 +45,17 @@ export function Header() {
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const isAdmin = useAppSelector(selectIsAdmin);
 
+  // Client hydration guard for persisted storage
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const displayCartCount = mounted ? cartCount : 0;
+  const displayWishlistCount = mounted ? wishlistCount : 0;
+  const displayIsAuthenticated = mounted ? isAuthenticated : false;
+  const displayIsAdmin = mounted ? isAdmin : false;
+
   // Search state
   const [searchQuery, setSearchQuery] = React.useState('');
   const [searchFocused, setSearchFocused] = React.useState(false);
@@ -266,7 +277,7 @@ export function Header() {
               },
             }}
           >
-            {isAuthenticated ? (
+            {displayIsAuthenticated ? (
               [
                 <MenuItem
                   key="account"
@@ -287,7 +298,7 @@ export function Header() {
                   My Orders
                 </MenuItem>,
                 <Divider key="div1" />,
-                isAdmin && (
+                displayIsAdmin && (
                   <MenuItem
                     key="admin"
                     onClick={() => {
@@ -334,7 +345,7 @@ export function Header() {
             }}
           >
             <Badge
-              badgeContent={wishlistCount}
+              badgeContent={displayWishlistCount}
               color="primary"
               sx={{
                 '& .MuiBadge-badge': {
@@ -360,7 +371,7 @@ export function Header() {
             }}
           >
             <Badge
-              badgeContent={cartCount}
+              badgeContent={displayCartCount}
               color="primary"
               sx={{
                 '& .MuiBadge-badge': {

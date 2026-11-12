@@ -85,3 +85,4 @@ describe('cartSlice reducer', () => {
     expect(state.appliedCoupon).toBeNull();
   });
 });
+

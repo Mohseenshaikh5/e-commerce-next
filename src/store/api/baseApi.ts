@@ -8,3 +8,4 @@ export const baseApi = createApi({
   tagTypes: ['Product', 'Order', 'Coupon', 'Review', 'Category'],
   endpoints: () => ({}),
 });
+

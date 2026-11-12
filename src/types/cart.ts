@@ -26,3 +26,4 @@ export interface CartTotals {
   amountNeededForFreeShipping: number;
   hasFreeShipping: boolean;
 }
+

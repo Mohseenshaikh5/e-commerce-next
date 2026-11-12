@@ -51,3 +51,4 @@ test.describe('E-Commerce Purchase Flow Smoke Test', () => {
     await expect(page.locator('h3')).toContainText('Thank you for your order!');
   });
 });
+

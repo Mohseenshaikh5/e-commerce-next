@@ -64,3 +64,4 @@ export const selectIsAuthenticated = (state: RootState) =>
 export const selectIsAdmin = (state: RootState) => state.auth.isAdmin;
 
 export default authSlice.reducer;
+

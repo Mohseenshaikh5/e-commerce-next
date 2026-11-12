@@ -51,6 +51,14 @@ export function ProductDetailClient({
   const dispatch = useAppDispatch();
   const isInWishlist = useAppSelector(selectIsInWishlist(product.id));
 
+  // Client hydration guard for persisted storage
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const activeInWishlist = mounted ? isInWishlist : false;
+
   // Selected shade state
   const [selectedShade, setSelectedShade] = React.useState<Shade>(
     product.shades && product.shades.length > 0
@@ -277,14 +285,14 @@ export function ProductDetailClient({
                 p: 1.5,
                 minWidth: 48,
                 minHeight: 48,
-                color: isInWishlist ? 'primary.main' : 'text.primary',
+                color: activeInWishlist ? 'primary.main' : 'text.primary',
                 '&:hover': {
                   backgroundColor: 'blushSurface',
                   color: 'primary.main',
                 },
               }}
             >
-              {isInWishlist ? <FavoriteIcon /> : <FavoriteBorderIcon />}
+              {activeInWishlist ? <FavoriteIcon /> : <FavoriteBorderIcon />}
             </IconButton>
           </Box>
 
@@ -358,3 +366,4 @@ export function ProductDetailClient({
     </PageContainer>
   );
 }
+

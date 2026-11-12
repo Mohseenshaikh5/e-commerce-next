@@ -45,6 +45,12 @@ export default function CheckoutPage() {
   const user = useAppSelector(selectAuthUser);
   const totals = useCartTotals();
 
+  // Client hydration guard for persisted storage
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const [createOrder, { isLoading }] = useCreateOrderMutation();
 
   const defaultAddress = user?.savedAddresses?.[0];
@@ -192,7 +198,9 @@ export default function CheckoutPage() {
           Checkout
         </Typography>
 
-        {items.length > 0 ? (
+        {!mounted ? (
+          <Box sx={{ minHeight: 400 }} />
+        ) : items.length > 0 ? (
           <Box component="form" onSubmit={handleSubmit(onSubmit)}>
             <Grid container spacing={{ xs: 4, lg: 5 }} alignItems="flex-start">
               {/* Left Column: 4 Checkout Steps */}
@@ -317,3 +325,4 @@ export default function CheckoutPage() {
     </Box>
   );
 }
+

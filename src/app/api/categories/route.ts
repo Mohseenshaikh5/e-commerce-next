@@ -4,3 +4,4 @@ import categoriesData from '@/data/categories.json';
 export async function GET() {
   return NextResponse.json(categoriesData);
 }
+

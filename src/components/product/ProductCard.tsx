@@ -32,6 +32,13 @@ export function ProductCard({ product }: ProductCardProps) {
   const dispatch = useAppDispatch();
   const isInWishlist = useAppSelector(selectIsInWishlist(product.id));
   const [added, setAdded] = React.useState(false);
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const activeInWishlist = mounted ? isInWishlist : false;
 
   const handleAddBag = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -146,14 +153,14 @@ export function ProductCard({ product }: ProductCardProps) {
             minWidth: 36,
             minHeight: 36,
             boxShadow: '0 2px 8px rgba(42, 30, 30, 0.08)',
-            color: isInWishlist ? 'primary.main' : 'text.primary',
+            color: activeInWishlist ? 'primary.main' : 'text.primary',
             '&:hover': {
               backgroundColor: '#FFFFFF',
               color: 'primary.main',
             },
           }}
         >
-          {isInWishlist ? (
+          {activeInWishlist ? (
             <FavoriteIcon sx={{ fontSize: 18 }} />
           ) : (
             <FavoriteBorderIcon sx={{ fontSize: 18 }} />
@@ -239,3 +246,4 @@ export function ProductCard({ product }: ProductCardProps) {
     </Card>
   );
 }
+

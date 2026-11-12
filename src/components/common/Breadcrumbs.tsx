@@ -72,3 +72,4 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
     </Box>
   );
 }
+

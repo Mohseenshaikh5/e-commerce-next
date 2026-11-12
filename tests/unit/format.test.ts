@@ -24,3 +24,4 @@ describe('format utilities', () => {
     expect(calculateDiscountPercent(600, 500)).toBe(0);
   });
 });
+

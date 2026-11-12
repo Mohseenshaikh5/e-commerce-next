@@ -38,3 +38,4 @@ export interface Coupon {
   expiresAt?: string;
   isActive: boolean;
 }
+

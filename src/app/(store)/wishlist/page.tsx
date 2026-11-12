@@ -11,7 +11,12 @@ import { useAppSelector } from '@/store/hooks';
 import { selectWishlistItems } from '@/features/wishlist/wishlistSlice';
 
 export default function WishlistPage() {
+  const [mounted, setMounted] = React.useState(false);
   const wishlistItems = useAppSelector(selectWishlistItems);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <PageContainer>
@@ -35,7 +40,9 @@ export default function WishlistPage() {
         </Typography>
       </Box>
 
-      {wishlistItems.length > 0 ? (
+      {!mounted ? (
+        <Box sx={{ minHeight: 300 }} />
+      ) : wishlistItems.length > 0 ? (
         <Grid container spacing={{ xs: 2.5, sm: 3, md: 3.5 }}>
           {wishlistItems.map((product) => (
             <Grid item key={product.id} xs={12} sm={6} md={4} lg={3}>
@@ -55,3 +62,4 @@ export default function WishlistPage() {
     </PageContainer>
   );
 }
+

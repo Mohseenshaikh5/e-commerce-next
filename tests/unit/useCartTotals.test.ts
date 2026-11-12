@@ -32,3 +32,4 @@ describe('Cart Totals Calculations', () => {
     expect(total).toBe(800);
   });
 });
+

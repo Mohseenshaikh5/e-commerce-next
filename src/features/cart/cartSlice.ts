@@ -106,3 +106,4 @@ export const selectDiscountPercent = (state: RootState) =>
   state.cart.discountPercent;
 
 export default cartSlice.reducer;
+

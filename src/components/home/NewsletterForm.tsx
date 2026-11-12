@@ -135,3 +135,4 @@ export function NewsletterForm() {
     </Box>
   );
 }
+
