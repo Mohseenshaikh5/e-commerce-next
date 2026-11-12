@@ -9,7 +9,7 @@ interface StatusChipProps extends Omit<ChipProps, 'color'> {
   status: OrderStatus | string;
 }
 
-export function StatusChip({ status, sx, ...props }: StatusChipProps) {
+export const StatusChip = React.memo(function StatusChip({ status, sx, ...props }: StatusChipProps) {
   const getStatusStyle = () => {
     switch (status) {
       case 'Pending':
@@ -58,5 +58,5 @@ export function StatusChip({ status, sx, ...props }: StatusChipProps) {
       {...props}
     />
   );
-}
+});
 

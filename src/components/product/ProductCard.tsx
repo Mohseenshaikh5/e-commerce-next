@@ -28,7 +28,7 @@ interface ProductCardProps {
   product: Product;
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export const ProductCard = React.memo(function ProductCard({ product }: ProductCardProps) {
   const dispatch = useAppDispatch();
   const isInWishlist = useAppSelector(selectIsInWishlist(product.id));
   const [added, setAdded] = React.useState(false);
@@ -110,6 +110,7 @@ export function ProductCard({ product }: ProductCardProps) {
       <Box
         component={Link}
         href={`/product/${product.slug}`}
+        prefetch={true}
         sx={{
           position: 'relative',
           backgroundColor: product.tintBg || '#F3E1DC',
@@ -188,6 +189,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <Box sx={{ mb: 2 }}>
           <Link
             href={`/product/${product.slug}`}
+            prefetch={true}
             style={{ textDecoration: 'none', color: 'inherit' }}
           >
             <Typography
@@ -245,5 +247,5 @@ export function ProductCard({ product }: ProductCardProps) {
       </CardContent>
     </Card>
   );
-}
+});
 

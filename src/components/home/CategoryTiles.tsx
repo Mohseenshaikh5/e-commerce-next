@@ -45,7 +45,7 @@ const categories = [
   },
 ];
 
-export function CategoryTiles() {
+export const CategoryTiles = React.memo(function CategoryTiles() {
   return (
     <Box sx={{ my: { xs: 5, md: 8 } }}>
       <SectionHeader
@@ -60,6 +60,7 @@ export function CategoryTiles() {
             <Card
               component={Link}
               href={`/shop/${cat.slug}`}
+              prefetch={true}
               sx={{
                 borderRadius: '24px',
                 backgroundColor: cat.tintBg,
@@ -104,5 +105,5 @@ export function CategoryTiles() {
       </Grid>
     </Box>
   );
-}
+});
 

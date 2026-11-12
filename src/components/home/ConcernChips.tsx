@@ -8,7 +8,7 @@ import { siteConfig } from '@/config/site';
 import { useAppDispatch } from '@/store/hooks';
 import { openSkinQuiz } from '@/features/ui/uiSlice';
 
-export function ConcernChips() {
+export const ConcernChips = React.memo(function ConcernChips() {
   const router = useRouter();
   const dispatch = useAppDispatch();
 
@@ -159,5 +159,5 @@ export function ConcernChips() {
       </Grid>
     </Box>
   );
-}
+});
 

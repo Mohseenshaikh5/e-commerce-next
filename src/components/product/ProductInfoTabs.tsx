@@ -11,7 +11,7 @@ interface ProductInfoTabsProps {
   shippingReturns?: string;
 }
 
-export function ProductInfoTabs({
+export const ProductInfoTabs = React.memo(function ProductInfoTabs({
   description,
   howToUse,
   ingredients,
@@ -98,5 +98,5 @@ export function ProductInfoTabs({
       </Grid>
     </Box>
   );
-}
+});
 

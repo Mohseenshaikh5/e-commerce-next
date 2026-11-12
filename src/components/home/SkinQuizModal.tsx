@@ -58,12 +58,15 @@ const questions = [
   },
 ];
 
-export function SkinQuizModal() {
+export const SkinQuizModal = React.memo(function SkinQuizModal() {
   const dispatch = useAppDispatch();
   const isOpen = useAppSelector(selectIsSkinQuizOpen);
   const { step, answers } = useAppSelector(selectSkinQuizState);
 
-  const { data: allProducts } = useGetProductsQuery();
+  // Only query products when the quiz is actively open
+  const { data: allProducts } = useGetProductsQuery(undefined, { skip: !isOpen });
+
+  if (!isOpen) return null;
 
   const currentQ = questions[step];
   const isFinished = step >= questions.length;
@@ -316,5 +319,5 @@ export function SkinQuizModal() {
       </DialogActions>
     </Dialog>
   );
-}
+});
 

@@ -27,7 +27,7 @@ import { useCartTotals } from '@/hooks/useCartTotals';
 import { formatPrice } from '@/lib/format';
 import { EmptyState } from '@/components/common/EmptyState';
 
-export function CartDrawer() {
+export const CartDrawer = React.memo(function CartDrawer() {
   const dispatch = useAppDispatch();
   const isOpen = useAppSelector(selectIsCartDrawerOpen);
   const items = useAppSelector(selectCartItems);
@@ -169,5 +169,5 @@ export function CartDrawer() {
       )}
     </Drawer>
   );
-}
+});
 

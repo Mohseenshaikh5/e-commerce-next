@@ -13,7 +13,7 @@ interface ProductGalleryProps {
   onSelectShade?: (shade: Shade) => void;
 }
 
-export function ProductGallery({
+export const ProductGallery = React.memo(function ProductGallery({
   illustrationType,
   tintBg,
   shades,
@@ -21,12 +21,10 @@ export function ProductGallery({
   onSelectShade,
 }: ProductGalleryProps) {
   // Demo gallery thumbnails: different tints and shade views
-  const tintOptions = [
-    tintBg,
-    '#EFE3D2',
-    '#E5E7DC',
-    '#F0DDE0',
-  ];
+  const tintOptions = React.useMemo(
+    () => [tintBg, '#EFE3D2', '#E5E7DC', '#F0DDE0'],
+    [tintBg]
+  );
   const [activeTintIndex, setActiveTintIndex] = React.useState(0);
 
   return (
@@ -101,5 +99,5 @@ export function ProductGallery({
       </Box>
     </Box>
   );
-}
+});
 

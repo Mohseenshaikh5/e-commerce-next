@@ -63,7 +63,7 @@ export default function OrderTrackingPage() {
           <Grid item xs={12} md={8}>
             <Card
               sx={{
-                borderRadius: 4,
+                borderRadius: 1,
                 border: '1px solid',
                 borderColor: 'divider',
                 p: { xs: 2.5, sm: 3.5 },
@@ -107,7 +107,7 @@ export default function OrderTrackingPage() {
           <Grid item xs={12} md={4}>
             <Card
               sx={{
-                borderRadius: 4,
+                borderRadius: 1,
                 border: '1px solid',
                 borderColor: 'divider',
                 p: 3,

@@ -10,7 +10,7 @@ interface ProductIllustrationProps extends BoxProps {
   color?: string;
 }
 
-export function ProductIllustration({
+export const ProductIllustration = React.memo(function ProductIllustration({
   type,
   size = 140,
   color,
@@ -348,5 +348,5 @@ export function ProductIllustration({
       {renderSvg()}
     </Box>
   );
-}
+});
 

@@ -51,7 +51,7 @@ export default function CustomerOrdersPage() {
           <Card
             key={order.id}
             sx={{
-              borderRadius: 4,
+              borderRadius: 1,
               border: '1px solid',
               borderColor: 'divider',
               p: { xs: 2.5, sm: 3.5 },

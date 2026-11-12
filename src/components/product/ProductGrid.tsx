@@ -10,7 +10,7 @@ interface ProductGridProps {
   columns?: { xs: number; sm: number; md: number; lg: number };
 }
 
-export function ProductGrid({
+export const ProductGrid = React.memo(function ProductGrid({
   products,
   columns = { xs: 12, sm: 6, md: 4, lg: 3 },
 }: ProductGridProps) {
@@ -30,5 +30,5 @@ export function ProductGrid({
       ))}
     </Grid>
   );
-}
+});
 

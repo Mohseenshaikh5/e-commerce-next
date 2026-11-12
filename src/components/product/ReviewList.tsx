@@ -22,13 +22,16 @@ interface ReviewListProps {
   onWriteReview: () => void;
 }
 
-export function ReviewList({
+export const ReviewList = React.memo(function ReviewList({
   rating,
   reviewCount,
   reviews,
   onWriteReview,
 }: ReviewListProps) {
-  const approvedReviews = reviews.filter((r) => r.status === 'approved');
+  const approvedReviews = React.useMemo(
+    () => reviews.filter((r) => r.status === 'approved'),
+    [reviews]
+  );
 
   return (
     <Box sx={{ mt: 8 }}>
@@ -86,7 +89,7 @@ export function ReviewList({
           <Grid item xs={12} md={6} key={rev.id}>
             <Card
               sx={{
-                borderRadius: 4,
+                borderRadius: 1,
                 border: '1px solid',
                 borderColor: 'divider',
                 p: { xs: 2.5, sm: 3 },
@@ -154,5 +157,5 @@ export function ReviewList({
       </Grid>
     </Box>
   );
-}
+});
 

@@ -15,7 +15,7 @@ import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import { isValidPincode, getEstimatedDeliveryDate } from '@/lib/utils';
 import { siteConfig } from '@/config/site';
 
-export function PincodeChecker() {
+export const PincodeChecker = React.memo(function PincodeChecker() {
   const [pincode, setPincode] = React.useState('');
   const [status, setStatus] = React.useState<{
     checked: boolean;
@@ -159,4 +159,4 @@ export function PincodeChecker() {
       </Box>
     </Box>
   );
-}
+});

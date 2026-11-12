@@ -53,7 +53,7 @@ export default function AccountPage() {
         <Grid item xs={12} md={6}>
           <Card
             sx={{
-              borderRadius: 4,
+              borderRadius: 1,
               border: '1px solid',
               borderColor: 'divider',
               p: 3.5,
@@ -135,7 +135,7 @@ export default function AccountPage() {
         <Grid item xs={12} md={6}>
           <Card
             sx={{
-              borderRadius: 4,
+              borderRadius: 1,
               border: '1px solid',
               borderColor: 'divider',
               p: 3.5,

@@ -11,7 +11,7 @@ interface KpiCardProps {
   actionHref: string;
 }
 
-export function KpiCard({
+export const KpiCard = React.memo(function KpiCard({
   title,
   value,
   actionText,
@@ -62,6 +62,7 @@ export function KpiCard({
       <Button
         component={Link}
         href={actionHref}
+        prefetch={true}
         sx={{
           p: 0,
           minHeight: 'auto',
@@ -81,5 +82,5 @@ export function KpiCard({
       </Button>
     </Card>
   );
-}
+});
 

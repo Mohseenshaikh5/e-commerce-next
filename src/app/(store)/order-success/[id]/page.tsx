@@ -66,7 +66,7 @@ export default function OrderSuccessPage() {
       {/* Order Summary Card */}
       <Card
         sx={{
-          borderRadius: 4,
+          borderRadius: 1,
           border: '1px solid',
           borderColor: 'divider',
           p: { xs: 3, sm: 4 },

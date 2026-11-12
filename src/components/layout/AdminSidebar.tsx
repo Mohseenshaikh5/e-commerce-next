@@ -38,7 +38,7 @@ const navItems = [
   { label: 'Settings', href: '/admin/settings', icon: <SettingsOutlinedIcon fontSize="small" /> },
 ];
 
-export function AdminSidebar() {
+export const AdminSidebar = React.memo(function AdminSidebar() {
   const pathname = usePathname();
 
   return (
@@ -95,13 +95,14 @@ export function AdminSidebar() {
               key={item.label}
               component={Link}
               href={item.href}
+              prefetch={true}
               sx={{
                 borderRadius: '12px',
                 mb: 0.75,
                 px: 2,
                 py: 1,
                 backgroundColor: isActive ? '#FFFFFF' : 'transparent',
-                color: isActive ? '#ffd1d1ff' : 'rgba(255, 255, 255, 0.85)',
+                color: isActive ? '#2A1E1E' : 'rgba(255, 255, 255, 0.85)',
                 fontWeight: isActive ? 600 : 400,
                 '&:hover': {
                   backgroundColor: isActive
@@ -123,6 +124,7 @@ export function AdminSidebar() {
                 primary={item.label}
                 primaryTypographyProps={{
                   fontSize: '0.875rem',
+                  color: isActive ? '#2A1E1E' : '#FFFFFF',
                   fontWeight: isActive ? 600 : 500,
                 }}
               />
@@ -137,6 +139,7 @@ export function AdminSidebar() {
       <Box sx={{ px: 1, pb: 1 }}>
         <Link
           href="/"
+          prefetch={true}
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -154,4 +157,4 @@ export function AdminSidebar() {
       </Box>
     </Box>
   );
-}
+});

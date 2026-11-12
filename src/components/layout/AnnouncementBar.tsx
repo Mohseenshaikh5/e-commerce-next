@@ -5,7 +5,7 @@ import { Box, Typography } from '@mui/material';
 import { siteConfig } from '@/config/site';
 import { formatPrice } from '@/lib/format';
 
-export function AnnouncementBar() {
+export const AnnouncementBar = React.memo(function AnnouncementBar() {
   const thresholdFormatted = formatPrice(siteConfig.commerce.freeShippingThreshold);
 
   return (
@@ -32,5 +32,5 @@ export function AnnouncementBar() {
       </Typography>
     </Box>
   );
-}
+});
 

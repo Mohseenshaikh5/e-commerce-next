@@ -30,7 +30,7 @@ const trustItems = [
   },
 ];
 
-export function TrustStrip() {
+export const TrustStrip = React.memo(function TrustStrip() {
   return (
     <Box
       sx={{
@@ -91,4 +91,4 @@ export function TrustStrip() {
       </Grid>
     </Box>
   );
-}
+});

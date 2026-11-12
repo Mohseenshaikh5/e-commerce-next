@@ -12,7 +12,7 @@ interface SectionHeaderProps {
   align?: 'left' | 'center';
 }
 
-export function SectionHeader({
+export const SectionHeader = React.memo(function SectionHeader({
   title,
   subtitle,
   actionText,
@@ -60,6 +60,7 @@ export function SectionHeader({
         <Button
           component={Link}
           href={actionHref}
+          prefetch={true}
           sx={{
             mt: { xs: 1.5, sm: 0 },
             p: 0,
@@ -79,5 +80,5 @@ export function SectionHeader({
       )}
     </Box>
   );
-}
+});
 

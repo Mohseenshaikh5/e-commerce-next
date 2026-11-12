@@ -5,7 +5,7 @@ import { Box, Container, Grid, Typography, Divider } from '@mui/material';
 import Link from 'next/link';
 import { siteConfig } from '@/config/site';
 
-export function Footer() {
+export const Footer = React.memo(function Footer() {
   return (
     <Box
       component="footer"
@@ -21,7 +21,7 @@ export function Footer() {
         <Grid container spacing={{ xs: 4, md: 6 }}>
           {/* Brand Info */}
           <Grid item xs={12} md={4}>
-            <Link href="/" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <Link href="/" prefetch={true} style={{ textDecoration: 'none', color: 'inherit' }}>
               <Typography
                 variant="h4"
                 sx={{
@@ -67,6 +67,7 @@ export function Footer() {
                 <Box component="li" key={link.label} sx={{ mb: 1.25 }}>
                   <Link
                     href={link.href}
+                    prefetch={true}
                     style={{ textDecoration: 'none' }}
                   >
                     <Typography
@@ -201,5 +202,5 @@ export function Footer() {
       </Container>
     </Box>
   );
-}
+});
 

@@ -208,7 +208,7 @@ export default function CheckoutPage() {
                 {/* Step 1: Your Bag */}
                 <Card
                   sx={{
-                    borderRadius: 4,
+                    borderRadius: 1,
                     border: '1px solid',
                     borderColor: 'divider',
                     p: { xs: 2.5, sm: 3.5 },

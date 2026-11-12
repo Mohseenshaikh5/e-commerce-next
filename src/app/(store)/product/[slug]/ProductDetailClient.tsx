@@ -17,6 +17,7 @@ import { Review } from '@/types/user';
 import { PageContainer } from '@/components/common/PageContainer';
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { PriceTag } from '@/components/common/PriceTag';
+import dynamic from 'next/dynamic';
 import { RatingStars } from '@/components/common/RatingStars';
 import { QuantityStepper } from '@/components/common/QuantityStepper';
 import { ProductGallery } from '@/components/product/ProductGallery';
@@ -24,9 +25,14 @@ import { ShadeSelector } from '@/components/product/ShadeSelector';
 import { PincodeChecker } from '@/components/product/PincodeChecker';
 import { ProductInfoTabs } from '@/components/product/ProductInfoTabs';
 import { ReviewList } from '@/components/product/ReviewList';
-import { ReviewForm } from '@/components/product/ReviewForm';
 import { ProductGrid } from '@/components/product/ProductGrid';
 import { SectionHeader } from '@/components/common/SectionHeader';
+
+// Code-split write review modal
+const ReviewForm = dynamic(
+  () => import('@/components/product/ReviewForm').then((m) => m.ReviewForm),
+  { ssr: false }
+);
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { addToCart } from '@/features/cart/cartSlice';
 import {

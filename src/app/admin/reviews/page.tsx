@@ -69,7 +69,7 @@ export default function AdminReviewsPage() {
 
       <Card
         sx={{
-          borderRadius: 4,
+          borderRadius: 1,
           border: '1px solid',
           borderColor: 'divider',
           p: 3,
@@ -99,7 +99,7 @@ export default function AdminReviewsPage() {
             <Grid item xs={12} md={6} key={rev.id}>
               <Card
                 sx={{
-                  borderRadius: 3,
+                  borderRadius: 1,
                   border: '1px solid',
                   borderColor: 'divider',
                   p: 2.5,

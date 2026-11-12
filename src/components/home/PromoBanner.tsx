@@ -9,7 +9,7 @@ import { siteConfig } from '@/config/site';
 import { useAppDispatch } from '@/store/hooks';
 import { showNotification } from '@/features/ui/uiSlice';
 
-export function PromoBanner() {
+export const PromoBanner = React.memo(function PromoBanner() {
   const dispatch = useAppDispatch();
   const [copied, setCopied] = React.useState(false);
 
@@ -129,6 +129,7 @@ export function PromoBanner() {
         <Button
           component={Link}
           href="/shop"
+          prefetch={true}
           variant="contained"
           sx={{
             borderRadius: '999px',
@@ -147,5 +148,5 @@ export function PromoBanner() {
       </Box>
     </Card>
   );
-}
+});
 

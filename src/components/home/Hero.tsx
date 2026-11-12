@@ -7,7 +7,7 @@ import { ProductIllustration } from '@/components/common/ProductIllustration';
 import { useAppDispatch } from '@/store/hooks';
 import { openSkinQuiz } from '@/features/ui/uiSlice';
 
-export function Hero() {
+export const Hero = React.memo(function Hero() {
   const dispatch = useAppDispatch();
 
   return (
@@ -67,6 +67,7 @@ export function Hero() {
             <Button
               component={Link}
               href="/shop?sort=popularity"
+              prefetch={true}
               variant="contained"
               color="primary"
               size="large"
@@ -174,5 +175,5 @@ export function Hero() {
       </Grid>
     </Box>
   );
-}
+});
 

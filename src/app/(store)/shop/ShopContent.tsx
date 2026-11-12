@@ -44,7 +44,9 @@ export function ShopContent({
   const [mobileFilterOpen, setMobileFilterOpen] = React.useState(false);
   const [displayCount, setDisplayCount] = React.useState(9);
 
-  // Sync initial query params into Redux filters
+  const filters = useAppSelector(selectFilters);
+
+  // Sync initial query params into Redux filters without redundant dispatches
   React.useEffect(() => {
     const cat = searchParams.get('category') || initialCategory;
     const concern = searchParams.get('concerns');
@@ -52,17 +54,29 @@ export function ShopContent({
     const onOffer = searchParams.get('sale') === 'true';
 
     const updates: any = {};
-    if (cat) updates.categories = [cat];
-    if (concern) updates.concerns = [concern];
-    if (search) updates.search = search;
-    if (onOffer) updates.onOfferOnly = true;
+    let hasDiff = false;
 
-    if (Object.keys(updates).length > 0) {
+    if (cat && (!filters.categories.includes(cat) || filters.categories.length !== 1)) {
+      updates.categories = [cat];
+      hasDiff = true;
+    }
+    if (concern && (!filters.concerns.includes(concern) || filters.concerns.length !== 1)) {
+      updates.concerns = [concern];
+      hasDiff = true;
+    }
+    if (search !== null && search !== filters.search) {
+      updates.search = search;
+      hasDiff = true;
+    }
+    if (onOffer !== Boolean(filters.onOfferOnly)) {
+      updates.onOfferOnly = onOffer;
+      hasDiff = true;
+    }
+
+    if (hasDiff) {
       dispatch(setFiltersFromParams(updates));
     }
-  }, [searchParams, initialCategory, dispatch]);
-
-  const filters = useAppSelector(selectFilters);
+  }, [searchParams, initialCategory, dispatch, filters.categories, filters.concerns, filters.search, filters.onOfferOnly]);
 
   // Query products with active filters
   const { data, isLoading } = useGetProductsQuery({
@@ -78,16 +92,19 @@ export function ShopContent({
     sort: filters.sort,
   });
 
-  const allProducts = data?.items || [];
-  const visibleProducts = allProducts.slice(0, displayCount);
+  const allProducts = React.useMemo(() => data?.items || [], [data?.items]);
+  const visibleProducts = React.useMemo(() => allProducts.slice(0, displayCount), [allProducts, displayCount]);
   const totalCount = allProducts.length;
   const hasMore = displayCount < totalCount;
 
   // Dynamic breadcrumb
-  const breadcrumbItems = [
-    { label: 'Shop', href: '/shop' },
-    ...(initialCategory ? [{ label: categoryTitle }] : []),
-  ];
+  const breadcrumbItems = React.useMemo(
+    () => [
+      { label: 'Shop', href: '/shop' },
+      ...(initialCategory ? [{ label: categoryTitle }] : []),
+    ],
+    [initialCategory, categoryTitle]
+  );
 
   return (
     <PageContainer>

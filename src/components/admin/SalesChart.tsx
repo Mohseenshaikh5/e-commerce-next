@@ -13,7 +13,7 @@ const salesData = [
   { day: 'Sun', revenue: 18000, label: '₹18k' },
 ];
 
-export function SalesChart() {
+export const SalesChart = React.memo(function SalesChart() {
   const maxRevenue = 20000;
 
   return (
@@ -126,5 +126,5 @@ export function SalesChart() {
       </Box>
     </Card>
   );
-}
+});
 

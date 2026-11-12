@@ -6,7 +6,7 @@ import { useAppDispatch } from '@/store/hooks';
 import { showNotification } from '@/features/ui/uiSlice';
 import { siteConfig } from '@/config/site';
 
-export function NewsletterForm() {
+export const NewsletterForm = React.memo(function NewsletterForm() {
   const dispatch = useAppDispatch();
   const [email, setEmail] = React.useState('');
   const [submitted, setSubmitted] = React.useState(false);
@@ -134,5 +134,5 @@ export function NewsletterForm() {
       </Box>
     </Box>
   );
-}
+});
 

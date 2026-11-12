@@ -55,7 +55,7 @@ export default function AdminContentPage() {
 
       <Card
         sx={{
-          borderRadius: 4,
+          borderRadius: 1,
           border: '1px solid',
           borderColor: 'divider',
           p: 4,

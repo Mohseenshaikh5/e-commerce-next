@@ -20,7 +20,7 @@ import {
 } from '@/features/ui/uiSlice';
 import { siteConfig } from '@/config/site';
 
-export function MobileNavDrawer() {
+export const MobileNavDrawer = React.memo(function MobileNavDrawer() {
   const dispatch = useAppDispatch();
   const isOpen = useAppSelector(selectIsMobileNavOpen);
 
@@ -71,6 +71,7 @@ export function MobileNavDrawer() {
             key={link.label}
             component={Link}
             href={link.href}
+            prefetch={true}
             onClick={handleClose}
             sx={{
               borderRadius: 2,
@@ -90,19 +91,19 @@ export function MobileNavDrawer() {
         ACCOUNT
       </Typography>
       <List disablePadding dense>
-        <ListItemButton component={Link} href="/account" onClick={handleClose}>
+        <ListItemButton component={Link} href="/account" prefetch={true} onClick={handleClose}>
           <ListItemText primary="My Account" />
         </ListItemButton>
-        <ListItemButton component={Link} href="/account/orders" onClick={handleClose}>
+        <ListItemButton component={Link} href="/account/orders" prefetch={true} onClick={handleClose}>
           <ListItemText primary="Order History" />
         </ListItemButton>
-        <ListItemButton component={Link} href="/wishlist" onClick={handleClose}>
+        <ListItemButton component={Link} href="/wishlist" prefetch={true} onClick={handleClose}>
           <ListItemText primary="Wishlist" />
         </ListItemButton>
-        <ListItemButton component={Link} href="/admin" onClick={handleClose}>
+        <ListItemButton component={Link} href="/admin" prefetch={true} onClick={handleClose}>
           <ListItemText primary="Admin Dashboard" sx={{ color: 'primary.main', fontWeight: 600 }} />
         </ListItemButton>
       </List>
     </Drawer>
   );
-}
+});

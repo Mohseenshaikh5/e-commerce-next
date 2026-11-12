@@ -37,7 +37,7 @@ import { useGetProductsQuery } from '@/store/api/productsApi';
 import { useDebounce } from '@/hooks/useDebounce';
 import { formatPrice } from '@/lib/format';
 
-export function Header() {
+export const Header = React.memo(function Header() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const cartCount = useAppSelector(selectCartItemCount);
@@ -116,7 +116,7 @@ export function Header() {
             <MenuIcon />
           </IconButton>
 
-          <Link href="/" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <Link href="/" prefetch={true} style={{ textDecoration: 'none', color: 'inherit' }}>
             <Typography
               variant="h4"
               component="span"
@@ -147,6 +147,7 @@ export function Header() {
             <Link
               key={link.label}
               href={link.href}
+              prefetch={true}
               style={{
                 textDecoration: 'none',
               }}
@@ -336,6 +337,7 @@ export function Header() {
           <IconButton
             component={Link}
             href="/wishlist"
+            prefetch={true}
             aria-label="Wishlist"
             sx={{
               color: 'text.primary',
@@ -388,4 +390,4 @@ export function Header() {
       </Toolbar>
     </AppBar>
   );
-}
+});

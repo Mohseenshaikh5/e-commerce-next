@@ -5,11 +5,11 @@ import { Snackbar, Alert } from '@mui/material';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectNotification, closeNotification } from '@/features/ui/uiSlice';
 
-export function GlobalToast() {
+export const GlobalToast = React.memo(function GlobalToast() {
   const dispatch = useAppDispatch();
   const notification = useAppSelector(selectNotification);
 
-  if (!notification) return null;
+  if (!notification || !notification.open) return null;
 
   return (
     <Snackbar
@@ -32,5 +32,5 @@ export function GlobalToast() {
       </Alert>
     </Snackbar>
   );
-}
+});
 

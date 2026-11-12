@@ -29,7 +29,7 @@ interface DataTableProps {
   showActions?: boolean;
 }
 
-export function DataTable({
+export const DataTable = React.memo(function DataTable({
   orders,
   title = 'Recent orders',
   showActions = true,
@@ -311,5 +311,5 @@ export function DataTable({
       </Dialog>
     </Card>
   );
-}
+});
 

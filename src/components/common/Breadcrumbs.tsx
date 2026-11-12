@@ -14,14 +14,14 @@ interface BreadcrumbsProps {
   items: BreadcrumbItem[];
 }
 
-export function Breadcrumbs({ items }: BreadcrumbsProps) {
+export const Breadcrumbs = React.memo(function Breadcrumbs({ items }: BreadcrumbsProps) {
   return (
     <Box sx={{ mb: 3 }}>
       <MuiBreadcrumbs
         separator={<NavigateNextIcon sx={{ fontSize: 16, color: 'text.secondary' }} />}
         aria-label="breadcrumb"
       >
-        <Link href="/" style={{ textDecoration: 'none', color: 'inherit' }}>
+        <Link href="/" prefetch={true} style={{ textDecoration: 'none', color: 'inherit' }}>
           <Typography
             variant="body2"
             sx={{
@@ -54,6 +54,7 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
             <Link
               key={item.label}
               href={item.href}
+              prefetch={true}
               style={{ textDecoration: 'none', color: 'inherit' }}
             >
               <Typography
@@ -71,5 +72,5 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
       </MuiBreadcrumbs>
     </Box>
   );
-}
+});
 
