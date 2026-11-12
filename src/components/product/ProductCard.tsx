@@ -115,7 +115,7 @@ export const ProductCard = React.memo(function ProductCard({ product }: ProductC
         prefetch={true}
         sx={{
           position: 'relative',
-          backgroundColor: product.tintBg || '#F3E1DC',
+          // backgroundColor: product.tintBg || '#F3E1DC',
           height: 240,
           display: 'flex',
           alignItems: 'center',

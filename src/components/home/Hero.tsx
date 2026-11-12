@@ -25,7 +25,9 @@ export const Hero = React.memo(function Hero() {
         py: { xs: 4, sm: 6, md: 8 },
       }}
     >
-      <Grid container spacing={{ xs: 4, md: 6 }} alignItems="center">
+      <Grid container
+        spacing={{ xs: 4, md: 6 }}
+        alignItems="center">
         {/* Left Column: Headlines & CTAs */}
         <Grid item xs={12} md={6}>
           <Typography

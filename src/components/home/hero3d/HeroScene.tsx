@@ -100,7 +100,7 @@ export function HeroScene({ config = hero3dConfig, sx }: HeroSceneProps) {
         height: '100%',
         aspectRatio: '1 / 0.92',
         minHeight: { xs: 360, sm: 420, md: 480 },
-        backgroundColor: 'blushSurface',
+        backgroundColor: 'transparent',
         borderRadius: { xs: 5, md: 7 },
         position: 'relative',
         overflow: 'hidden',
@@ -111,19 +111,6 @@ export function HeroScene({ config = hero3dConfig, sx }: HeroSceneProps) {
         ...sx,
       }}
     >
-      {/* Decorative Blush backdrop circle */}
-      <Box
-        sx={{
-          position: 'absolute',
-          width: '78%',
-          height: '78%',
-          borderRadius: '50%',
-          backgroundColor:
-            theme.palette.tokens?.tints?.softPink || 'rgba(240, 221, 224, 0.65)',
-          pointerEvents: 'none',
-        }}
-      />
-
       {/* 3D WebGL Canvas */}
       <Canvas
         camera={{ position: [0, 0.35, 5.2], fov: 42 }}
@@ -226,3 +213,4 @@ export function HeroScene({ config = hero3dConfig, sx }: HeroSceneProps) {
     </Box>
   );
 }
+

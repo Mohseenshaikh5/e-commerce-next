@@ -21,7 +21,7 @@ export const Hero3DFallback: React.FC<Hero3DFallbackProps> = React.memo(
           height: '100%',
           aspectRatio: '1 / 0.92',
           minHeight: { xs: 360, sm: 420, md: 480 },
-          backgroundColor: 'blushSurface',
+          backgroundColor: 'transparent',
           borderRadius: { xs: 5, md: 7 },
           display: 'flex',
           alignItems: 'center',
@@ -32,17 +32,6 @@ export const Hero3DFallback: React.FC<Hero3DFallbackProps> = React.memo(
           ...sx,
         }}
       >
-        {/* Soft decorative circular backdrop */}
-        <Box
-          sx={{
-            position: 'absolute',
-            width: '78%',
-            height: '78%',
-            borderRadius: '50%',
-            backgroundColor: theme.palette.tokens?.tints?.softPink || 'rgba(240, 221, 224, 0.65)',
-          }}
-        />
-
         {/* Static Illustration Cluster */}
         <Box
           sx={{
@@ -88,3 +77,4 @@ export const Hero3DFallback: React.FC<Hero3DFallbackProps> = React.memo(
     );
   }
 );
+

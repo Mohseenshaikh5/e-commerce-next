@@ -129,3 +129,4 @@ export const hero3dConfig: Hero3DConfig = {
     dpr: [1, 1.5],
   },
 };
+

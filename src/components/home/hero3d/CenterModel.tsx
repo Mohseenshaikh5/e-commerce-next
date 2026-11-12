@@ -36,14 +36,14 @@ function ProceduralBottle({
       <mesh position={[0, -0.1, 0]}>
         <cylinderGeometry args={[0.55, 0.55, 1.25, 48, 1, false]} />
         <meshPhysicalMaterial
-          color={glassColor}
-          transmission={0.65}
-          opacity={1}
+          color="#FFF5F2"
+          transmission={0.35}
+          opacity={0.95}
           transparent
-          roughness={0.12}
+          roughness={0.08}
           ior={1.45}
-          thickness={1.2}
-          reflectivity={0.9}
+          thickness={0.8}
+          reflectivity={0.6}
         />
       </mesh>
 
@@ -51,24 +51,24 @@ function ProceduralBottle({
       <mesh position={[0, -0.725, 0]}>
         <cylinderGeometry args={[0.55, 0.48, 0.12, 48]} />
         <meshPhysicalMaterial
-          color={glassColor}
-          transmission={0.65}
-          opacity={1}
+          color="#FFF5F2"
+          transmission={0.35}
+          opacity={0.95}
           transparent
-          roughness={0.15}
+          roughness={0.12}
           ior={1.45}
         />
       </mesh>
 
       {/* 3. Liquid Interior (Rose serum) */}
       <mesh position={[0, -0.18, 0]}>
-        <cylinderGeometry args={[0.44, 0.44, 0.95, 36]} />
+        <cylinderGeometry args={[0.46, 0.46, 0.98, 36]} />
         <meshStandardMaterial
           color={roseColor}
-          roughness={0.25}
-          metalness={0.1}
+          roughness={0.2}
+          metalness={0.05}
           transparent
-          opacity={0.88}
+          opacity={0.95}
         />
       </mesh>
 
@@ -76,9 +76,9 @@ function ProceduralBottle({
       <mesh position={[0, 0.58, 0]}>
         <cylinderGeometry args={[0.3, 0.55, 0.18, 48]} />
         <meshPhysicalMaterial
-          color={glassColor}
-          transmission={0.65}
-          roughness={0.15}
+          color="#FFF5F2"
+          transmission={0.35}
+          roughness={0.1}
           transparent
         />
       </mesh>
@@ -241,3 +241,4 @@ export function CenterModel({
     </group>
   );
 }
+
