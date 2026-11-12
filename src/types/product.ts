@@ -35,6 +35,7 @@ export interface Product {
   rating: number;
   reviewCount: number;
   badge?: ProductBadge;
+  image?: string;
   tintBg: string;
   illustrationType: ProductIllustrationType;
   shades?: Shade[];

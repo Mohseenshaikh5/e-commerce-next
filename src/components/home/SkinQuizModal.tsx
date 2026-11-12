@@ -257,7 +257,7 @@ export const SkinQuizModal = React.memo(function SkinQuizModal() {
                       flexShrink: 0,
                     }}
                   >
-                    <ProductIllustration type={prod.illustrationType} size={40} />
+                    <ProductIllustration type={prod.illustrationType} image={prod.image} alt={prod.name} size={44} />
                   </Box>
 
                   <Box sx={{ flexGrow: 1 }}>

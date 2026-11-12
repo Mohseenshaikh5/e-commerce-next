@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Box, Typography, Button } from '@mui/material';
 import Link from 'next/link';
+import Image from 'next/image';
 import { CartItem } from '@/types/cart';
 import { formatPrice } from '@/lib/format';
 import { QuantityStepper } from '@/components/common/QuantityStepper';
@@ -46,13 +47,28 @@ export function CartItemRow({
           justifyContent: 'center',
           flexShrink: 0,
           textDecoration: 'none',
+          position: 'relative',
+          overflow: 'hidden',
+          p: 0.5,
         }}
       >
-        <ProductIllustration
-          type={item.illustrationType}
-          size={compact ? 44 : 54}
-          color={item.shade?.hex}
-        />
+        {item.image ? (
+          <Box sx={{ position: 'relative', width: '85%', height: '85%' }}>
+            <Image
+              src={item.image}
+              alt={item.name}
+              fill
+              sizes="80px"
+              style={{ objectFit: 'contain' }}
+            />
+          </Box>
+        ) : (
+          <ProductIllustration
+            type={item.illustrationType}
+            size={compact ? 44 : 54}
+            color={item.shade?.hex}
+          />
+        )}
       </Box>
 
       {/* Product Details */}

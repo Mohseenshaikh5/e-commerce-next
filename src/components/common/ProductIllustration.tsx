@@ -2,21 +2,52 @@
 
 import * as React from 'react';
 import { Box, BoxProps } from '@mui/material';
+import Image from 'next/image';
 import { ProductIllustrationType } from '@/types/product';
 
 interface ProductIllustrationProps extends BoxProps {
   type: ProductIllustrationType | string;
   size?: number | string;
   color?: string;
+  image?: string;
+  alt?: string;
 }
 
 export const ProductIllustration = React.memo(function ProductIllustration({
   type,
   size = 140,
   color,
+  image,
+  alt,
   sx,
   ...props
 }: ProductIllustrationProps) {
+  if (image) {
+    return (
+      <Box
+        sx={{
+          width: size,
+          height: size,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          position: 'relative',
+          filter: 'drop-shadow(0px 8px 16px rgba(42, 30, 30, 0.08))',
+          transition: 'transform 0.3s ease',
+          ...sx,
+        }}
+        {...props}
+      >
+        <Image
+          src={image}
+          alt={alt || type}
+          fill
+          sizes={`${typeof size === 'number' ? size * 2 : 280}px`}
+          style={{ objectFit: 'contain' }}
+        />
+      </Box>
+    );
+  }
   const renderSvg = () => {
     switch (type) {
       case 'lipstick':

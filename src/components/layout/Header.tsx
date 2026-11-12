@@ -219,7 +219,7 @@ export const Header = React.memo(function Header() {
                   left: 0,
                   right: 0,
                   zIndex: 1200,
-                  borderRadius: 3,
+                  borderRadius: 1,
                   overflow: 'hidden',
                   maxHeight: 320,
                   overflowY: 'auto',
@@ -271,7 +271,7 @@ export const Header = React.memo(function Header() {
             onClose={() => setUserMenuAnchor(null)}
             PaperProps={{
               sx: {
-                borderRadius: 3,
+                borderRadius: 1,
                 mt: 1,
                 minWidth: 200,
                 boxShadow: '0 8px 30px rgba(42, 30, 30, 0.1)',

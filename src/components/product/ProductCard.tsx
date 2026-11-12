@@ -13,6 +13,7 @@ import {
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Product } from '@/types/product';
 import { PriceTag } from '@/components/common/PriceTag';
 import { ProductIllustration } from '@/components/common/ProductIllustration';
@@ -58,6 +59,7 @@ export const ProductCard = React.memo(function ProductCard({ product }: ProductC
         quantity: 1,
         subtitle: product.subtitle,
         illustrationType: product.illustrationType,
+        image: product.image,
         tintBg: product.tintBg,
       })
     );
@@ -168,12 +170,49 @@ export const ProductCard = React.memo(function ProductCard({ product }: ProductC
           )}
         </IconButton>
 
-        {/* Illustration */}
-        <ProductIllustration
-          type={product.illustrationType}
-          size={130}
-          color={product.shades?.[0]?.hex}
-        />
+        {/* Product Visual (Image or Illustration) */}
+        {product.image ? (
+          <Box
+            sx={{
+              position: 'relative',
+              width: '100%',
+              height: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              p: 2,
+            }}
+          >
+            <Box
+              sx={{
+                position: 'relative',
+                width: 175,
+                height: 175,
+                transition: 'transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                '&:hover': {
+                  transform: 'scale(1.07)',
+                },
+              }}
+            >
+              <Image
+                src={product.image}
+                alt={product.name}
+                fill
+                sizes="(max-width: 600px) 100vw, (max-width: 960px) 50vw, 25vw"
+                style={{
+                  objectFit: 'contain',
+                }}
+                priority={Boolean(product.isBestseller)}
+              />
+            </Box>
+          </Box>
+        ) : (
+          <ProductIllustration
+            type={product.illustrationType}
+            size={130}
+            color={product.shades?.[0]?.hex}
+          />
+        )}
       </Box>
 
       {/* Card Content & Details */}

@@ -19,23 +19,69 @@
     "tintBg": "#F3E1DC",
     "illustrationType": "lipstick",
     "shades": [
-      { "id": "sh-rosewood", "name": "Rosewood", "hex": "#84303F", "inStock": true },
-      { "id": "sh-brick-red", "name": "Brick Red", "hex": "#A73D31", "inStock": true },
-      { "id": "sh-nude-pink", "name": "Nude Pink", "hex": "#C97064", "inStock": true },
-      { "id": "sh-berry-bliss", "name": "Berry Bliss", "hex": "#6C273B", "inStock": true },
-      { "id": "sh-plum-wine", "name": "Plum Wine", "hex": "#4D1F2F", "inStock": true },
-      { "id": "sh-cinnamon", "name": "Cinnamon", "hex": "#8A4638", "inStock": true },
-      { "id": "sh-coral-sunset", "name": "Coral Sunset", "hex": "#D15D4D", "inStock": true },
-      { "id": "sh-ruby-red", "name": "Ruby Red", "hex": "#AF1B2D", "inStock": true }
+      {
+        "id": "sh-rosewood",
+        "name": "Rosewood",
+        "hex": "#84303F",
+        "inStock": true
+      },
+      {
+        "id": "sh-brick-red",
+        "name": "Brick Red",
+        "hex": "#A73D31",
+        "inStock": true
+      },
+      {
+        "id": "sh-nude-pink",
+        "name": "Nude Pink",
+        "hex": "#C97064",
+        "inStock": true
+      },
+      {
+        "id": "sh-berry-bliss",
+        "name": "Berry Bliss",
+        "hex": "#6C273B",
+        "inStock": true
+      },
+      {
+        "id": "sh-plum-wine",
+        "name": "Plum Wine",
+        "hex": "#4D1F2F",
+        "inStock": true
+      },
+      {
+        "id": "sh-cinnamon",
+        "name": "Cinnamon",
+        "hex": "#8A4638",
+        "inStock": true
+      },
+      {
+        "id": "sh-coral-sunset",
+        "name": "Coral Sunset",
+        "hex": "#D15D4D",
+        "inStock": true
+      },
+      {
+        "id": "sh-ruby-red",
+        "name": "Ruby Red",
+        "hex": "#AF1B2D",
+        "inStock": true
+      }
     ],
     "concerns": [],
-    "skinTypes": ["Oily", "Dry", "Combination", "Sensitive"],
+    "skinTypes": [
+      "Oily",
+      "Dry",
+      "Combination",
+      "Sensitive"
+    ],
     "inStock": true,
     "stockCount": 4,
     "onOffer": true,
     "isBestseller": true,
     "isNew": false,
-    "weightOrVolume": "3.5 g"
+    "weightOrVolume": "3.5 g",
+    "image": "/images/products/01_velvet_matte_lipstick.png"
   },
   {
     "id": "prod-2",
@@ -56,14 +102,23 @@
     "badge": "Bestseller",
     "tintBg": "#EFE3D2",
     "illustrationType": "serum",
-    "concerns": ["Dullness", "Dark spots"],
-    "skinTypes": ["Oily", "Dry", "Combination", "Sensitive"],
+    "concerns": [
+      "Dullness",
+      "Dark spots"
+    ],
+    "skinTypes": [
+      "Oily",
+      "Dry",
+      "Combination",
+      "Sensitive"
+    ],
     "inStock": true,
     "stockCount": 18,
     "onOffer": true,
     "isBestseller": true,
     "isNew": false,
-    "weightOrVolume": "30 ml"
+    "weightOrVolume": "30 ml",
+    "image": "/images/products/02_vitamin_c_brightening_serum.png"
   },
   {
     "id": "prod-3",
@@ -84,14 +139,23 @@
     "badge": "New",
     "tintBg": "#E5E7DC",
     "illustrationType": "cream",
-    "concerns": ["Dryness", "Dullness"],
-    "skinTypes": ["Oily", "Dry", "Combination", "Sensitive"],
+    "concerns": [
+      "Dryness",
+      "Dullness"
+    ],
+    "skinTypes": [
+      "Oily",
+      "Dry",
+      "Combination",
+      "Sensitive"
+    ],
     "inStock": true,
     "stockCount": 5,
     "onOffer": false,
     "isBestseller": false,
     "isNew": true,
-    "weightOrVolume": "50 g"
+    "weightOrVolume": "50 g",
+    "image": "/images/products/03_hydra_gel_moisturiser.png"
   },
   {
     "id": "prod-4",
@@ -112,14 +176,22 @@
     "badge": "Bestseller",
     "tintBg": "#F0DDE0",
     "illustrationType": "sunscreen",
-    "concerns": ["Sun protection"],
-    "skinTypes": ["Oily", "Dry", "Combination", "Sensitive"],
+    "concerns": [
+      "Sun protection"
+    ],
+    "skinTypes": [
+      "Oily",
+      "Dry",
+      "Combination",
+      "Sensitive"
+    ],
     "inStock": true,
     "stockCount": 22,
     "onOffer": true,
     "isBestseller": true,
     "isNew": false,
-    "weightOrVolume": "50 ml"
+    "weightOrVolume": "50 ml",
+    "image": "/images/products/04_daily_sunscreen_spf50.png"
   },
   {
     "id": "prod-5",
@@ -140,14 +212,21 @@
     "badge": "Sale",
     "tintBg": "#F3E1DC",
     "illustrationType": "serum",
-    "concerns": ["Acne and blemishes", "Dark spots"],
-    "skinTypes": ["Oily", "Combination"],
+    "concerns": [
+      "Acne and blemishes",
+      "Dark spots"
+    ],
+    "skinTypes": [
+      "Oily",
+      "Combination"
+    ],
     "inStock": true,
     "stockCount": 14,
     "onOffer": true,
     "isBestseller": false,
     "isNew": false,
-    "weightOrVolume": "30 ml"
+    "weightOrVolume": "30 ml",
+    "image": "/images/products/05_niacinamide_serum.png"
   },
   {
     "id": "prod-6",
@@ -169,19 +248,45 @@
     "tintBg": "#F0DDE0",
     "illustrationType": "blush",
     "shades": [
-      { "id": "sh-coral", "name": "Coral", "hex": "#E07A5F", "inStock": true },
-      { "id": "sh-dusty-rose", "name": "Dusty Rose", "hex": "#C46D75", "inStock": true },
-      { "id": "sh-peach", "name": "Peach", "hex": "#F4A261", "inStock": true },
-      { "id": "sh-berry", "name": "Berry", "hex": "#9B2226", "inStock": true }
+      {
+        "id": "sh-coral",
+        "name": "Coral",
+        "hex": "#E07A5F",
+        "inStock": true
+      },
+      {
+        "id": "sh-dusty-rose",
+        "name": "Dusty Rose",
+        "hex": "#C46D75",
+        "inStock": true
+      },
+      {
+        "id": "sh-peach",
+        "name": "Peach",
+        "hex": "#F4A261",
+        "inStock": true
+      },
+      {
+        "id": "sh-berry",
+        "name": "Berry",
+        "hex": "#9B2226",
+        "inStock": true
+      }
     ],
     "concerns": [],
-    "skinTypes": ["Oily", "Dry", "Combination", "Sensitive"],
+    "skinTypes": [
+      "Oily",
+      "Dry",
+      "Combination",
+      "Sensitive"
+    ],
     "inStock": true,
     "stockCount": 2,
     "onOffer": false,
     "isBestseller": false,
     "isNew": true,
-    "weightOrVolume": "6 g"
+    "weightOrVolume": "6 g",
+    "image": "/images/products/06_rose_cream_blush.png"
   },
   {
     "id": "prod-7",
@@ -202,14 +307,23 @@
     "badge": "Sale",
     "tintBg": "#E5E7DC",
     "illustrationType": "cleanser",
-    "concerns": ["Acne and blemishes", "Sensitive skin"],
-    "skinTypes": ["Oily", "Dry", "Combination", "Sensitive"],
+    "concerns": [
+      "Acne and blemishes",
+      "Sensitive skin"
+    ],
+    "skinTypes": [
+      "Oily",
+      "Dry",
+      "Combination",
+      "Sensitive"
+    ],
     "inStock": true,
     "stockCount": 16,
     "onOffer": true,
     "isBestseller": false,
     "isNew": false,
-    "weightOrVolume": "100 ml"
+    "weightOrVolume": "100 ml",
+    "image": "/images/products/07_gentle_foaming_cleanser.png"
   },
   {
     "id": "prod-8",
@@ -231,21 +345,59 @@
     "tintBg": "#EAD9CF",
     "illustrationType": "lipstick",
     "shades": [
-      { "id": "sh-cherry", "name": "Cherry", "hex": "#B7094C", "inStock": true },
-      { "id": "sh-rose", "name": "Rose", "hex": "#C77DFF", "inStock": true },
-      { "id": "sh-peach", "name": "Peach", "hex": "#FFA69E", "inStock": true },
-      { "id": "sh-berry", "name": "Berry", "hex": "#89023E", "inStock": true },
-      { "id": "sh-bare", "name": "Bare", "hex": "#DDB892", "inStock": true },
-      { "id": "sh-plum", "name": "Plum", "hex": "#5A189A", "inStock": true }
+      {
+        "id": "sh-cherry",
+        "name": "Cherry",
+        "hex": "#B7094C",
+        "inStock": true
+      },
+      {
+        "id": "sh-rose",
+        "name": "Rose",
+        "hex": "#C77DFF",
+        "inStock": true
+      },
+      {
+        "id": "sh-peach",
+        "name": "Peach",
+        "hex": "#FFA69E",
+        "inStock": true
+      },
+      {
+        "id": "sh-berry",
+        "name": "Berry",
+        "hex": "#89023E",
+        "inStock": true
+      },
+      {
+        "id": "sh-bare",
+        "name": "Bare",
+        "hex": "#DDB892",
+        "inStock": true
+      },
+      {
+        "id": "sh-plum",
+        "name": "Plum",
+        "hex": "#5A189A",
+        "inStock": true
+      }
     ],
-    "concerns": ["Dryness"],
-    "skinTypes": ["Oily", "Dry", "Combination", "Sensitive"],
+    "concerns": [
+      "Dryness"
+    ],
+    "skinTypes": [
+      "Oily",
+      "Dry",
+      "Combination",
+      "Sensitive"
+    ],
     "inStock": true,
     "stockCount": 25,
     "onOffer": false,
     "isBestseller": false,
     "isNew": true,
-    "weightOrVolume": "4 g"
+    "weightOrVolume": "4 g",
+    "image": "/images/products/08_tinted_lip_balm.png"
   },
   {
     "id": "prod-9",
@@ -266,14 +418,21 @@
     "badge": "Sale",
     "tintBg": "#EFE3D2",
     "illustrationType": "serum",
-    "concerns": ["Fine lines", "Dullness"],
-    "skinTypes": ["Dry", "Combination"],
+    "concerns": [
+      "Fine lines",
+      "Dullness"
+    ],
+    "skinTypes": [
+      "Dry",
+      "Combination"
+    ],
     "inStock": true,
     "stockCount": 3,
     "onOffer": true,
     "isBestseller": false,
     "isNew": false,
-    "weightOrVolume": "30 ml"
+    "weightOrVolume": "30 ml",
+    "image": "/images/products/09_retinol_night_serum.png"
   },
   {
     "id": "prod-10",
@@ -294,14 +453,22 @@
     "badge": "Bestseller",
     "tintBg": "#E5E7DC",
     "illustrationType": "serum",
-    "concerns": ["Sensitive skin", "Dryness"],
-    "skinTypes": ["Sensitive", "Dry", "Combination"],
+    "concerns": [
+      "Sensitive skin",
+      "Dryness"
+    ],
+    "skinTypes": [
+      "Sensitive",
+      "Dry",
+      "Combination"
+    ],
     "inStock": true,
     "stockCount": 19,
     "onOffer": false,
     "isBestseller": true,
     "isNew": false,
-    "weightOrVolume": "150 ml"
+    "weightOrVolume": "150 ml",
+    "image": "/images/products/10_calming_centella_toner.png"
   },
   {
     "id": "prod-11",
@@ -322,14 +489,17 @@
     "badge": "New",
     "tintBg": "#EAD9CF",
     "illustrationType": "haircare",
-    "concerns": ["Dryness"],
+    "concerns": [
+      "Dryness"
+    ],
     "skinTypes": [],
     "inStock": true,
     "stockCount": 11,
     "onOffer": true,
     "isBestseller": false,
     "isNew": true,
-    "weightOrVolume": "100 ml"
+    "weightOrVolume": "100 ml",
+    "image": "/images/products/11_silk_nourish_hair_oil.png"
   },
   {
     "id": "prod-12",
@@ -357,7 +527,7 @@
     "onOffer": false,
     "isBestseller": true,
     "isNew": false,
-    "weightOrVolume": "50 ml"
+    "weightOrVolume": "50 ml",
+    "image": "/images/products/12_golden_bloom_perfume.png"
   }
 ]
-

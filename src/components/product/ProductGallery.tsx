@@ -2,12 +2,15 @@
 
 import * as React from 'react';
 import { Box } from '@mui/material';
+import Image from 'next/image';
 import { ProductIllustration } from '@/components/common/ProductIllustration';
 import { ProductIllustrationType, Shade } from '@/types/product';
 
 interface ProductGalleryProps {
   illustrationType: ProductIllustrationType;
   tintBg: string;
+  image?: string;
+  name?: string;
   shades?: Shade[];
   selectedShade?: Shade;
   onSelectShade?: (shade: Shade) => void;
@@ -16,6 +19,8 @@ interface ProductGalleryProps {
 export const ProductGallery = React.memo(function ProductGallery({
   illustrationType,
   tintBg,
+  image,
+  name,
   shades,
   selectedShade,
   onSelectShade,
@@ -39,18 +44,44 @@ export const ProductGallery = React.memo(function ProductGallery({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          p: { xs: 4, sm: 6 },
+          p: { xs: 3, sm: 5 },
           transition: 'background-color 0.3s ease',
+          position: 'relative',
+          overflow: 'hidden',
         }}
       >
-        <ProductIllustration
-          type={illustrationType}
-          size={240}
-          color={selectedShade?.hex}
-          sx={{
-            filter: 'drop-shadow(0 16px 32px rgba(42, 30, 30, 0.12))',
-          }}
-        />
+        {image ? (
+          <Box
+            sx={{
+              position: 'relative',
+              width: '85%',
+              height: '85%',
+              filter: 'drop-shadow(0 20px 30px rgba(42, 30, 30, 0.12))',
+              transition: 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)',
+              '&:hover': {
+                transform: 'scale(1.05)',
+              },
+            }}
+          >
+            <Image
+              src={image}
+              alt={name || 'Product visual'}
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
+              style={{ objectFit: 'contain' }}
+              priority
+            />
+          </Box>
+        ) : (
+          <ProductIllustration
+            type={illustrationType}
+            size={240}
+            color={selectedShade?.hex}
+            sx={{
+              filter: 'drop-shadow(0 16px 32px rgba(42, 30, 30, 0.12))',
+            }}
+          />
+        )}
       </Box>
 
       {/* Thumbnail Strip (Page 6 visual reference) */}
@@ -70,8 +101,8 @@ export const ProductGallery = React.memo(function ProductGallery({
               key={idx}
               onClick={() => setActiveTintIndex(idx)}
               sx={{
-                width: { xs: 60, sm: 76 },
-                height: { xs: 60, sm: 76 },
+                width: { xs: 64, sm: 80 },
+                height: { xs: 64, sm: 80 },
                 borderRadius: 3,
                 backgroundColor: tint,
                 border: '2px solid',
@@ -82,17 +113,30 @@ export const ProductGallery = React.memo(function ProductGallery({
                 justifyContent: 'center',
                 p: 1,
                 flexShrink: 0,
+                position: 'relative',
                 transition: 'border-color 0.2s ease, transform 0.2s ease',
                 '&:hover': {
                   transform: 'scale(1.04)',
                 },
               }}
             >
-              <ProductIllustration
-                type={illustrationType}
-                size={idx === 0 ? 36 : 28}
-                color={selectedShade?.hex}
-              />
+              {image ? (
+                <Box sx={{ position: 'relative', width: '80%', height: '80%' }}>
+                  <Image
+                    src={image}
+                    alt=""
+                    fill
+                    sizes="80px"
+                    style={{ objectFit: 'contain' }}
+                  />
+                </Box>
+              ) : (
+                <ProductIllustration
+                  type={illustrationType}
+                  size={idx === 0 ? 36 : 28}
+                  color={selectedShade?.hex}
+                />
+              )}
             </Box>
           );
         })}

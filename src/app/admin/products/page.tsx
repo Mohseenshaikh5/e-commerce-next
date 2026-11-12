@@ -16,6 +16,7 @@ import {
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useGetProductsQuery } from '@/store/api/productsApi';
 import { formatPrice } from '@/lib/format';
 import { ProductIllustration } from '@/components/common/ProductIllustration';
@@ -102,9 +103,24 @@ export default function AdminProductsPage() {
                           alignItems: 'center',
                           justifyContent: 'center',
                           flexShrink: 0,
+                          position: 'relative',
+                          overflow: 'hidden',
+                          p: 0.5,
                         }}
                       >
-                        <ProductIllustration type={p.illustrationType} size={30} />
+                        {p.image ? (
+                          <Box sx={{ position: 'relative', width: '85%', height: '85%' }}>
+                            <Image
+                              src={p.image}
+                              alt={p.name}
+                              fill
+                              sizes="44px"
+                              style={{ objectFit: 'contain' }}
+                            />
+                          </Box>
+                        ) : (
+                          <ProductIllustration type={p.illustrationType} size={30} />
+                        )}
                       </Box>
                       <Box>
                         <Typography variant="body2" sx={{ fontWeight: 600 }}>

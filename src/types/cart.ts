@@ -11,6 +11,7 @@ export interface CartItem {
   quantity: number;
   subtitle?: string;
   illustrationType: ProductIllustrationType;
+  image?: string;
   tintBg: string;
 }
 

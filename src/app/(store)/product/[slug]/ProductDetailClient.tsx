@@ -102,6 +102,7 @@ export function ProductDetailClient({
         quantity,
         subtitle: product.subtitle,
         illustrationType: product.illustrationType,
+        image: product.image,
         tintBg: product.tintBg,
       })
     );
@@ -146,6 +147,8 @@ export function ProductDetailClient({
           <ProductGallery
             illustrationType={product.illustrationType}
             tintBg={product.tintBg}
+            image={product.image}
+            name={product.name}
             shades={product.shades}
             selectedShade={selectedShade}
             onSelectShade={setSelectedShade}
