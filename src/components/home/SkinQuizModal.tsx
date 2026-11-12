@@ -66,6 +66,25 @@ export const SkinQuizModal = React.memo(function SkinQuizModal() {
   // Only query products when the quiz is actively open
   const { data: allProducts } = useGetProductsQuery(undefined, { skip: !isOpen });
 
+  // Matched recommendations
+  const matchedProducts = React.useMemo(() => {
+    if (!allProducts?.items) return [];
+    const items = allProducts.items;
+    const concern = answers.concerns?.[0] || (answers as any).concern;
+    const skinType = answers.skinType;
+
+    let filtered = items.filter((p) => {
+      if (concern && p.concerns.includes(concern)) return true;
+      if (skinType && p.skinTypes.includes(skinType)) return true;
+      return false;
+    });
+
+    if (filtered.length === 0) {
+      filtered = items.slice(0, 3);
+    }
+    return filtered.slice(0, 3);
+  }, [allProducts, answers]);
+
   if (!isOpen) return null;
 
   const currentQ = questions[step];
@@ -90,25 +109,6 @@ export const SkinQuizModal = React.memo(function SkinQuizModal() {
   const handleClose = () => {
     dispatch(closeSkinQuiz());
   };
-
-  // Matched recommendations
-  const matchedProducts = React.useMemo(() => {
-    if (!allProducts?.items) return [];
-    const items = allProducts.items;
-    const concern = answers.concerns?.[0] || (answers as any).concern;
-    const skinType = answers.skinType;
-
-    let filtered = items.filter((p) => {
-      if (concern && p.concerns.includes(concern)) return true;
-      if (skinType && p.skinTypes.includes(skinType)) return true;
-      return false;
-    });
-
-    if (filtered.length === 0) {
-      filtered = items.slice(0, 3);
-    }
-    return filtered.slice(0, 3);
-  }, [allProducts, answers]);
 
   const handleAddRoutineToCart = () => {
     matchedProducts.forEach((prod) => {

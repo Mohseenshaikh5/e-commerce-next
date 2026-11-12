@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { ThemeProvider } from '@mui/material/styles';
 import { theme } from '@/theme/theme';
@@ -35,7 +35,7 @@ describe('ProductCard Component', () => {
   it('renders product details and badge correctly', () => {
     const store = makeStore();
 
-    render(
+    const { getByText } = render(
       <Provider store={store}>
         <ThemeProvider theme={theme}>
           <ProductCard product={mockProduct} />
@@ -43,10 +43,10 @@ describe('ProductCard Component', () => {
       </Provider>
     );
 
-    expect(screen.getByText('Hydrating Glow Serum')).toBeInTheDocument();
-    expect(screen.getByText('30 ml')).toBeInTheDocument();
-    expect(screen.getByText('Bestseller')).toBeInTheDocument();
-    expect(screen.getByText('Add to bag')).toBeInTheDocument();
+    expect(getByText('Hydrating Glow Serum')).toBeInTheDocument();
+    expect(getByText('30 ml')).toBeInTheDocument();
+    expect(getByText('Bestseller')).toBeInTheDocument();
+    expect(getByText('Add to bag')).toBeInTheDocument();
   });
 });
 

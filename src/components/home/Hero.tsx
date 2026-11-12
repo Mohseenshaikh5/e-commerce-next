@@ -1,11 +1,20 @@
 'use client';
 
 import * as React from 'react';
+import dynamic from 'next/dynamic';
 import { Box, Typography, Button, Grid, Stack } from '@mui/material';
 import Link from 'next/link';
-import { ProductIllustration } from '@/components/common/ProductIllustration';
 import { useAppDispatch } from '@/store/hooks';
 import { openSkinQuiz } from '@/features/ui/uiSlice';
+import { Hero3DFallback } from './hero3d/Hero3DFallback';
+
+const HeroScene = dynamic(
+  () => import('./hero3d/HeroScene').then((mod) => mod.HeroScene),
+  {
+    ssr: false,
+    loading: () => <Hero3DFallback />,
+  }
+);
 
 export const Hero = React.memo(function Hero() {
   const dispatch = useAppDispatch();
@@ -102,78 +111,11 @@ export const Hero = React.memo(function Hero() {
           </Stack>
         </Grid>
 
-        {/* Right Column: Hero Visual Illustration Box */}
+        {/* Right Column: 3D Interactive Hero Scene */}
         <Grid item xs={12} md={6}>
-          <Box
-            sx={{
-              width: '100%',
-              aspectRatio: '1 / 0.92',
-              backgroundColor: 'blushSurface', // #F3E1DC
-              borderRadius: { xs: 5, md: 7 },
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              position: 'relative',
-              p: { xs: 3, md: 5 },
-              overflow: 'hidden',
-            }}
-          >
-            {/* Soft decorative circular backdrop */}
-            <Box
-              sx={{
-                position: 'absolute',
-                width: '78%',
-                height: '78%',
-                borderRadius: '50%',
-                backgroundColor: 'rgba(240, 221, 224, 0.65)',
-              }}
-            />
-
-            {/* Illustration Cluster: Serum + Lipstick + Cream Jar */}
-            <Box
-              sx={{
-                position: 'relative',
-                display: 'flex',
-                alignItems: 'flex-end',
-                justifyContent: 'center',
-                gap: { xs: 1.5, sm: 3 },
-                zIndex: 1,
-              }}
-            >
-              {/* Serum Bottle */}
-              <ProductIllustration
-                type="serum"
-                size={140}
-                sx={{
-                  transform: 'translateY(-10px)',
-                  filter: 'drop-shadow(0 14px 24px rgba(42, 30, 30, 0.1))',
-                }}
-              />
-
-              {/* Lipstick */}
-              <ProductIllustration
-                type="lipstick"
-                size={170}
-                color="#B5485D"
-                sx={{
-                  filter: 'drop-shadow(0 18px 28px rgba(42, 30, 30, 0.15))',
-                }}
-              />
-
-              {/* Cream Jar */}
-              <ProductIllustration
-                type="cream"
-                size={130}
-                sx={{
-                  transform: 'translateY(15px)',
-                  filter: 'drop-shadow(0 12px 20px rgba(42, 30, 30, 0.1))',
-                }}
-              />
-            </Box>
-          </Box>
+          <HeroScene />
         </Grid>
       </Grid>
     </Box>
   );
 });
-

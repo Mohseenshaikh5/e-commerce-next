@@ -120,7 +120,8 @@ export const ProductCard = React.memo(function ProductCard({ product }: ProductC
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          p: 3,
+          p: 0,
+          overflow: 'hidden',
           textDecoration: 'none',
         }}
       >
@@ -133,6 +134,7 @@ export const ProductCard = React.memo(function ProductCard({ product }: ProductC
               position: 'absolute',
               top: 14,
               left: 14,
+              zIndex: 2,
               backgroundColor: '#FFFFFF',
               color: 'text.primary',
               fontWeight: 600,
@@ -152,6 +154,7 @@ export const ProductCard = React.memo(function ProductCard({ product }: ProductC
             position: 'absolute',
             top: 10,
             right: 10,
+            zIndex: 2,
             backgroundColor: '#FFFFFF',
             minWidth: 36,
             minHeight: 36,
@@ -180,17 +183,17 @@ export const ProductCard = React.memo(function ProductCard({ product }: ProductC
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              p: 2,
+              p: 0,
             }}
           >
             <Box
               sx={{
                 position: 'relative',
-                width: 175,
-                height: 175,
+                width: '100%',
+                height: '100%',
                 transition: 'transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)',
                 '&:hover': {
-                  transform: 'scale(1.07)',
+                  transform: 'scale(1.05)',
                 },
               }}
             >
@@ -201,6 +204,7 @@ export const ProductCard = React.memo(function ProductCard({ product }: ProductC
                 sizes="(max-width: 600px) 100vw, (max-width: 960px) 50vw, 25vw"
                 style={{
                   objectFit: 'contain',
+                  objectPosition: 'center',
                 }}
                 priority={Boolean(product.isBestseller)}
               />
