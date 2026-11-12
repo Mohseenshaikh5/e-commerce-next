@@ -1,0 +1,62 @@
+[
+  {
+    "id": "rev-1",
+    "productId": "prod-1",
+    "productName": "Velvet Matte Lipstick",
+    "reviewerName": "Ananya R.",
+    "rating": 5,
+    "title": "Holy grail nude shade!",
+    "comment": "Rosewood is the perfect everyday nude for medium warm skin tones. Does not dry out my lips and lasts through coffee and lunch easily.",
+    "date": "2026-11-05",
+    "verifiedBuyer": true,
+    "status": "approved"
+  },
+  {
+    "id": "rev-2",
+    "productId": "prod-1",
+    "productName": "Velvet Matte Lipstick",
+    "reviewerName": "Meera K.",
+    "rating": 5,
+    "title": "Stays put without drying",
+    "comment": "I have very sensitive, chapped lips and this is one of the few matte formulas that doesn't emphasize fine lines. Super pigmented with a single swipe.",
+    "date": "2026-11-02",
+    "verifiedBuyer": true,
+    "status": "approved"
+  },
+  {
+    "id": "rev-3",
+    "productId": "prod-1",
+    "productName": "Velvet Matte Lipstick",
+    "reviewerName": "Kavita S.",
+    "rating": 5,
+    "title": "Beautiful pigment and packaging",
+    "comment": "The magnetic cap feels so luxurious and the Brick Red shade is stunning for evening wear. Will definitely buy more shades!",
+    "date": "2026-10-28",
+    "verifiedBuyer": true,
+    "status": "approved"
+  },
+  {
+    "id": "rev-4",
+    "productId": "prod-1",
+    "productName": "Velvet Matte Lipstick",
+    "reviewerName": "Tanya V.",
+    "rating": 5,
+    "title": "Review pending approval",
+    "comment": "Love the texture and feel on lips. Completely lightweight and beautiful satin finish.",
+    "date": "2026-11-12",
+    "verifiedBuyer": true,
+    "status": "pending"
+  },
+  {
+    "id": "rev-5",
+    "productId": "prod-4",
+    "productName": "Daily Sunscreen SPF 50",
+    "reviewerName": "Rhea M.",
+    "rating": 4,
+    "title": "No white cast at all",
+    "comment": "Glides on like a dream and absorbs quickly. Does not sting my eyes or make my T-zone greasy after hours in the sun.",
+    "date": "2026-11-11",
+    "verifiedBuyer": true,
+    "status": "pending"
+  }
+]

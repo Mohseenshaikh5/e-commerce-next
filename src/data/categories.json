@@ -1,0 +1,56 @@
+[
+  {
+    "id": "cat-skincare",
+    "slug": "skincare",
+    "name": "Skincare",
+    "description": "Nourishing serums, moisturisers, cleansers and targeted treatments for glowing skin.",
+    "tintBg": "#F3E1DC",
+    "illustrationType": "serum",
+    "productCount": 6
+  },
+  {
+    "id": "cat-makeup",
+    "slug": "makeup",
+    "name": "Makeup",
+    "description": "Clean, skin-first makeup designed to enhance your natural beauty.",
+    "tintBg": "#F0DDE0",
+    "illustrationType": "lipstick",
+    "productCount": 3
+  },
+  {
+    "id": "cat-suncare",
+    "slug": "sun-care",
+    "name": "Sun care",
+    "description": "Broad-spectrum SPF protection that leaves no white cast.",
+    "tintBg": "#EFE3D2",
+    "illustrationType": "sunscreen",
+    "productCount": 2
+  },
+  {
+    "id": "cat-bodycare",
+    "slug": "body-care",
+    "name": "Body care",
+    "description": "Hydrating lotions, body washes and rich restorative balms.",
+    "tintBg": "#E5E7DC",
+    "illustrationType": "cream",
+    "productCount": 2
+  },
+  {
+    "id": "cat-haircare",
+    "slug": "hair-care",
+    "name": "Hair care",
+    "description": "Strengthening oils and gentle shampoos for soft, lustrous hair.",
+    "tintBg": "#EAD9CF",
+    "illustrationType": "haircare",
+    "productCount": 2
+  },
+  {
+    "id": "cat-fragrance",
+    "slug": "fragrance",
+    "name": "Fragrance",
+    "description": "Artisanal scents crafted with botanical extracts and floral essences.",
+    "tintBg": "#F3E1DC",
+    "illustrationType": "perfume",
+    "productCount": 2
+  }
+]

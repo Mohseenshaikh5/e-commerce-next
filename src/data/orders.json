@@ -1,0 +1,247 @@
+[
+  {
+    "id": "#GL-1042",
+    "customer": {
+      "fullName": "Aisha K.",
+      "email": "aisha.k@example.com",
+      "phone": "9876543210",
+      "whatsappUpdates": true
+    },
+    "shippingAddress": {
+      "fullName": "Aisha K.",
+      "pincode": "110001",
+      "addressLine1": "Flat 402, Rosewood Apartments, Connaught Place",
+      "city": "New Delhi",
+      "state": "Delhi"
+    },
+    "items": [
+      {
+        "id": "prod-1_sh-rosewood",
+        "productId": "prod-1",
+        "name": "Velvet Matte Lipstick",
+        "slug": "velvet-matte-lipstick",
+        "price": 499,
+        "quantity": 1,
+        "shade": { "id": "sh-rosewood", "name": "Rosewood", "hex": "#84303F" },
+        "illustrationType": "lipstick",
+        "tintBg": "#F3E1DC"
+      },
+      {
+        "id": "prod-2",
+        "productId": "prod-2",
+        "name": "Vitamin C Brightening Serum",
+        "slug": "vitamin-c-brightening-serum",
+        "price": 699,
+        "quantity": 1,
+        "subtitle": "30 ml",
+        "illustrationType": "serum",
+        "tintBg": "#EFE3D2"
+      }
+    ],
+    "itemCount": 2,
+    "subtotal": 1198,
+    "discount": 0,
+    "shippingFee": 0,
+    "codFee": 0,
+    "total": 1198,
+    "paymentMethod": "upi",
+    "paymentMethodDisplay": "UPI",
+    "status": "Pending",
+    "createdAt": "2026-11-12T10:15:00Z",
+    "estimatedDelivery": "15 Nov 2026"
+  },
+  {
+    "id": "#GL-1041",
+    "customer": {
+      "fullName": "Rohan M.",
+      "email": "rohan.m@example.com",
+      "phone": "9823456789",
+      "whatsappUpdates": false
+    },
+    "shippingAddress": {
+      "fullName": "Rohan M.",
+      "pincode": "400050",
+      "addressLine1": "12 Hill Road, Bandra West",
+      "city": "Mumbai",
+      "state": "Maharashtra"
+    },
+    "items": [
+      {
+        "id": "prod-3",
+        "productId": "prod-3",
+        "name": "Hydra Gel Moisturiser",
+        "slug": "hydra-gel-moisturiser",
+        "price": 549,
+        "quantity": 1,
+        "subtitle": "50 g · all skin types",
+        "illustrationType": "cream",
+        "tintBg": "#E5E7DC"
+      }
+    ],
+    "itemCount": 1,
+    "subtotal": 549,
+    "discount": 0,
+    "shippingFee": 0,
+    "codFee": 0,
+    "total": 549,
+    "paymentMethod": "cod",
+    "paymentMethodDisplay": "Cash on delivery",
+    "status": "Shipped",
+    "createdAt": "2026-11-11T14:30:00Z",
+    "estimatedDelivery": "14 Nov 2026",
+    "trackingNumber": "DEL98213892IN"
+  },
+  {
+    "id": "#GL-1040",
+    "customer": {
+      "fullName": "Priya S.",
+      "email": "priya.s@example.com",
+      "phone": "9712345678",
+      "whatsappUpdates": true
+    },
+    "shippingAddress": {
+      "fullName": "Priya S.",
+      "pincode": "560001",
+      "addressLine1": "34 Brigade Road, Ashok Nagar",
+      "city": "Bengaluru",
+      "state": "Karnataka"
+    },
+    "items": [
+      {
+        "id": "prod-1_sh-ruby-red",
+        "productId": "prod-1",
+        "name": "Velvet Matte Lipstick",
+        "slug": "velvet-matte-lipstick",
+        "price": 499,
+        "quantity": 1,
+        "shade": { "id": "sh-ruby-red", "name": "Ruby Red", "hex": "#AF1B2D" },
+        "illustrationType": "lipstick",
+        "tintBg": "#F3E1DC"
+      },
+      {
+        "id": "prod-4",
+        "productId": "prod-4",
+        "name": "Daily Sunscreen SPF 50",
+        "slug": "daily-sunscreen-spf-50",
+        "price": 399,
+        "quantity": 1,
+        "subtitle": "50 ml",
+        "illustrationType": "sunscreen",
+        "tintBg": "#F0DDE0"
+      },
+      {
+        "id": "prod-5",
+        "productId": "prod-5",
+        "name": "Niacinamide 10% Serum",
+        "slug": "niacinamide-10-serum",
+        "price": 599,
+        "quantity": 1,
+        "subtitle": "30 ml",
+        "illustrationType": "serum",
+        "tintBg": "#F3E1DC"
+      }
+    ],
+    "itemCount": 3,
+    "subtotal": 1497,
+    "discount": 0,
+    "shippingFee": 0,
+    "codFee": 0,
+    "total": 1497,
+    "paymentMethod": "card",
+    "paymentMethodDisplay": "Card",
+    "status": "Delivered",
+    "createdAt": "2026-11-10T09:12:00Z",
+    "estimatedDelivery": "12 Nov 2026"
+  },
+  {
+    "id": "#GL-1039",
+    "customer": {
+      "fullName": "Neha P.",
+      "email": "neha.p@example.com",
+      "phone": "9612345678",
+      "whatsappUpdates": false
+    },
+    "shippingAddress": {
+      "fullName": "Neha P.",
+      "pincode": "600002",
+      "addressLine1": "8 Mount Road, Anna Salai",
+      "city": "Chennai",
+      "state": "Tamil Nadu"
+    },
+    "items": [
+      {
+        "id": "prod-4",
+        "productId": "prod-4",
+        "name": "Daily Sunscreen SPF 50",
+        "slug": "daily-sunscreen-spf-50",
+        "price": 399,
+        "quantity": 1,
+        "subtitle": "50 ml",
+        "illustrationType": "sunscreen",
+        "tintBg": "#F0DDE0"
+      }
+    ],
+    "itemCount": 1,
+    "subtotal": 399,
+    "discount": 0,
+    "shippingFee": 0,
+    "codFee": 0,
+    "total": 399,
+    "paymentMethod": "netbanking",
+    "paymentMethodDisplay": "Net banking",
+    "status": "Cancelled",
+    "createdAt": "2026-11-09T18:40:00Z",
+    "estimatedDelivery": "13 Nov 2026"
+  },
+  {
+    "id": "#GL-1038",
+    "customer": {
+      "fullName": "Imran S.",
+      "email": "imran.s@example.com",
+      "phone": "9512345678",
+      "whatsappUpdates": true
+    },
+    "shippingAddress": {
+      "fullName": "Imran S.",
+      "pincode": "500001",
+      "addressLine1": "55 Abids Circle, Station Road",
+      "city": "Hyderabad",
+      "state": "Telangana"
+    },
+    "items": [
+      {
+        "id": "prod-1_sh-cinnamon",
+        "productId": "prod-1",
+        "name": "Velvet Matte Lipstick",
+        "slug": "velvet-matte-lipstick",
+        "price": 499,
+        "quantity": 1,
+        "shade": { "id": "sh-cinnamon", "name": "Cinnamon", "hex": "#8A4638" },
+        "illustrationType": "lipstick",
+        "tintBg": "#F3E1DC"
+      },
+      {
+        "id": "prod-4",
+        "productId": "prod-4",
+        "name": "Daily Sunscreen SPF 50",
+        "slug": "daily-sunscreen-spf-50",
+        "price": 399,
+        "quantity": 1,
+        "subtitle": "50 ml",
+        "illustrationType": "sunscreen",
+        "tintBg": "#F0DDE0"
+      }
+    ],
+    "itemCount": 2,
+    "subtotal": 898,
+    "discount": 0,
+    "shippingFee": 0,
+    "codFee": 0,
+    "total": 898,
+    "paymentMethod": "upi",
+    "paymentMethodDisplay": "UPI",
+    "status": "Pending",
+    "createdAt": "2026-11-09T11:20:00Z",
+    "estimatedDelivery": "13 Nov 2026"
+  }
+]

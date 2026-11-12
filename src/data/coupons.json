@@ -1,0 +1,26 @@
+[
+  {
+    "code": "GLOW20",
+    "discountPercent": 20,
+    "maxDiscount": 500,
+    "minOrderAmount": 499,
+    "description": "20% off on your first order above ₹499",
+    "isActive": true
+  },
+  {
+    "code": "WELCOME10",
+    "discountPercent": 10,
+    "maxDiscount": 300,
+    "minOrderAmount": 299,
+    "description": "10% off on all orders above ₹299",
+    "isActive": true
+  },
+  {
+    "code": "FESTIVE15",
+    "discountPercent": 15,
+    "maxDiscount": 400,
+    "minOrderAmount": 599,
+    "description": "15% festive discount on all products",
+    "isActive": true
+  }
+]
