@@ -41,17 +41,6 @@ function ProductBillboardImage({
     }
   }, [texture]);
 
-  // Compute natural aspect ratio so product is never stretched
-  const img = texture.image as any;
-  const imgWidth = img?.width || 1;
-  const imgHeight = img?.height || 1;
-  const aspect = imgWidth / imgHeight;
-
-  // Use base target height in 3D units, scale width proportionally
-  const baseHeight = size?.[1] || 0.9;
-  const planeWidth = aspect >= 1 ? (size?.[0] || 0.85) : baseHeight * aspect;
-  const planeHeight = aspect >= 1 ? (size?.[0] || 0.85) / aspect : baseHeight;
-
   // Subtle natural self-spin / roll
   useFrame((_, delta) => {
     if (meshRef.current) {
@@ -61,11 +50,10 @@ function ProductBillboardImage({
 
   return (
     <mesh ref={meshRef}>
-      <planeGeometry args={[planeWidth, planeHeight]} />
+      <planeGeometry args={[size[0], size[1]]} />
       <meshBasicMaterial
         map={texture}
         transparent
-        alphaTest={0.01}
         opacity={opacity}
         toneMapped={false}
         depthWrite={false}
