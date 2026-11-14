@@ -115,12 +115,12 @@ export const ProductCard = React.memo(function ProductCard({ product }: ProductC
         prefetch={true}
         sx={{
           position: 'relative',
-          // backgroundColor: product.tintBg || '#F3E1DC',
+          backgroundColor: product.tintBg || '#F3E1DC',
           height: 240,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          p: 0,
+          p: 2,
           overflow: 'hidden',
           textDecoration: 'none',
         }}
@@ -183,7 +183,7 @@ export const ProductCard = React.memo(function ProductCard({ product }: ProductC
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              p: 0,
+              p: 1.5,
             }}
           >
             <Box
@@ -191,9 +191,10 @@ export const ProductCard = React.memo(function ProductCard({ product }: ProductC
                 position: 'relative',
                 width: '100%',
                 height: '100%',
+                filter: 'drop-shadow(0 10px 18px rgba(42, 30, 30, 0.08))',
                 transition: 'transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)',
                 '&:hover': {
-                  transform: 'scale(1.05)',
+                  transform: 'scale(1.06)',
                 },
               }}
             >
