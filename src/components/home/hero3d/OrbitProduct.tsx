@@ -44,13 +44,20 @@ function ProductBillboardImage({
   // Subtle natural self-spin / roll
   useFrame((_, delta) => {
     if (meshRef.current) {
-      meshRef.current.rotation.z += delta * (selfSpinSpeed * 0.35);
+      meshRef.current.rotation.z += delta * (selfSpinSpeed * 0.25);
     }
   });
 
+  // Calculate actual plane aspect ratio from texture dimensions to prevent any stretching
+  const img = texture?.image as any;
+  const aspect = (img?.width && img?.height) ? (img.width / img.height) : (size[0] / size[1]);
+  const baseH = size[1] || 0.85;
+  const planeWidth = aspect <= 1 ? baseH * aspect : (size[0] || 0.85);
+  const planeHeight = aspect <= 1 ? baseH : (size[0] || 0.85) / aspect;
+
   return (
     <mesh ref={meshRef}>
-      <planeGeometry args={[size[0], size[1]]} />
+      <planeGeometry args={[planeWidth, planeHeight]} />
       <meshBasicMaterial
         map={texture}
         transparent
@@ -58,6 +65,7 @@ function ProductBillboardImage({
         toneMapped={false}
         depthWrite={false}
         side={THREE.DoubleSide}
+        alphaTest={0.01}
       />
     </mesh>
   );
