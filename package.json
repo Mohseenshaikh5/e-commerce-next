@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "predev": "node -e \"const fs = require('fs'); if (fs.existsSync('.next/server/pages/_document.js')) { fs.rmSync('.next', { recursive: true, force: true }); console.log('Cleaned stale production cache for dev server.'); }\"",
+    "clean": "node -e \"const fs = require('fs'); if (fs.existsSync('.next')) { fs.rmSync('.next', { recursive: true, force: true }); console.log('Cleared .next cache.'); }\"",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
