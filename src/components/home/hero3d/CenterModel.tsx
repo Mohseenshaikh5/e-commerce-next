@@ -30,6 +30,52 @@ function ProceduralBottle({
   glassColor: string;
   darkColor: string;
 }) {
+  const labelTexture = React.useMemo(() => {
+    if (typeof document === 'undefined') return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 384;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    // Background: elegant ivory label
+    ctx.fillStyle = '#FCF8F5';
+    ctx.fillRect(0, 0, 512, 384);
+
+    // Subtle gold inner frame
+    ctx.strokeStyle = goldColor || '#C9A86A';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(16, 16, 480, 352);
+
+    // Brand Title: G L O W
+    ctx.fillStyle = darkColor || '#2A1E1E';
+    ctx.font = 'bold 50px serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('G L O W', 256, 135);
+
+    // Gold accent line
+    ctx.strokeStyle = goldColor || '#C9A86A';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(156, 160);
+    ctx.lineTo(356, 160);
+    ctx.stroke();
+
+    // Subtitle: RADIANCE ELIXIR
+    ctx.fillStyle = '#6E554D';
+    ctx.font = '600 20px sans-serif';
+    ctx.fillText('RADIANCE ELIXIR', 256, 205);
+
+    // Detail: 50 ML · 1.7 FL OZ
+    ctx.fillStyle = '#9C857E';
+    ctx.font = '16px sans-serif';
+    ctx.fillText('50 ML · 1.7 FL. OZ.', 256, 265);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  }, [goldColor, darkColor]);
+
   return (
     <group position={[0, 0, 0]}>
       {/* 1. Outer Glass Body (Rounded cylinder) */}
@@ -126,12 +172,20 @@ function ProceduralBottle({
       {/* 9. Minimalist Branding Label Strip */}
       <mesh position={[0, -0.05, 0.555]}>
         <planeGeometry args={[0.42, 0.32]} />
-        <meshStandardMaterial
-          color="#FFFFFF"
-          roughness={0.4}
-          transparent
-          opacity={0.95}
-        />
+        {labelTexture ? (
+          <meshBasicMaterial
+            map={labelTexture}
+            transparent
+            toneMapped={false}
+          />
+        ) : (
+          <meshStandardMaterial
+            color="#FFFFFF"
+            roughness={0.4}
+            transparent
+            opacity={0.95}
+          />
+        )}
       </mesh>
     </group>
   );
