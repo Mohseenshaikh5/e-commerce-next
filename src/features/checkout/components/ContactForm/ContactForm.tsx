@@ -10,51 +10,25 @@ import {
   Checkbox,
   Card,
 } from '@mui/material';
-import { Control, Controller, FieldErrors } from 'react-hook-form';
-import { CheckoutFormData } from '@/lib/validators';
+import { Controller } from 'react-hook-form';
+import { ContactFormProps } from './ContactForm.types';
+import {
+  stepCardSx,
+  stepHeaderSx,
+  stepNumberSx,
+  stepTitleSx,
+  inputFieldSx,
+} from './ContactForm.styles';
 
-interface ContactFormProps {
-  control: Control<CheckoutFormData>;
-  errors: FieldErrors<CheckoutFormData>;
-}
-
-export function ContactForm({ control, errors }: ContactFormProps) {
+export const ContactForm = React.memo(function ContactForm({
+  control,
+  errors,
+}: ContactFormProps) {
   return (
-    <Card
-      sx={{
-        borderRadius: 4,
-        border: '1px solid',
-        borderColor: 'divider',
-        p: { xs: 2.5, sm: 3.5 },
-        mb: 3,
-        backgroundColor: '#FFFFFF',
-      }}
-    >
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
-        <Box
-          sx={{
-            width: 28,
-            height: 28,
-            borderRadius: '50%',
-            backgroundColor: 'primary.main',
-            color: '#FFFFFF',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontWeight: 700,
-            fontSize: '0.875rem',
-          }}
-        >
-          2
-        </Box>
-        <Typography
-          variant="h5"
-          sx={{
-            fontFamily: 'var(--font-fraunces), serif',
-            fontWeight: 600,
-            fontSize: '1.375rem',
-          }}
-        >
+    <Card sx={stepCardSx}>
+      <Box sx={stepHeaderSx}>
+        <Box sx={stepNumberSx}>2</Box>
+        <Typography variant="h5" sx={stepTitleSx}>
           Contact
         </Typography>
       </Box>
@@ -76,12 +50,7 @@ export function ContactForm({ control, errors }: ContactFormProps) {
                   fullWidth
                   error={!!errors.contact?.email}
                   helperText={errors.contact?.email?.message}
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      backgroundColor: 'background.default',
-                      borderRadius: '16px',
-                    },
-                  }}
+                  sx={inputFieldSx}
                 />
               </Box>
             )}
@@ -104,12 +73,7 @@ export function ContactForm({ control, errors }: ContactFormProps) {
                   fullWidth
                   error={!!errors.contact?.mobileNumber}
                   helperText={errors.contact?.mobileNumber?.message}
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      backgroundColor: 'background.default',
-                      borderRadius: '16px',
-                    },
-                  }}
+                  sx={inputFieldSx}
                 />
               </Box>
             )}
@@ -122,9 +86,14 @@ export function ContactForm({ control, errors }: ContactFormProps) {
             control={control}
             render={({ field }) => (
               <FormControlLabel
-                control={<Checkbox checked={field.value} onChange={field.onChange} />}
+                control={
+                  <Checkbox checked={field.value} onChange={field.onChange} />
+                }
                 label={
-                  <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.875rem' }}>
+                  <Typography
+                    variant="body2"
+                    sx={{ color: 'text.secondary', fontSize: '0.875rem' }}
+                  >
                     Send order updates on WhatsApp
                   </Typography>
                 }
@@ -135,5 +104,5 @@ export function ContactForm({ control, errors }: ContactFormProps) {
       </Grid>
     </Card>
   );
-}
+});
 

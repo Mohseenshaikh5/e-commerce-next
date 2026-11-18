@@ -13,83 +13,27 @@ import {
   MenuItem,
   FormControl,
 } from '@mui/material';
-import { Control, Controller, FieldErrors } from 'react-hook-form';
-import { CheckoutFormData } from '@/lib/validators';
+import { Controller } from 'react-hook-form';
+import { AddressFormProps } from './AddressForm.types';
+import { indianStates } from './AddressForm.constants';
+import {
+  stepCardSx,
+  stepHeaderSx,
+  stepNumberSx,
+  stepTitleSx,
+  inputFieldSx,
+  selectFieldSx,
+} from './AddressForm.styles';
 
-const indianStates = [
-  'Andhra Pradesh',
-  'Arunachal Pradesh',
-  'Assam',
-  'Bihar',
-  'Chhattisgarh',
-  'Delhi',
-  'Goa',
-  'Gujarat',
-  'Haryana',
-  'Himachal Pradesh',
-  'Jharkhand',
-  'Karnataka',
-  'Kerala',
-  'Madhya Pradesh',
-  'Maharashtra',
-  'Manipur',
-  'Meghalaya',
-  'Mizoram',
-  'Nagaland',
-  'Odisha',
-  'Punjab',
-  'Rajasthan',
-  'Sikkim',
-  'Tamil Nadu',
-  'Telangana',
-  'Tripura',
-  'Uttar Pradesh',
-  'Uttarakhand',
-  'West Bengal',
-];
-
-interface AddressFormProps {
-  control: Control<CheckoutFormData>;
-  errors: FieldErrors<CheckoutFormData>;
-}
-
-export function AddressForm({ control, errors }: AddressFormProps) {
+export const AddressForm = React.memo(function AddressForm({
+  control,
+  errors,
+}: AddressFormProps) {
   return (
-    <Card
-      sx={{
-        borderRadius: 4,
-        border: '1px solid',
-        borderColor: 'divider',
-        p: { xs: 2.5, sm: 3.5 },
-        mb: 3,
-        backgroundColor: '#FFFFFF',
-      }}
-    >
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
-        <Box
-          sx={{
-            width: 28,
-            height: 28,
-            borderRadius: '50%',
-            backgroundColor: 'primary.main',
-            color: '#FFFFFF',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontWeight: 700,
-            fontSize: '0.875rem',
-          }}
-        >
-          3
-        </Box>
-        <Typography
-          variant="h5"
-          sx={{
-            fontFamily: 'var(--font-fraunces), serif',
-            fontWeight: 600,
-            fontSize: '1.375rem',
-          }}
-        >
+    <Card sx={stepCardSx}>
+      <Box sx={stepHeaderSx}>
+        <Box sx={stepNumberSx}>3</Box>
+        <Typography variant="h5" sx={stepTitleSx}>
           Delivery address
         </Typography>
       </Box>
@@ -111,12 +55,7 @@ export function AddressForm({ control, errors }: AddressFormProps) {
                   fullWidth
                   error={!!errors.shippingAddress?.fullName}
                   helperText={errors.shippingAddress?.fullName?.message}
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      backgroundColor: 'background.default',
-                      borderRadius: '16px',
-                    },
-                  }}
+                  sx={inputFieldSx}
                 />
               </Box>
             )}
@@ -143,12 +82,7 @@ export function AddressForm({ control, errors }: AddressFormProps) {
                   onChange={(e) =>
                     field.onChange(e.target.value.replace(/\D/g, '').slice(0, 6))
                   }
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      backgroundColor: 'background.default',
-                      borderRadius: '16px',
-                    },
-                  }}
+                  sx={inputFieldSx}
                 />
               </Box>
             )}
@@ -171,12 +105,7 @@ export function AddressForm({ control, errors }: AddressFormProps) {
                   fullWidth
                   error={!!errors.shippingAddress?.addressLine1}
                   helperText={errors.shippingAddress?.addressLine1?.message}
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      backgroundColor: 'background.default',
-                      borderRadius: '16px',
-                    },
-                  }}
+                  sx={inputFieldSx}
                 />
               </Box>
             )}
@@ -197,12 +126,7 @@ export function AddressForm({ control, errors }: AddressFormProps) {
                   {...field}
                   placeholder="Area, landmark"
                   fullWidth
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      backgroundColor: 'background.default',
-                      borderRadius: '16px',
-                    },
-                  }}
+                  sx={inputFieldSx}
                 />
               </Box>
             )}
@@ -225,12 +149,7 @@ export function AddressForm({ control, errors }: AddressFormProps) {
                   fullWidth
                   error={!!errors.shippingAddress?.city}
                   helperText={errors.shippingAddress?.city?.message}
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      backgroundColor: 'background.default',
-                      borderRadius: '16px',
-                    },
-                  }}
+                  sx={inputFieldSx}
                 />
               </Box>
             )}
@@ -247,17 +166,15 @@ export function AddressForm({ control, errors }: AddressFormProps) {
                 <Typography variant="body2" sx={{ mb: 0.75, fontWeight: 500 }}>
                   State
                 </Typography>
-                <FormControl fullWidth size="small" error={!!errors.shippingAddress?.state}>
+                <FormControl
+                  fullWidth
+                  size="small"
+                  error={!!errors.shippingAddress?.state}
+                >
                   <Select
                     {...field}
                     displayEmpty
-                    sx={{
-                      backgroundColor: 'background.default',
-                      borderRadius: '16px',
-                      '& .MuiSelect-select': {
-                        py: 1.1,
-                      },
-                    }}
+                    sx={selectFieldSx}
                   >
                     <MenuItem value="" disabled>
                       Select state
@@ -281,9 +198,14 @@ export function AddressForm({ control, errors }: AddressFormProps) {
             control={control}
             render={({ field }) => (
               <FormControlLabel
-                control={<Checkbox checked={field.value} onChange={field.onChange} />}
+                control={
+                  <Checkbox checked={field.value} onChange={field.onChange} />
+                }
                 label={
-                  <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.875rem' }}>
+                  <Typography
+                    variant="body2"
+                    sx={{ color: 'text.secondary', fontSize: '0.875rem' }}
+                  >
                     Save this address for next time
                   </Typography>
                 }
@@ -294,5 +216,5 @@ export function AddressForm({ control, errors }: AddressFormProps) {
       </Grid>
     </Card>
   );
-}
+});
 
