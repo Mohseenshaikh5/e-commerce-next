@@ -10,8 +10,8 @@ import {
   REGISTER,
 } from 'redux-persist';
 import storage from './storage';
-import cartReducer from '@/features/cart/cartSlice';
-import wishlistReducer from '@/features/wishlist/wishlistSlice';
+import cartReducer from '@/features/cart/store/cartSlice';
+import wishlistReducer from '@/features/wishlist/store/wishlistSlice';
 import uiReducer from '@/features/ui/uiSlice';
 import filtersReducer from '@/features/shop/store/filtersSlice';
 import authReducer from '@/features/auth/authSlice';

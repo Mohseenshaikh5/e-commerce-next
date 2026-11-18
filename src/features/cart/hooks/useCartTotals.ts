@@ -1,3 +1,5 @@
+'use client';
+
 import { useAppSelector } from '@/store/hooks';
 import {
   selectCartItems,
@@ -5,7 +7,7 @@ import {
   selectCartSubtotal,
   selectAppliedCoupon,
   selectDiscountPercent,
-} from '@/features/cart/cartSlice';
+} from '../store/cartSlice';
 import { siteConfig } from '@/config/site';
 import { CartTotals } from '@/types/cart';
 

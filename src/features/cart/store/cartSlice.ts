@@ -1,12 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { CartItem } from '@/types/cart';
-import { RootState } from '@/store';
-
-export interface CartState {
-  items: CartItem[];
-  appliedCoupon: string | null;
-  discountPercent: number;
-}
+import type { RootState } from '@/store';
+import { CartState } from '../types/cart.types';
 
 const initialState: CartState = {
   items: [

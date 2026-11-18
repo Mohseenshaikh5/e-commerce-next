@@ -10,7 +10,7 @@ import {
   updateSkinQuizAnswers,
   showNotification,
 } from '@/features/ui/uiSlice';
-import { addToCart } from '@/features/cart/cartSlice';
+import { addToCart } from '@/features/cart';
 import { useGetProductsQuery } from '@/features/product/services/productsApi';
 import { QUIZ_QUESTIONS } from './SkinQuizModal.constants';
 

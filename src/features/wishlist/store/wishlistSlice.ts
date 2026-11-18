@@ -1,10 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { Product } from '@/types/product';
-import { RootState } from '@/store';
-
-export interface WishlistState {
-  items: Product[];
-}
+import type { RootState } from '@/store';
+import { WishlistState } from '../types/wishlist.types';
 
 const initialState: WishlistState = {
   items: [],

@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { selectCartItemCount } from '@/features/cart/cartSlice';
-import { selectWishlistCount } from '@/features/wishlist/wishlistSlice';
+import { selectCartItemCount } from '@/features/cart';
+import { selectWishlistCount } from '@/features/wishlist';
 import { toggleCartDrawer, toggleMobileNav } from '@/features/ui/uiSlice';
 import { selectIsAuthenticated, selectIsAdmin, logout } from '@/features/auth/authSlice';
 import { useGetProductsQuery } from '@/store/api/productsApi';

@@ -13,7 +13,7 @@ import { shellRootStyles, mainContentStyles } from './StoreShell.styles';
 
 // Code-split interactive overlays with next/dynamic (loaded on-demand on client)
 const CartDrawer = dynamic(
-  () => import('@/components/cart/CartDrawer').then((m) => m.CartDrawer),
+  () => import('@/features/cart/components/CartDrawer').then((m) => m.CartDrawer),
   { ssr: false }
 );
 const MobileNavDrawer = dynamic(

@@ -3,11 +3,11 @@
 import * as React from 'react';
 import { Product } from '@/types/product';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { addToCart } from '@/features/cart/cartSlice';
+import { addToCart } from '@/features/cart';
 import {
   toggleWishlist,
   selectIsInWishlist,
-} from '@/features/wishlist/wishlistSlice';
+} from '@/features/wishlist';
 import { showNotification } from '@/features/ui/uiSlice';
 
 export function useProductCard(product: Product) {

@@ -7,7 +7,7 @@ import cartReducer, {
   removeCoupon,
   clearCart,
   CartState,
-} from '@/features/cart/cartSlice';
+} from '@/features/cart';
 
 describe('cartSlice reducer', () => {
   const initialEmptyState: CartState = {

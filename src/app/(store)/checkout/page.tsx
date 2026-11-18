@@ -24,14 +24,14 @@ import {
   removeFromCart,
   updateQuantity,
   clearCart,
-} from '@/features/cart/cartSlice';
+  useCartTotals,
+  CartItemRow,
+  OrderSummary,
+} from '@/features/cart';
 import { selectAuthUser } from '@/features/auth/authSlice';
-import { useCartTotals } from '@/hooks/useCartTotals';
-import { CartItemRow } from '@/components/cart/CartItemRow';
 import { ContactForm } from '@/components/checkout/ContactForm';
 import { AddressForm } from '@/components/checkout/AddressForm';
 import { PaymentMethodSelector } from '@/components/checkout/PaymentMethodSelector';
-import { OrderSummary } from '@/components/cart/OrderSummary';
 import { EmptyState } from '@/components/common/EmptyState';
 import { useCreateOrderMutation } from '@/store/api/ordersApi';
 import { showNotification } from '@/features/ui/uiSlice';
