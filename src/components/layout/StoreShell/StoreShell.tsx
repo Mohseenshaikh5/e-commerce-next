@@ -21,7 +21,7 @@ const MobileNavDrawer = dynamic(
   { ssr: false }
 );
 const SkinQuizModal = dynamic(
-  () => import('@/components/home/SkinQuizModal').then((m) => m.SkinQuizModal),
+  () => import('@/features/home/components/SkinQuizModal').then((m) => m.SkinQuizModal),
   { ssr: false }
 );
 
