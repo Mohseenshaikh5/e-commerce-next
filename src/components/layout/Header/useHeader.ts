@@ -4,7 +4,7 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectCartItemCount } from '@/features/cart';
 import { selectWishlistCount } from '@/features/wishlist';
 import { toggleCartDrawer, toggleMobileNav } from '@/features/ui/uiSlice';
-import { selectIsAuthenticated, selectIsAdmin, logout } from '@/features/auth/authSlice';
+import { selectIsAuthenticated, selectIsAdmin, logout } from '@/features/auth';
 import { useGetProductsQuery } from '@/store/api/productsApi';
 import { useDebounce } from '@/hooks/useDebounce';
 

@@ -18,12 +18,10 @@ export const reviewFormSchema = z.object({
 
 export type ReviewFormData = z.infer<typeof reviewFormSchema>;
 
-export const loginFormSchema = z.object({
-  email: z.string().email('Enter a valid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-});
-
-export type LoginFormData = z.infer<typeof loginFormSchema>;
+export {
+  loginFormSchema,
+  type LoginFormData,
+} from '@/features/auth/schemas/loginSchema';
 
 export const adminProductSchema = z.object({
   name: z.string().min(2, 'Product name is required'),

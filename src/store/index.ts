@@ -14,7 +14,7 @@ import cartReducer from '@/features/cart/store/cartSlice';
 import wishlistReducer from '@/features/wishlist/store/wishlistSlice';
 import uiReducer from '@/features/ui/uiSlice';
 import filtersReducer from '@/features/shop/store/filtersSlice';
-import authReducer from '@/features/auth/authSlice';
+import authReducer from '@/features/auth/store/authSlice';
 import { baseApi } from './api/baseApi';
 
 const cartPersistConfig = {

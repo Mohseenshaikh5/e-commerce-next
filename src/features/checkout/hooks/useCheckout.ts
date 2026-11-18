@@ -12,7 +12,7 @@ import {
   removeFromCart,
   updateQuantity,
 } from '@/features/cart';
-import { selectAuthUser } from '@/features/auth/authSlice';
+import { selectAuthUser } from '@/features/auth';
 import { useCreateOrderMutation } from '@/store/api/ordersApi';
 import { showNotification } from '@/features/ui/uiSlice';
 import {

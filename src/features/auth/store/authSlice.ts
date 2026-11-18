@@ -1,12 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '@/store';
+import type { RootState } from '@/store';
 import { User } from '@/types/user';
-
-export interface AuthState {
-  user: User | null;
-  isAuthenticated: boolean;
-  isAdmin: boolean;
-}
+import { AuthState } from '../types/auth.types';
 
 const mockUser: User = {
   id: 'usr-1',
