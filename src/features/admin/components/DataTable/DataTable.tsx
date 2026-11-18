@@ -19,70 +19,33 @@ import {
   Divider,
 } from '@mui/material';
 import Link from 'next/link';
-import { Order } from '@/types/order';
-import { StatusChip } from './StatusChip';
+import { StatusChip } from '../StatusChip';
 import { formatPrice, formatDate } from '@/lib/format';
-
-interface DataTableProps {
-  orders: Order[];
-  title?: string;
-  showActions?: boolean;
-}
+import { DataTableProps } from './DataTable.types';
+import { useDataTable } from './useDataTable';
+import {
+  dataTableCardSx,
+  tableHeaderBoxSx,
+  tableTitleSx,
+  exportButtonSx,
+  viewAllButtonSx,
+  openDetailsBtnSx,
+} from './DataTable.styles';
 
 export const DataTable = React.memo(function DataTable({
   orders,
   title = 'Recent orders',
   showActions = true,
+  sx,
 }: DataTableProps) {
-  const [selectedOrder, setSelectedOrder] = React.useState<Order | null>(null);
-
-  const handleExportCsv = () => {
-    const headers = 'Order ID,Customer,Items,Amount,Payment,Status,Date\n';
-    const rows = orders
-      .map(
-        (o) =>
-          `"${o.id}","${o.customer.fullName}",${o.itemCount},${o.total},"${o.paymentMethodDisplay}","${o.status}","${o.createdAt}"`
-      )
-      .join('\n');
-    const blob = new Blob([headers + rows], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `orders_export_${Date.now()}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+  const { selectedOrder, setSelectedOrder, handleExportCsv } =
+    useDataTable(orders);
 
   return (
-    <Card
-      sx={{
-        borderRadius: '24px',
-        border: '1px solid',
-        borderColor: 'divider',
-        backgroundColor: '#FFFFFF',
-        p: { xs: 2.5, sm: 3.5 },
-      }}
-    >
+    <Card sx={[dataTableCardSx, ...(Array.isArray(sx) ? sx : [sx])]}>
       {/* Header */}
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: { xs: 'column', sm: 'row' },
-          justifyContent: 'space-between',
-          alignItems: { xs: 'flex-start', sm: 'center' },
-          gap: 2,
-          mb: 3,
-        }}
-      >
-        <Typography
-          variant="h5"
-          sx={{
-            fontFamily: 'var(--font-fraunces), serif',
-            fontWeight: 600,
-            fontSize: '1.25rem',
-          }}
-        >
+      <Box sx={tableHeaderBoxSx}>
+        <Typography variant="h5" sx={tableTitleSx}>
           {title}
         </Typography>
 
@@ -93,12 +56,7 @@ export const DataTable = React.memo(function DataTable({
               color="secondary"
               size="small"
               onClick={handleExportCsv}
-              sx={{
-                borderRadius: '999px',
-                borderColor: 'divider',
-                px: 2,
-                fontSize: '0.8125rem',
-              }}
+              sx={exportButtonSx}
             >
               Export CSV
             </Button>
@@ -109,14 +67,7 @@ export const DataTable = React.memo(function DataTable({
               variant="contained"
               color="secondary"
               size="small"
-              sx={{
-                borderRadius: '999px',
-                backgroundColor: '#2A1E1E',
-                color: '#FFFFFF',
-                px: 2,
-                fontSize: '0.8125rem',
-                '&:hover': { backgroundColor: '#3D2D2D' },
-              }}
+              sx={viewAllButtonSx}
             >
               View all orders
             </Button>
@@ -128,26 +79,78 @@ export const DataTable = React.memo(function DataTable({
       <TableContainer>
         <Table sx={{ minWidth: 650 }}>
           <TableHead>
-            <TableRow sx={{ '& th': { borderBottom: '1px solid', borderColor: 'divider' } }}>
-              <TableCell sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'text.secondary', letterSpacing: '0.05em' }}>
+            <TableRow
+              sx={{ '& th': { borderBottom: '1px solid', borderColor: 'divider' } }}
+            >
+              <TableCell
+                sx={{
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  color: 'text.secondary',
+                  letterSpacing: '0.05em',
+                }}
+              >
                 ORDER
               </TableCell>
-              <TableCell sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'text.secondary', letterSpacing: '0.05em' }}>
+              <TableCell
+                sx={{
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  color: 'text.secondary',
+                  letterSpacing: '0.05em',
+                }}
+              >
                 CUSTOMER
               </TableCell>
-              <TableCell sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'text.secondary', letterSpacing: '0.05em' }}>
+              <TableCell
+                sx={{
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  color: 'text.secondary',
+                  letterSpacing: '0.05em',
+                }}
+              >
                 ITEMS
               </TableCell>
-              <TableCell sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'text.secondary', letterSpacing: '0.05em' }}>
+              <TableCell
+                sx={{
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  color: 'text.secondary',
+                  letterSpacing: '0.05em',
+                }}
+              >
                 AMOUNT
               </TableCell>
-              <TableCell sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'text.secondary', letterSpacing: '0.05em' }}>
+              <TableCell
+                sx={{
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  color: 'text.secondary',
+                  letterSpacing: '0.05em',
+                }}
+              >
                 PAYMENT
               </TableCell>
-              <TableCell sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'text.secondary', letterSpacing: '0.05em' }}>
+              <TableCell
+                sx={{
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  color: 'text.secondary',
+                  letterSpacing: '0.05em',
+                }}
+              >
                 STATUS
               </TableCell>
-              <TableCell align="right" sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'text.secondary', letterSpacing: '0.05em' }}>
+              <TableCell
+                align="right"
+                sx={{
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  color: 'text.secondary',
+                  letterSpacing: '0.05em',
+                }}
+              >
                 ACTION
               </TableCell>
             </TableRow>
@@ -162,19 +165,35 @@ export const DataTable = React.memo(function DataTable({
                   '& td': { borderColor: 'divider', py: 1.75 },
                 }}
               >
-                <TableCell sx={{ fontWeight: 600, color: 'text.primary', fontSize: '0.875rem' }}>
+                <TableCell
+                  sx={{
+                    fontWeight: 600,
+                    color: 'text.primary',
+                    fontSize: '0.875rem',
+                  }}
+                >
                   {order.id}
                 </TableCell>
                 <TableCell sx={{ fontSize: '0.875rem', color: 'text.primary' }}>
                   {order.customer.fullName}
                 </TableCell>
-                <TableCell sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
+                <TableCell
+                  sx={{ fontSize: '0.875rem', color: 'text.secondary' }}
+                >
                   {order.itemCount}
                 </TableCell>
-                <TableCell sx={{ fontWeight: 600, fontSize: '0.875rem', color: 'text.primary' }}>
+                <TableCell
+                  sx={{
+                    fontWeight: 600,
+                    fontSize: '0.875rem',
+                    color: 'text.primary',
+                  }}
+                >
                   {formatPrice(order.total)}
                 </TableCell>
-                <TableCell sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
+                <TableCell
+                  sx={{ fontSize: '0.875rem', color: 'text.secondary' }}
+                >
                   {order.paymentMethodDisplay}
                 </TableCell>
                 <TableCell>
@@ -184,14 +203,7 @@ export const DataTable = React.memo(function DataTable({
                   <Button
                     size="small"
                     onClick={() => setSelectedOrder(order)}
-                    sx={{
-                      p: 0,
-                      minHeight: 'auto',
-                      fontWeight: 600,
-                      color: 'text.primary',
-                      fontSize: '0.8125rem',
-                      '&:hover': { backgroundColor: 'transparent', color: 'primary.main' },
-                    }}
+                    sx={openDetailsBtnSx}
                   >
                     Open
                   </Button>
@@ -228,7 +240,10 @@ export const DataTable = React.memo(function DataTable({
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               {/* Customer */}
               <Box>
-                <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700 }}>
+                <Typography
+                  variant="caption"
+                  sx={{ color: 'text.secondary', fontWeight: 700 }}
+                >
                   CUSTOMER & CONTACT
                 </Typography>
                 <Typography variant="body2" sx={{ fontWeight: 600 }}>
@@ -243,15 +258,20 @@ export const DataTable = React.memo(function DataTable({
 
               {/* Shipping Address */}
               <Box>
-                <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700 }}>
+                <Typography
+                  variant="caption"
+                  sx={{ color: 'text.secondary', fontWeight: 700 }}
+                >
                   SHIPPING ADDRESS
                 </Typography>
                 <Typography variant="body2">
                   {selectedOrder.shippingAddress.addressLine1}
-                  {selectedOrder.shippingAddress.addressLine2 && `, ${selectedOrder.shippingAddress.addressLine2}`}
+                  {selectedOrder.shippingAddress.addressLine2 &&
+                    `, ${selectedOrder.shippingAddress.addressLine2}`}
                 </Typography>
                 <Typography variant="body2">
-                  {selectedOrder.shippingAddress.city}, {selectedOrder.shippingAddress.state} –{' '}
+                  {selectedOrder.shippingAddress.city},{' '}
+                  {selectedOrder.shippingAddress.state} –{' '}
                   {selectedOrder.shippingAddress.pincode}
                 </Typography>
               </Box>
@@ -260,7 +280,15 @@ export const DataTable = React.memo(function DataTable({
 
               {/* Items */}
               <Box>
-                <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, mb: 1, display: 'block' }}>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    color: 'text.secondary',
+                    fontWeight: 700,
+                    mb: 1,
+                    display: 'block',
+                  }}
+                >
                   ITEMS ORDERED ({selectedOrder.itemCount})
                 </Typography>
                 {selectedOrder.items.map((it) => (
@@ -286,12 +314,24 @@ export const DataTable = React.memo(function DataTable({
               <Divider />
 
               {/* Total & Payment */}
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
                 <Box>
-                  <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
+                  <Typography
+                    variant="caption"
+                    sx={{ color: 'text.secondary', display: 'block' }}
+                  >
                     Payment method: {selectedOrder.paymentMethodDisplay}
                   </Typography>
-                  <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
+                  <Typography
+                    variant="caption"
+                    sx={{ color: 'text.secondary', display: 'block' }}
+                  >
                     Ordered on: {formatDate(selectedOrder.createdAt)}
                   </Typography>
                 </Box>
@@ -304,7 +344,11 @@ export const DataTable = React.memo(function DataTable({
         </DialogContent>
 
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setSelectedOrder(null)} variant="contained" color="secondary">
+          <Button
+            onClick={() => setSelectedOrder(null)}
+            variant="contained"
+            color="secondary"
+          >
             Close
           </Button>
         </DialogActions>
@@ -312,4 +356,3 @@ export const DataTable = React.memo(function DataTable({
     </Card>
   );
 });
-

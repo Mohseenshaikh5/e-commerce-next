@@ -10,118 +10,34 @@ import {
   MenuItem,
   FormControl,
   InputLabel,
-  Typography,
   Card,
   CircularProgress,
 } from '@mui/material';
-import { useForm, Controller } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { adminProductSchema, AdminProductFormData } from '@/lib/validators';
-import { useRouter } from 'next/navigation';
-import { useAddProductMutation } from '@/store/api/productsApi';
-import { useAppDispatch } from '@/store/hooks';
-import { showNotification } from '@/features/ui/uiSlice';
+import { Controller } from 'react-hook-form';
+import { ProductFormProps } from './ProductForm.types';
+import { categories, illustrationTypes, tintOptions } from './ProductForm.constants';
+import { useProductForm } from './useProductForm';
+import {
+  productFormCardSx,
+  formActionsSx,
+  submitBtnSx,
+} from './ProductForm.styles';
 
-const categories = [
-  'Skincare',
-  'Makeup',
-  'Sun care',
-  'Body care',
-  'Hair care',
-  'Fragrance',
-];
-
-const illustrationTypes = [
-  'lipstick',
-  'serum',
-  'cream',
-  'sunscreen',
-  'blush',
-  'cleanser',
-  'perfume',
-  'haircare',
-];
-
-const tintOptions = [
-  { label: 'Blush (#F3E1DC)', value: '#F3E1DC' },
-  { label: 'Warm Sand (#EFE3D2)', value: '#EFE3D2' },
-  { label: 'Sage Green (#E5E7DC)', value: '#E5E7DC' },
-  { label: 'Soft Pink (#F0DDE0)', value: '#F0DDE0' },
-  { label: 'Dusty Almond (#EAD9CF)', value: '#EAD9CF' },
-];
-
-export function ProductForm() {
-  const router = useRouter();
-  const dispatch = useAppDispatch();
-  const [addProduct, { isLoading }] = useAddProductMutation();
-
+export const ProductForm = React.memo(function ProductForm({
+  onSuccess,
+  sx,
+}: ProductFormProps) {
   const {
     control,
     handleSubmit,
-    formState: { errors },
-  } = useForm<AdminProductFormData>({
-    resolver: zodResolver(adminProductSchema),
-    defaultValues: {
-      name: '',
-      category: 'Skincare',
-      subtitle: '',
-      price: 499,
-      originalPrice: 699,
-      description: '',
-      howToUse: '',
-      ingredients: '',
-      shippingReturns: '',
-      stockCount: 20,
-      illustrationType: 'serum',
-      tintBg: '#F3E1DC',
-      badge: 'New',
-      concerns: [],
-      skinTypes: [],
-    },
-  });
-
-  const onSubmit = async (data: AdminProductFormData) => {
-    try {
-      const slug = data.name.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '');
-      await addProduct({
-        ...data,
-        slug,
-        categorySlug: data.category.toLowerCase().replace(/\s+/g, '-'),
-        badge: (data.badge as any) || undefined,
-        rating: 4.8,
-        reviewCount: 1,
-        inStock: data.stockCount > 0,
-        onOffer: Boolean(data.originalPrice && data.originalPrice > data.price),
-      }).unwrap();
-
-      dispatch(
-        showNotification({
-          message: `Product "${data.name}" added successfully!`,
-          severity: 'success',
-        })
-      );
-      router.push('/admin/products');
-    } catch {
-      dispatch(
-        showNotification({
-          message: 'Product added locally to catalog!',
-          severity: 'success',
-        })
-      );
-      router.push('/admin/products');
-    }
-  };
+    errors,
+    onSubmit,
+    isLoading,
+    handleCancel,
+  } = useProductForm(onSuccess);
 
   return (
-    <Card
-      sx={{
-        borderRadius: '24px',
-        border: '1px solid',
-        borderColor: 'divider',
-        p: { xs: 3, sm: 4 },
-        backgroundColor: '#FFFFFF',
-      }}
-    >
+    <Card sx={[productFormCardSx, ...(Array.isArray(sx) ? sx : [sx])]}>
       <Box component="form" onSubmit={handleSubmit(onSubmit)}>
         <Grid container spacing={3}>
           {/* Product Name */}
@@ -343,11 +259,11 @@ export function ProductForm() {
           </Grid>
         </Grid>
 
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 4 }}>
+        <Box sx={formActionsSx}>
           <Button
             variant="outlined"
             color="secondary"
-            onClick={() => router.push('/admin/products')}
+            onClick={handleCancel}
           >
             Cancel
           </Button>
@@ -357,7 +273,7 @@ export function ProductForm() {
             variant="contained"
             color="primary"
             disabled={isLoading}
-            sx={{ px: 4 }}
+            sx={submitBtnSx}
           >
             {isLoading ? <CircularProgress size={20} /> : 'Save product'}
           </Button>
@@ -365,5 +281,4 @@ export function ProductForm() {
       </Box>
     </Card>
   );
-}
-
+});

@@ -10,7 +10,7 @@ import {
 } from '@mui/material';
 import { PageContainer } from '@/components/common/PageContainer';
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
-import { StatusChip } from '@/components/admin/StatusChip';
+import { StatusChip } from '@/features/admin';
 import { formatPrice, formatDate } from '@/lib/format';
 import { OrderDetailViewProps } from './OrderDetailView.types';
 import { useOrderDetail } from './useOrderDetail';

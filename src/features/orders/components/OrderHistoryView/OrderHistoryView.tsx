@@ -11,7 +11,7 @@ import {
 import Link from 'next/link';
 import { PageContainer } from '@/components/common/PageContainer';
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
-import { StatusChip } from '@/components/admin/StatusChip';
+import { StatusChip } from '@/features/admin';
 import { formatPrice, formatDate } from '@/lib/format';
 import { OrderHistoryViewProps } from './OrderHistoryView.types';
 import { useOrderHistory } from './useOrderHistory';
