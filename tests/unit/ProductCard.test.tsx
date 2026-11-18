@@ -5,7 +5,7 @@ import { Provider } from 'react-redux';
 import { ThemeProvider } from '@mui/material/styles';
 import { theme } from '@/theme/theme';
 import { makeStore } from '@/store';
-import { ProductCard } from '@/components/product/ProductCard';
+import { ProductCard } from '@/features/product';
 import { Product } from '@/types/product';
 
 const mockProduct: Product = {
@@ -49,4 +49,3 @@ describe('ProductCard Component', () => {
     expect(getByText('Add to bag')).toBeInTheDocument();
   });
 });
-

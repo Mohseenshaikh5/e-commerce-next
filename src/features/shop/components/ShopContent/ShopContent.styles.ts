@@ -1,0 +1,78 @@
+import { SxProps, Theme } from '@mui/material';
+
+export const headerSectionStyles: SxProps<Theme> = {
+  mb: 4,
+};
+
+export const pageTitleStyles: SxProps<Theme> = {
+  fontFamily: 'var(--font-fraunces), serif',
+  fontSize: { xs: '2rem', sm: '2.75rem' },
+  fontWeight: 500,
+  mb: 1.5,
+};
+
+export const pageDescriptionStyles: SxProps<Theme> = {
+  color: 'text.secondary',
+  maxWidth: 640,
+  fontSize: { xs: '0.9375rem', sm: '1.0625rem' },
+};
+
+export const filterBarRowStyles: SxProps<Theme> = {
+  display: 'flex',
+  flexDirection: { xs: 'column', sm: 'row' },
+  justifyContent: 'space-between',
+  alignItems: { xs: 'flex-start', sm: 'center' },
+  gap: 2,
+  mb: 4,
+  pb: 2,
+  borderBottom: '1px solid',
+  borderColor: 'divider',
+};
+
+export const leftControlsStyles: SxProps<Theme> = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 1.5,
+  width: '100%',
+};
+
+export const mobileFilterButtonStyles: SxProps<Theme> = {
+  borderRadius: '999px',
+  minWidth: 100,
+  borderColor: 'divider',
+};
+
+export const stickySidebarStyles: SxProps<Theme> = {
+  position: 'sticky',
+  top: 96,
+};
+
+export const paginationBoxStyles: SxProps<Theme> = {
+  mt: 7,
+  mb: 4,
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: 2,
+};
+
+export const loadMoreButtonStyles: SxProps<Theme> = {
+  borderRadius: '999px',
+  px: 5,
+  py: 1.25,
+  fontWeight: 600,
+  borderColor: 'text.primary',
+  '&:hover': {
+    backgroundColor: 'blushSurface',
+  },
+};
+
+export const emptyStateBoxStyles: SxProps<Theme> = {
+  py: 10,
+  textAlign: 'center',
+  backgroundColor: 'background.paper',
+  borderRadius: 4,
+  border: '1px dashed',
+  borderColor: 'divider',
+};
+

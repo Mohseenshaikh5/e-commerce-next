@@ -13,7 +13,7 @@ import storage from './storage';
 import cartReducer from '@/features/cart/cartSlice';
 import wishlistReducer from '@/features/wishlist/wishlistSlice';
 import uiReducer from '@/features/ui/uiSlice';
-import filtersReducer from '@/features/filters/filtersSlice';
+import filtersReducer from '@/features/shop/store/filtersSlice';
 import authReducer from '@/features/auth/authSlice';
 import { baseApi } from './api/baseApi';
 

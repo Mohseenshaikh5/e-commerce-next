@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { notFound } from 'next/navigation';
-import { ProductDetailClient } from './ProductDetailClient';
+import { ProductDetailView } from '@/features/product';
 import productsData from '@/data/products.json';
 import reviewsData from '@/data/reviews.json';
 import { Product } from '@/types/product';
@@ -54,11 +54,10 @@ export default function ProductPage({ params }: ProductPageProps) {
   );
 
   return (
-    <ProductDetailClient
+    <ProductDetailView
       product={product}
       relatedProducts={relatedProducts}
       initialReviews={reviews}
     />
   );
 }
-

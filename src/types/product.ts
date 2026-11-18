@@ -18,6 +18,16 @@ export interface Shade {
   inStock?: boolean;
 }
 
+export interface Category {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  tintBg: string;
+  illustrationType: ProductIllustrationType;
+  productCount: number;
+}
+
 export interface Product {
   id: string;
   slug: string;

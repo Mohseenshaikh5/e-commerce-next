@@ -7,7 +7,7 @@ import { CategoryTiles } from '@/components/home/CategoryTiles';
 import { ConcernChips } from '@/components/home/ConcernChips';
 import { PromoBanner } from '@/components/home/PromoBanner';
 import { NewsletterForm } from '@/components/home/NewsletterForm';
-import { ProductGrid } from '@/components/product/ProductGrid';
+import { ProductGrid } from '@/features/product';
 import productsData from '@/data/products.json';
 import { Product } from '@/types/product';
 import { Box } from '@mui/material';

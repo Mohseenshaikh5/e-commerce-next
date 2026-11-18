@@ -1,9 +1,9 @@
 import * as React from 'react';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { ShopContent } from '../ShopContent';
-import categoriesData from '@/data/categories.json';
 import { Box, CircularProgress } from '@mui/material';
+import { ShopContent } from '@/features/shop';
+import categoriesData from '@/data/categories.json';
 import { constructMetadata } from '@/lib/seo';
 
 interface CategoryPageProps {
@@ -51,4 +51,3 @@ export default function CategoryPage({ params }: CategoryPageProps) {
     </Suspense>
   );
 }
-

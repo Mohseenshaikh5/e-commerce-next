@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Suspense } from 'react';
-import { ShopContent } from './ShopContent';
 import { Box, CircularProgress } from '@mui/material';
+import { ShopContent } from '@/features/shop';
 import { constructMetadata } from '@/lib/seo';
 
 export const metadata = constructMetadata({
@@ -23,4 +23,3 @@ export default function ShopPage() {
     </Suspense>
   );
 }
-

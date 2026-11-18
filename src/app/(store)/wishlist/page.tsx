@@ -5,7 +5,7 @@ import { Box, Typography, Grid, Button } from '@mui/material';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import { PageContainer } from '@/components/common/PageContainer';
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
-import { ProductCard } from '@/components/product/ProductCard';
+import { ProductCard } from '@/features/product';
 import { EmptyState } from '@/components/common/EmptyState';
 import { useAppSelector } from '@/store/hooks';
 import { selectWishlistItems } from '@/features/wishlist/wishlistSlice';
