@@ -1,6 +1,99 @@
 # Glow Beauty & Cosmetics E-Commerce Platform
 
-A production-ready e-commerce platform built with Next.js 14 (App Router), React 18, TypeScript, Material UI (MUI v6), Redux Toolkit, and an interactive 3D WebGL hero showcase powered by Three.js and React Three Fiber.
+A production-ready e-commerce platform built with Next.js 14 (App Router), React 18, TypeScript, Material UI (MUI v6), Redux Toolkit, Prisma ORM, and an interactive 3D WebGL hero showcase powered by Three.js and React Three Fiber.
+
+---
+
+## Backend Architecture (`src/server/`)
+
+The application features a clean, single-store backend architecture located in `src/server/` completely decoupled from frontend components.
+
+```
+src/
+├── app/
+│   └── api/
+│       ├── v1/
+│       │   └── health/route.ts  # Thin API Route handler
+│       └── ...                  # Legacy mock routes
+└── server/
+    ├── config/                  # Zod environment validation (DATABASE_URL, AUTH_SECRET)
+    ├── db/                      # Singleton Prisma client instance
+    ├── lib/
+    │   ├── errors/              # AppError hierarchy (NotFoundError, ValidationError, etc.)
+    │   ├── http/                # Standardized JSON response & Zod request validator
+    │   └── logger/              # Structured server logger
+    ├── middleware/              # Global error handler (catches AppError / ZodError)
+    └── modules/
+        └── health/              # Health check (route -> service -> repository)
+```
+
+### 3-Tier Layered Architecture
+1. **Route Handlers (`src/app/api/v1/*`)**: Extremely thin wrappers responsible strictly for parsing requests, calling the corresponding module service, and returning structured responses.
+2. **Services (`src/server/modules/<module>/*.service.ts`)**: Encapsulates all business logic, calculations, domain invariants, and authorizations.
+3. **Repositories (`src/server/modules/<module>/*.repository.ts`)**: Encapsulates all direct database queries using the Prisma client.
+
+### Architectural Boundary ("Deewar")
+- Every server-side file includes `import 'server-only'` to guarantee zero server code leaks into client bundles.
+- ESLint enforces `no-restricted-imports`, throwing a compile-time lint error if any client or frontend component in `src/features`, `src/components`, or `src/store` attempts to directly import from `@/server`.
+
+---
+
+## Database Setup & Commands
+
+The project uses **Prisma** with a PostgreSQL database schema designed for single-store e-commerce.
+
+### 1. Environment Configuration
+Copy the template environment file:
+```bash
+cp .env.example .env.local
+```
+Configure your PostgreSQL connection string in `.env.local`:
+```env
+DATABASE_URL="postgresql://postgres:password@localhost:5432/ecommerce?schema=public"
+AUTH_SECRET="your-super-secret-auth-key-min-32-chars-long"
+SEED_OWNER_EMAIL="owner@glowandco.com"
+SEED_OWNER_PASSWORD="AdminPassword@123"
+```
+
+### 2. Database Migrations & Generation
+```bash
+# Generate Prisma Client types
+npm run db:generate
+
+# Run development migrations
+npm run db:migrate
+
+# Seed database from src/data/categories.json and products.json
+npm run db:seed
+
+# Launch visual Prisma Studio database GUI
+npm run db:studio
+```
+
+### 3. API Health Check
+Verify the server and database status:
+```bash
+curl http://localhost:3000/api/v1/health
+```
+Response:
+```json
+{
+  "success": true,
+  "data": {
+    "status": "healthy",
+    "timestamp": "2026-11-29T06:30:00.000Z",
+    "uptimeSeconds": 45,
+    "environment": "development",
+    "version": "1.0.0",
+    "services": {
+      "database": {
+        "status": "up",
+        "responseTimeMs": 8
+      }
+    }
+  }
+}
+```
 
 ---
 
@@ -23,64 +116,6 @@ The homepage hero visual features a centered 3D luxury beauty product floating w
 
 ---
 
-## How to replace the 3D models
-
-All 3D settings and model paths are centralized in [`src/components/home/hero3d/hero3d.config.ts`](./src/components/home/hero3d/hero3d.config.ts). You can swap in custom `.glb` models with a single line of configuration.
-
-### 1. File Format & Compression
-- **Format**: Standard `.glb` (binary glTF) or `.gltf` with embedded/separate buffers.
-- **Draco Compression**: Always compress your models using Draco or `gltf-transform` to maintain 60 FPS performance and fast initial load:
-  ```bash
-  npx @gltf-transform/cli optimize input.glb /public/models/hero-model.glb --draco.compress
-  ```
-- **File Size Limits**:
-  - Maximum size per `.glb` model: **under 1.5 MB**.
-  - Total hero 3D assets combined: **under 4.0 MB**.
-
-### 2. Replacing the Center 3D Model
-1. Place your exported GLB file inside the public directory:
-   ```
-   /public/models/hero-model.glb
-   ```
-2. Open [`src/components/home/hero3d/hero3d.config.ts`](./src/components/home/hero3d/hero3d.config.ts) and verify `glbPath`:
-   ```ts
-   export const hero3dConfig: Hero3DConfig = {
-     centerModel: {
-       glbPath: '/models/hero-model.glb', // Points to your custom GLB
-       usePlaceholderIfMissing: true,    // Falls back to procedural bottle if file not found
-       scale: 1.35,                      // Adjust scale to fit the visual card
-       position: [0, -0.2, 0],           // [X, Y, Z] offset inside the scene
-       autoRotateSpeed: 0.5,             // Radians per second
-       floatSpeed: 1.8,                  // Bobbing speed
-       floatIntensity: 0.5,              // Oscillation amplitude
-       floatingRange: [-0.06, 0.06],
-     },
-     // ...
-   };
-   ```
-   *Tip: If no custom `.glb` model is present or the file is still being designed, the scene automatically renders an elegant procedural luxury glass and rose serum bottle with a metallic gold dropper.*
-
-### 3. Replacing or Adding Orbiting Products
-Each orbiting product in `hero3dConfig.products` supports both transparent PNG billboard images (default) and full 3D `.glb` meshes:
-```ts
-{
-  id: 'prod-1',
-  name: 'Velvet Matte Lipstick',
-  slug: 'velvet-matte-lipstick',
-  image: '/images/products/01_velvet_matte_lipstick.png', // Transparent PNG
-  glbPath: '/models/products/lipstick.glb',              // Optional: Custom 3D model
-  size: [0.85, 0.85],                                    // Billboard plane dimensions [W, H]
-  selfSpinSpeed: 0.8,                                    // Axial spin speed
-}
-```
-
-### 4. Scale, Position, and Pivot Tips
-- **Pivot Origin**: In Blender or your 3D modeling tool, set the model's pivot/origin at its physical geometric center or bottom base (`0, 0, 0`) before export.
-- **Recommended Scale**: Keep the model bounds normalized roughly within a `1.0 x 1.0 x 1.0` bounding unit box in your 3D software; fine-tune using `scale` in `hero3d.config.ts`.
-- **Lighting & Materials**: The scene uses warm studio directional lighting (`#FFF5EB` key light, `#F5D5D8` fill light, `#FFF7F2` ambient) calibrated for cosmetic packaging, frosted glass, and satin/metallic materials.
-
----
-
 ## Development & Build Commands
 
 ```bash
@@ -96,10 +131,12 @@ npm test
 # Run TypeScript type check
 npx tsc --noEmit
 
+# Run ESLint validation
+npm run lint
+
 # Production build
 npm run build
 
 # Start production server
 npm start
 ```
-
