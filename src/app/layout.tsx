@@ -1,14 +1,26 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import ThemeRegistry from '@/theme/ThemeRegistry';
 import StoreProvider from '@/store/StoreProvider';
 import { StoreShell } from '@/components/layout/StoreShell';
 import { siteConfig } from '@/config/site';
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#C07080',
+};
+
 export const metadata: Metadata = {
   title: `${siteConfig.name} – Skin that glows. Colour that stays.`,
   description: siteConfig.description,
   metadataBase: new URL('http://localhost:3000'),
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: siteConfig.name,
+  },
   openGraph: {
     title: `${siteConfig.name} – Skin that glows. Colour that stays.`,
     description: siteConfig.description,

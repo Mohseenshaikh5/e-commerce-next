@@ -11,3 +11,4 @@ export interface LowStockListProps {
   initialItems?: LowStockItem[];
   sx?: SxProps<Theme>;
 }
+

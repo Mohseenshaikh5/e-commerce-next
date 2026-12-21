@@ -3,9 +3,12 @@
 import * as React from 'react';
 import { Box, Typography } from '@mui/material';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
-import { PageContainer } from '@/components/common/PageContainer';
-import { Breadcrumbs } from '@/components/common/Breadcrumbs';
-import { EmptyState } from '@/components/common/EmptyState';
+import {
+  Breadcrumbs,
+  EmptyState,
+  PageContainer,
+  ProductGridSkeleton,
+} from '@/components/common';
 import { WishlistGrid } from '../WishlistGrid';
 import { WishlistViewProps } from './WishlistView.types';
 import { useWishlistView } from './useWishlistView';
@@ -13,7 +16,6 @@ import {
   headerBoxSx,
   titleSx,
   descriptionSx,
-  placeholderSx,
 } from './WishlistView.styles';
 
 export const WishlistView = React.memo(function WishlistView({
@@ -35,7 +37,7 @@ export const WishlistView = React.memo(function WishlistView({
       </Box>
 
       {!mounted ? (
-        <Box sx={placeholderSx} />
+        <ProductGridSkeleton count={4} columns={{ xs: 6, sm: 6, md: 4, lg: 3 }} />
       ) : wishlistItems.length > 0 ? (
         <WishlistGrid items={wishlistItems} />
       ) : (

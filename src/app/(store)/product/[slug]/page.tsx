@@ -1,11 +1,11 @@
 import * as React from 'react';
 import { notFound } from 'next/navigation';
 import { ProductDetailView } from '@/features/product';
-import productsData from '@/data/products.json';
-import reviewsData from '@/data/reviews.json';
-import { Product } from '@/types/product';
-import { Review } from '@/types/user';
+import { catalogService } from '@/server/modules/catalog';
+import { reviewsService } from '@/server/modules/reviews';
 import { constructMetadata } from '@/lib/seo';
+
+export const dynamic = 'force-dynamic';
 
 interface ProductPageProps {
   params: {
@@ -13,45 +13,30 @@ interface ProductPageProps {
   };
 }
 
-export function generateStaticParams() {
-  return (productsData as Product[]).map((product) => ({
-    slug: product.slug,
-  }));
+export async function generateMetadata({ params }: ProductPageProps) {
+  try {
+    const product = await catalogService.getProductBySlug(params.slug);
+    return constructMetadata({
+      title: product.name,
+      description: product.description,
+    });
+  } catch {
+    return constructMetadata({ title: 'Product' });
+  }
 }
 
-export function generateMetadata({ params }: ProductPageProps) {
-  const products: Product[] = productsData as Product[];
-  const product = products.find(
-    (p) => p.slug === params.slug || p.id === params.slug
-  );
-
-  if (!product) return constructMetadata({ title: 'Product' });
-
-  return constructMetadata({
-    title: product.name,
-    description: product.description,
-  });
-}
-
-export default function ProductPage({ params }: ProductPageProps) {
-  const products: Product[] = productsData as Product[];
-  const product = products.find(
-    (p) => p.slug === params.slug || p.id === params.slug
-  );
-
-  if (!product) {
+export default async function ProductPage({ params }: ProductPageProps) {
+  let product;
+  try {
+    product = await catalogService.getProductBySlug(params.slug);
+  } catch {
     notFound();
   }
 
-  // Related products from same category or complementary
-  const relatedProducts = products
-    .filter((p) => p.id !== product.id)
-    .slice(0, 4);
-
-  // Reviews for this product
-  const reviews: Review[] = (reviewsData as Review[]).filter(
-    (r) => r.productId === product.id
-  );
+  const [relatedProducts, reviews] = await Promise.all([
+    catalogService.getRelatedProducts(product.id, 4),
+    reviewsService.listReviews({ productId: product.id }),
+  ]);
 
   return (
     <ProductDetailView

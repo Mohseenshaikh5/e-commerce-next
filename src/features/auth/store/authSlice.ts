@@ -3,29 +3,13 @@ import type { RootState } from '@/store';
 import { User } from '@/types/user';
 import { AuthState } from '../types/auth.types';
 
-const mockUser: User = {
-  id: 'usr-1',
-  name: 'Aisha Kapoor',
-  email: 'aisha.kapoor@example.com',
-  phone: '9876543210',
-  role: 'customer',
-  savedAddresses: [
-    {
-      id: 'addr-1',
-      fullName: 'Aisha Kapoor',
-      pincode: '110001',
-      addressLine1: 'Flat 402, Rosewood Apartments, Connaught Place',
-      city: 'New Delhi',
-      state: 'Delhi',
-      isDefault: true,
-    },
-  ],
-};
-
 const initialState: AuthState = {
-  user: mockUser,
-  isAuthenticated: true,
-  isAdmin: true, // For demo store administration
+  user: null,
+  isAuthenticated: false,
+  authChecked: false,
+  adminUser: null,
+  isAdmin: false,
+  adminAuthChecked: false,
 };
 
 export const authSlice = createSlice({
@@ -33,30 +17,54 @@ export const authSlice = createSlice({
   initialState,
   reducers: {
     setUser: (state, action: PayloadAction<User | null>) => {
-      state.user = action.payload;
-      state.isAuthenticated = !!action.payload;
-      state.isAdmin = action.payload?.role === 'admin';
+      const customer =
+        action.payload && action.payload.role === 'customer'
+          ? action.payload
+          : null;
+      state.user = customer;
+      state.isAuthenticated = !!customer;
+      state.authChecked = true;
+    },
+    setAdminUser: (state, action: PayloadAction<User | null>) => {
+      const admin =
+        action.payload && action.payload.role === 'admin'
+          ? action.payload
+          : null;
+      state.adminUser = admin;
+      state.isAdmin = !!admin;
+      state.adminAuthChecked = true;
+    },
+    setAuthChecked: (state, action: PayloadAction<boolean>) => {
+      state.authChecked = action.payload;
     },
     logout: (state) => {
       state.user = null;
       state.isAuthenticated = false;
-      state.isAdmin = false;
+      state.authChecked = true;
     },
-    toggleAdminRole: (state) => {
-      state.isAdmin = !state.isAdmin;
-      if (state.user) {
-        state.user.role = state.isAdmin ? 'admin' : 'customer';
-      }
+    logoutAdmin: (state) => {
+      state.adminUser = null;
+      state.isAdmin = false;
+      state.adminAuthChecked = true;
     },
   },
 });
 
-export const { setUser, logout, toggleAdminRole } = authSlice.actions;
+export const {
+  setUser,
+  setAdminUser,
+  setAuthChecked,
+  logout,
+  logoutAdmin,
+} = authSlice.actions;
 
 export const selectAuthUser = (state: RootState) => state.auth.user;
 export const selectIsAuthenticated = (state: RootState) =>
   state.auth.isAuthenticated;
+export const selectAuthChecked = (state: RootState) => state.auth.authChecked;
+export const selectAdminUser = (state: RootState) => state.auth.adminUser;
 export const selectIsAdmin = (state: RootState) => state.auth.isAdmin;
+export const selectAdminAuthChecked = (state: RootState) =>
+  state.auth.adminAuthChecked;
 
 export default authSlice.reducer;
-

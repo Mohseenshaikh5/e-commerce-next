@@ -8,7 +8,9 @@ import {
   Grid,
   TextField,
   Button,
+  CircularProgress,
 } from '@mui/material';
+import { ProfileSkeleton, QueryErrorState } from '@/components/common';
 import { AdminContentViewProps } from './AdminContentView.types';
 import { adminContentViewStyles as styles } from './AdminContentView.styles';
 import { useAdminContent } from './useAdminContent';
@@ -21,6 +23,10 @@ export const AdminContentView: React.FC<AdminContentViewProps> = () => {
     setHeroHeading,
     welcomeDiscount,
     setWelcomeDiscount,
+    isLoading,
+    isError,
+    refetch,
+    isSaving,
     handleSave,
   } = useAdminContent();
 
@@ -35,6 +41,15 @@ export const AdminContentView: React.FC<AdminContentViewProps> = () => {
         </Typography>
       </Box>
 
+      {isLoading ? (
+        <ProfileSkeleton />
+      ) : isError ? (
+        <QueryErrorState
+          title="Unable to load store content"
+          message="Please retry loading banners and store copy."
+          onRetry={refetch}
+        />
+      ) : (
       <Card sx={styles.card}>
         <Box component="form" onSubmit={handleSave}>
           <Grid container spacing={3}>
@@ -83,13 +98,23 @@ export const AdminContentView: React.FC<AdminContentViewProps> = () => {
               type="submit"
               variant="contained"
               color="primary"
+              disabled={isSaving}
               sx={styles.submitBtn}
             >
-              Save Changes
+              {isSaving ? (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <CircularProgress size={18} color="inherit" />
+                  <span>Saving...</span>
+                </Box>
+              ) : (
+                'Save Changes'
+              )}
             </Button>
           </Box>
         </Box>
       </Card>
+      )}
     </Box>
   );
 };
+

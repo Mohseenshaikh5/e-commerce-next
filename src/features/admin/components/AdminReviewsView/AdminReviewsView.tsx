@@ -10,7 +10,14 @@ import {
   Chip,
   Tabs,
   Tab,
+  LinearProgress,
+  CircularProgress,
 } from '@mui/material';
+import {
+  EmptyState,
+  QueryErrorState,
+  TableSkeleton,
+} from '@/components/common';
 import { RatingStars } from '@/components/common/RatingStars';
 import { formatDate } from '@/lib/format';
 import { AdminReviewsViewProps } from './AdminReviewsView.types';
@@ -18,7 +25,18 @@ import { adminReviewsViewStyles as styles } from './AdminReviewsView.styles';
 import { useAdminReviews } from './useAdminReviews';
 
 export const AdminReviewsView: React.FC<AdminReviewsViewProps> = () => {
-  const { reviews, filteredReviews, tabFilter, setTabFilter, handleModerate } = useAdminReviews();
+  const {
+    reviews,
+    filteredReviews,
+    tabFilter,
+    setTabFilter,
+    handleModerate,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+    moderatingId,
+  } = useAdminReviews();
 
   return (
     <Box sx={styles.root}>
@@ -31,10 +49,16 @@ export const AdminReviewsView: React.FC<AdminReviewsViewProps> = () => {
         </Typography>
       </Box>
 
+      {isFetching && !isLoading && (
+        <LinearProgress sx={{ mb: 2, borderRadius: 2 }} aria-label="Refreshing reviews" />
+      )}
+
       <Card sx={styles.card}>
         <Tabs
           value={tabFilter}
           onChange={(_, val) => setTabFilter(val)}
+          variant="scrollable"
+          scrollButtons="auto"
           sx={styles.tabs}
         >
           <Tab label={`All (${reviews.length})`} value="all" sx={styles.tab} />
@@ -50,6 +74,20 @@ export const AdminReviewsView: React.FC<AdminReviewsViewProps> = () => {
           />
         </Tabs>
 
+        {isLoading ? (
+          <TableSkeleton rows={4} />
+        ) : isError ? (
+          <QueryErrorState
+            title="Unable to load reviews"
+            message="Please retry loading customer reviews."
+            onRetry={refetch}
+          />
+        ) : filteredReviews.length === 0 ? (
+          <EmptyState
+            title="No reviews in this filter"
+            description="Customer reviews matching this filter will appear here."
+          />
+        ) : (
         <Grid container spacing={3}>
           {filteredReviews.map((rev) => (
             <Grid item xs={12} md={6} key={rev.id}>
@@ -93,15 +131,17 @@ export const AdminReviewsView: React.FC<AdminReviewsViewProps> = () => {
                       variant="contained"
                       color="secondary"
                       size="small"
+                      disabled={moderatingId === rev.id}
                       onClick={() => handleModerate(rev.id, 'approved')}
                       sx={styles.approveBtn}
                     >
-                      Approve
+                      {moderatingId === rev.id ? <CircularProgress size={16} color="inherit" /> : 'Approve'}
                     </Button>
                     <Button
                       variant="outlined"
                       color="error"
                       size="small"
+                      disabled={moderatingId === rev.id}
                       onClick={() => handleModerate(rev.id, 'rejected')}
                       sx={styles.rejectBtn}
                     >
@@ -113,7 +153,9 @@ export const AdminReviewsView: React.FC<AdminReviewsViewProps> = () => {
             </Grid>
           ))}
         </Grid>
+        )}
       </Card>
     </Box>
   );
 };
+

@@ -12,6 +12,8 @@ import CloseIcon from '@mui/icons-material/Close';
 import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
 import Link from 'next/link';
 import { CartItemRow } from '../CartItemRow';
+import { CouponInput } from '../CouponInput';
+import { FreeShippingBar } from '../FreeShippingBar';
 import { formatPrice } from '@/lib/format';
 import { EmptyState } from '@/components/common/EmptyState';
 import { CartDrawerProps } from './CartDrawer.types';
@@ -65,6 +67,17 @@ export const CartDrawer = React.memo(function CartDrawer(_props: CartDrawerProps
 
       {/* Drawer Content */}
       <Box sx={drawerContentSx}>
+        {items.length > 0 && (
+          <Box sx={{ mt: 1.5, mb: 1 }}>
+            <FreeShippingBar
+              subtotal={totals.subtotal}
+              freeShippingThreshold={totals.freeShippingThreshold}
+              amountNeededForFreeShipping={totals.amountNeededForFreeShipping}
+              hasFreeShipping={totals.hasFreeShipping}
+            />
+          </Box>
+        )}
+
         {items.length > 0 ? (
           items.map((item) => (
             <CartItemRow
@@ -90,6 +103,10 @@ export const CartDrawer = React.memo(function CartDrawer(_props: CartDrawerProps
       {/* Drawer Footer */}
       {items.length > 0 && (
         <Box sx={drawerFooterSx}>
+          <Box sx={{ mb: 1.75 }}>
+            <CouponInput />
+          </Box>
+
           <Box sx={subtotalRowSx}>
             <Typography
               variant="body1"

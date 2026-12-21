@@ -13,9 +13,9 @@ import {
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import Link from 'next/link';
-import Image from 'next/image';
 import { PriceTag } from '@/components/common/PriceTag';
-import { ProductIllustration } from '@/components/common/ProductIllustration';
+import { SafeImage } from '@/components/common/SafeImage';
+import { getOptimizedCloudinaryUrl } from '@/lib/cloudinaryUrl';
 import { ProductCardProps } from './ProductCard.types';
 import { useProductCard } from './useProductCard';
 import {
@@ -71,30 +71,25 @@ export const ProductCard = React.memo(function ProductCard({ product }: ProductC
           )}
         </IconButton>
 
-        {/* Product Visual (Image or Illustration) */}
-        {product.image ? (
-          <Box sx={imageOuterStyles}>
-            <Box sx={imageInnerHoverStyles}>
-              <Image
-                src={product.image}
-                alt={product.name}
-                fill
-                sizes="(max-width: 600px) 100vw, (max-width: 960px) 50vw, 25vw"
-                style={{
-                  objectFit: 'contain',
-                  objectPosition: 'center',
-                }}
-                priority={Boolean(product.isBestseller)}
-              />
-            </Box>
+        {/* Product Visual (SafeImage with fallback illustration) */}
+        <Box sx={imageOuterStyles}>
+          <Box sx={imageInnerHoverStyles}>
+            <SafeImage
+              src={getOptimizedCloudinaryUrl(product.image, 400)}
+              alt={product.name}
+              fill
+              sizes="(max-width: 600px) 50vw, (max-width: 960px) 33vw, 25vw"
+              priority={Boolean(product.isBestseller)}
+              fallbackType={product.illustrationType}
+              fallbackSize={110}
+              fallbackColor={product.shades?.[0]?.hex}
+              style={{
+                objectFit: 'contain',
+                objectPosition: 'center',
+              }}
+            />
           </Box>
-        ) : (
-          <ProductIllustration
-            type={product.illustrationType}
-            size={130}
-            color={product.shades?.[0]?.hex}
-          />
-        )}
+        </Box>
       </Box>
 
       {/* Card Content & Details */}

@@ -4,6 +4,7 @@ export interface ProductGalleryProps {
   illustrationType: ProductIllustrationType;
   tintBg: string;
   image?: string;
+  images?: string[];
   name?: string;
   shades?: Shade[];
   selectedShade?: Shade;

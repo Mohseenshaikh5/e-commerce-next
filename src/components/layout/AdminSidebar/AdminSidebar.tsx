@@ -9,15 +9,23 @@ import {
   ListItemIcon,
   ListItemText,
   Divider,
+  Drawer,
+  IconButton,
 } from '@mui/material';
+import MenuIcon from '@mui/icons-material/Menu';
+import CloseIcon from '@mui/icons-material/Close';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import LogoutIcon from '@mui/icons-material/Logout';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { siteConfig } from '@/config/site';
+import { useAuth } from '@/features/auth';
 import { AdminSidebarProps } from './AdminSidebar.types';
 import { adminNavItems } from './AdminSidebar.constants';
 import {
   rootSidebarStyles,
+  mobileTopBarStyles,
+  mobileDrawerPaperStyles,
   brandContainerStyles,
   brandTitleStyles,
   brandCaptionStyles,
@@ -32,17 +40,37 @@ import {
 
 export const AdminSidebar = React.memo(function AdminSidebar(_props: AdminSidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { logout } = useAuth();
+  const [mobileOpen, setMobileOpen] = React.useState(false);
 
-  return (
-    <Box sx={rootSidebarStyles}>
+  const handleAdminLogout = async (onNavigate?: () => void) => {
+    onNavigate?.();
+    await logout('admin');
+    router.replace('/admin/login');
+  };
+
+  const renderSidebarContent = (onNavigate?: () => void) => (
+    <>
       {/* Brand Header */}
-      <Box sx={brandContainerStyles}>
-        <Typography variant="h4" sx={brandTitleStyles}>
-          {siteConfig.name}
-        </Typography>
-        <Typography variant="caption" sx={brandCaptionStyles}>
-          STORE ADMIN
-        </Typography>
+      <Box sx={{ ...brandContainerStyles, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Box>
+          <Typography variant="h4" sx={brandTitleStyles}>
+            {siteConfig.name}
+          </Typography>
+          <Typography variant="caption" sx={brandCaptionStyles}>
+            STORE ADMIN
+          </Typography>
+        </Box>
+        {onNavigate && (
+          <IconButton
+            aria-label="Close admin menu"
+            onClick={onNavigate}
+            sx={{ color: 'rgba(255, 255, 255, 0.8)' }}
+          >
+            <CloseIcon />
+          </IconButton>
+        )}
       </Box>
 
       {/* Navigation Links */}
@@ -59,6 +87,7 @@ export const AdminSidebar = React.memo(function AdminSidebar(_props: AdminSideba
               component={Link}
               href={item.href}
               prefetch={true}
+              onClick={onNavigate}
               sx={getNavItemButtonStyles(isActive)}
             >
               <ListItemIcon sx={getNavItemIconStyles(isActive)}>
@@ -75,19 +104,94 @@ export const AdminSidebar = React.memo(function AdminSidebar(_props: AdminSideba
 
       <Divider sx={dividerStyles} />
 
-      {/* Back to store link */}
-      <Box sx={backContainerStyles}>
+      {/* Back to store & Sign out */}
+      <Box sx={{ ...backContainerStyles, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
         <Box
           component={Link}
           href="/"
           prefetch={true}
+          onClick={onNavigate}
           sx={backLinkSx}
         >
           <ArrowBackIcon fontSize="small" />
           <span>Back to store</span>
         </Box>
+        <Box
+          component="button"
+          type="button"
+          onClick={() => handleAdminLogout(onNavigate)}
+          sx={{
+            ...backLinkSx,
+            background: 'none',
+            border: 'none',
+            padding: 0,
+            cursor: 'pointer',
+            font: 'inherit',
+            textAlign: 'left',
+          }}
+        >
+          <LogoutIcon fontSize="small" />
+          <span>Sign out</span>
+        </Box>
       </Box>
-    </Box>
+    </>
+  );
+
+  return (
+    <>
+      {/* Mobile Top Header Bar */}
+      <Box sx={mobileTopBarStyles}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <IconButton
+            aria-label="Open admin navigation"
+            onClick={() => setMobileOpen(true)}
+            sx={{ color: '#FFFFFF' }}
+          >
+            <MenuIcon />
+          </IconButton>
+          <Typography
+            variant="h6"
+            sx={{ fontFamily: 'var(--font-fraunces), serif', fontWeight: 600 }}
+          >
+            {siteConfig.name} Admin
+          </Typography>
+        </Box>
+
+        <Box
+          component={Link}
+          href="/"
+          sx={{
+            color: 'rgba(255,255,255,0.85)',
+            fontSize: '0.8125rem',
+            textDecoration: 'none',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 0.5,
+            px: 1.5,
+            py: 0.75,
+            borderRadius: '999px',
+            border: '1px solid rgba(255,255,255,0.2)',
+          }}
+        >
+          <ArrowBackIcon sx={{ fontSize: 15 }} />
+          <span>Store</span>
+        </Box>
+      </Box>
+
+      {/* Mobile Navigation Drawer */}
+      <Drawer
+        anchor="left"
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        sx={{ display: { xs: 'block', md: 'none' } }}
+        PaperProps={{ sx: mobileDrawerPaperStyles }}
+      >
+        {renderSidebarContent(() => setMobileOpen(false))}
+      </Drawer>
+
+      {/* Desktop Fixed Sidebar */}
+      <Box sx={rootSidebarStyles}>{renderSidebarContent()}</Box>
+    </>
   );
 });
 

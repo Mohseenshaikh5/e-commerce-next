@@ -17,7 +17,7 @@ export const WishlistGrid = React.memo(function WishlistGrid({
       sx={Array.isArray(sx) ? sx : [sx]}
     >
       {items.map((product) => (
-        <Grid item key={product.id} xs={12} sm={6} md={4} lg={3}>
+        <Grid item key={product.id} xs={6} sm={6} md={4} lg={3}>
           <ProductCard product={product} />
         </Grid>
       ))}

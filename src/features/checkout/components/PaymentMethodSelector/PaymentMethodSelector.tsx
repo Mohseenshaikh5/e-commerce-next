@@ -7,8 +7,10 @@ import {
   Radio,
   RadioGroup,
   Card,
+  Chip,
 } from '@mui/material';
 import { Controller } from 'react-hook-form';
+import { useGetStoreSettingsQuery } from '@/store/api/adminApi';
 import { PaymentMethodSelectorProps } from './PaymentMethodSelector.types';
 import { paymentOptions } from './PaymentMethodSelector.constants';
 import {
@@ -22,6 +24,16 @@ import {
 
 export const PaymentMethodSelector = React.memo(
   function PaymentMethodSelector({ control }: PaymentMethodSelectorProps) {
+    const { data: settings } = useGetStoreSettingsQuery();
+    const codEnabled = settings?.codEnabled ?? true;
+    const visibleOptions = React.useMemo(
+      () =>
+        codEnabled
+          ? paymentOptions
+          : paymentOptions.filter((opt) => opt.value !== 'cod'),
+      [codEnabled]
+    );
+
     return (
       <Card sx={stepCardSx}>
         <Box sx={stepHeaderSx}>
@@ -40,7 +52,7 @@ export const PaymentMethodSelector = React.memo(
               onChange={(e) => field.onChange(e.target.value)}
               sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}
             >
-              {paymentOptions.map((opt) => {
+              {visibleOptions.map((opt) => {
                 const isSelected = field.value === opt.value;
 
                 return (
@@ -57,12 +69,23 @@ export const PaymentMethodSelector = React.memo(
                     />
 
                     <Box sx={{ flexGrow: 1 }}>
-                      <Typography
-                        variant="body1"
-                        sx={{ fontWeight: 600, fontSize: '0.9375rem' }}
-                      >
-                        {opt.title}
-                      </Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+                        <Typography
+                          variant="body1"
+                          sx={{ fontWeight: 600, fontSize: '0.9375rem' }}
+                        >
+                          {opt.title}
+                        </Typography>
+                        {opt.value === 'upi' && (
+                          <Chip
+                            label="UPI + QR Only"
+                            size="small"
+                            color="primary"
+                            variant="outlined"
+                            sx={{ height: 22, fontSize: '0.7rem', fontWeight: 600 }}
+                          />
+                        )}
+                      </Box>
 
                       <Typography
                         variant="caption"

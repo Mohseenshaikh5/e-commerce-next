@@ -11,3 +11,4 @@ export interface ReviewModerationProps {
   initialReviews?: PendingReview[];
   sx?: SxProps<Theme>;
 }
+

@@ -49,3 +49,4 @@ export const restockBtnSx: SxProps<Theme> = {
   fontSize: '0.8125rem',
   borderColor: 'divider',
 };
+

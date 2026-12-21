@@ -32,8 +32,3 @@ export const accountSectionTitleStyles: SxProps<Theme> = {
   display: 'block',
 };
 
-export const adminLinkTextStyles: SxProps<Theme> = {
-  color: 'primary.main',
-  fontWeight: 600,
-};
-

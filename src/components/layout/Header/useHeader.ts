@@ -4,17 +4,22 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectCartItemCount } from '@/features/cart';
 import { selectWishlistCount } from '@/features/wishlist';
 import { toggleCartDrawer, toggleMobileNav } from '@/features/ui/uiSlice';
-import { selectIsAuthenticated, selectIsAdmin, logout } from '@/features/auth';
+import {
+  selectIsAuthenticated,
+  useAuth,
+  useRequireAuth,
+} from '@/features/auth';
 import { useGetProductsQuery } from '@/store/api/productsApi';
 import { useDebounce } from '@/hooks/useDebounce';
 
 export function useHeader() {
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const { logout } = useAuth();
+  const { requireAuth } = useRequireAuth();
   const cartCount = useAppSelector(selectCartItemCount);
   const wishlistCount = useAppSelector(selectWishlistCount);
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
-  const isAdmin = useAppSelector(selectIsAdmin);
 
   // Client hydration guard for persisted storage
   const [mounted, setMounted] = React.useState(false);
@@ -25,14 +30,14 @@ export function useHeader() {
   const displayCartCount = mounted ? cartCount : 0;
   const displayWishlistCount = mounted ? wishlistCount : 0;
   const displayIsAuthenticated = mounted ? isAuthenticated : false;
-  const displayIsAdmin = mounted ? isAdmin : false;
 
   // Search state
   const [searchQuery, setSearchQuery] = React.useState('');
   const [searchFocused, setSearchFocused] = React.useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = React.useState(false);
   const debouncedSearch = useDebounce(searchQuery, 300);
 
-  const { data: searchResults } = useGetProductsQuery(
+  const { data: searchResults, isFetching: isSearching } = useGetProductsQuery(
     debouncedSearch ? { search: debouncedSearch } : undefined,
     { skip: !debouncedSearch }
   );
@@ -44,14 +49,20 @@ export function useHeader() {
     e.preventDefault();
     if (searchQuery.trim()) {
       setSearchFocused(false);
+      setMobileSearchOpen(false);
       router.push(`/shop?search=${encodeURIComponent(searchQuery.trim())}`);
     }
   };
 
   const handleProductClick = (slug: string) => {
     setSearchFocused(false);
+    setMobileSearchOpen(false);
     setSearchQuery('');
     router.push(`/product/${slug}`);
+  };
+
+  const handleToggleMobileSearch = () => {
+    setMobileSearchOpen((prev) => !prev);
   };
 
   const handleToggleMobileNav = () => {
@@ -59,6 +70,9 @@ export function useHeader() {
   };
 
   const handleToggleCartDrawer = () => {
+    if (!requireAuth('Please sign in to access your shopping bag.')) {
+      return;
+    }
     dispatch(toggleCartDrawer());
   };
 
@@ -77,12 +91,7 @@ export function useHeader() {
 
   const handleNavigateOrders = () => {
     handleCloseUserMenu();
-    router.push('/account/orders');
-  };
-
-  const handleNavigateAdmin = () => {
-    handleCloseUserMenu();
-    router.push('/admin');
+    router.push('/orders');
   };
 
   const handleNavigateLogin = () => {
@@ -90,20 +99,29 @@ export function useHeader() {
     router.push('/login');
   };
 
-  const handleLogout = () => {
+  const handleNavigateRegister = () => {
     handleCloseUserMenu();
-    dispatch(logout());
+    router.push('/register');
+  };
+
+  const handleLogout = async () => {
+    handleCloseUserMenu();
+    await logout();
+    router.push('/login');
   };
 
   return {
     displayCartCount,
     displayWishlistCount,
     displayIsAuthenticated,
-    displayIsAdmin,
     searchQuery,
     setSearchQuery,
     searchFocused,
     setSearchFocused,
+    mobileSearchOpen,
+    setMobileSearchOpen,
+    handleToggleMobileSearch,
+    isSearching,
     debouncedSearch,
     searchResults,
     userMenuAnchor,
@@ -115,9 +133,8 @@ export function useHeader() {
     handleCloseUserMenu,
     handleNavigateAccount,
     handleNavigateOrders,
-    handleNavigateAdmin,
     handleNavigateLogin,
+    handleNavigateRegister,
     handleLogout,
   };
 }
-

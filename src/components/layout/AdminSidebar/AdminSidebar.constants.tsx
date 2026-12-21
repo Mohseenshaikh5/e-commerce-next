@@ -24,7 +24,8 @@ export const adminNavItems: AdminNavItem[] = [
   { label: 'Customers', href: '/admin/customers', icon: <PeopleAltOutlinedIcon fontSize="small" /> },
   { label: 'Coupons and offers', href: '/admin/coupons', icon: <LocalOfferOutlinedIcon fontSize="small" /> },
   { label: 'Reviews', href: '/admin/reviews', icon: <RateReviewOutlinedIcon fontSize="small" /> },
-  { label: 'Banners and content', href: '/admin/content', icon: <ImageOutlinedIcon fontSize="small" /> },
+  { label: 'Hero Banners', href: '/admin/banners', icon: <ImageOutlinedIcon fontSize="small" /> },
+  { label: 'Store Content', href: '/admin/content', icon: <ImageOutlinedIcon fontSize="small" /> },
   { label: 'Reports', href: '/admin/reports', icon: <AssessmentOutlinedIcon fontSize="small" /> },
   { label: 'Settings', href: '/admin/settings', icon: <SettingsOutlinedIcon fontSize="small" /> },
 ];

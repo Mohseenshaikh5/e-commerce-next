@@ -56,3 +56,4 @@ export const actionBtnSx: SxProps<Theme> = {
   py: 1.25,
   fontSize: '0.875rem',
 };
+

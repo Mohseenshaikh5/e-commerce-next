@@ -22,7 +22,6 @@ import {
   brandTitleStyles,
   getNavLinkItemStyles,
   accountSectionTitleStyles,
-  adminLinkTextStyles,
 } from './MobileNavDrawer.styles';
 
 export const MobileNavDrawer = React.memo(function MobileNavDrawer(_props: MobileNavDrawerProps) {
@@ -75,14 +74,11 @@ export const MobileNavDrawer = React.memo(function MobileNavDrawer(_props: Mobil
         <ListItemButton component={Link} href="/account" prefetch={true} onClick={handleClose}>
           <ListItemText primary="My Account" />
         </ListItemButton>
-        <ListItemButton component={Link} href="/account/orders" prefetch={true} onClick={handleClose}>
+        <ListItemButton component={Link} href="/orders" prefetch={true} onClick={handleClose}>
           <ListItemText primary="Order History" />
         </ListItemButton>
         <ListItemButton component={Link} href="/wishlist" prefetch={true} onClick={handleClose}>
           <ListItemText primary="Wishlist" />
-        </ListItemButton>
-        <ListItemButton component={Link} href="/admin" prefetch={true} onClick={handleClose}>
-          <ListItemText primary="Admin Dashboard" sx={adminLinkTextStyles} />
         </ListItemButton>
       </List>
     </Drawer>

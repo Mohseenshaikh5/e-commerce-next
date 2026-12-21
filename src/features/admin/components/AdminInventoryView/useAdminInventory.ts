@@ -7,11 +7,13 @@ import { showNotification } from '@/features/ui/uiSlice';
 
 export const useAdminInventory = () => {
   const dispatch = useAppDispatch();
-  const { data } = useGetProductsQuery();
+  const { data, isLoading, isFetching, isError, refetch } = useGetProductsQuery();
   const [updateStock] = useUpdateProductStockMutation();
+  const [restockingId, setRestockingId] = React.useState<string | null>(null);
   const products = data?.items || [];
 
   const handleQuickAdd = async (id: string, current: number, add: number) => {
+    setRestockingId(id);
     try {
       await updateStock({ id, stockCount: current + add }).unwrap();
       dispatch(
@@ -23,15 +25,23 @@ export const useAdminInventory = () => {
     } catch {
       dispatch(
         showNotification({
-          message: `Stock updated locally (+${add})`,
-          severity: 'success',
+          message: 'Failed to update stock count. Please try again.',
+          severity: 'error',
         })
       );
+    } finally {
+      setRestockingId(null);
     }
   };
 
   return {
     products,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+    restockingId,
     handleQuickAdd,
   };
 };
+

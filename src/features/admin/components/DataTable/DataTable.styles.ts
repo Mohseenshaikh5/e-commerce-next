@@ -47,3 +47,4 @@ export const openDetailsBtnSx: SxProps<Theme> = {
   fontSize: '0.8125rem',
   '&:hover': { backgroundColor: 'transparent', color: 'primary.main' },
 };
+

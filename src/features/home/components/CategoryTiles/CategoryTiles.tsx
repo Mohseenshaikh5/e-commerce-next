@@ -5,6 +5,7 @@ import { Box, Grid, Typography, Card } from '@mui/material';
 import Link from 'next/link';
 import { ProductIllustration } from '@/components/common/ProductIllustration';
 import { SectionHeader } from '@/components/common/SectionHeader';
+import { useGetCategoriesQuery } from '@/features/product';
 import { CategoryTilesProps } from './CategoryTiles.types';
 import { CATEGORY_TILES } from './CategoryTiles.constants';
 import {
@@ -15,6 +16,9 @@ import {
 } from './CategoryTiles.styles';
 
 export const CategoryTiles = React.memo(function CategoryTiles(_props: CategoryTilesProps) {
+  const { data: liveCategories } = useGetCategoriesQuery();
+  const categories = liveCategories && liveCategories.length > 0 ? liveCategories : CATEGORY_TILES;
+
   return (
     <Box sx={containerStyles}>
       <SectionHeader
@@ -24,7 +28,7 @@ export const CategoryTiles = React.memo(function CategoryTiles(_props: CategoryT
       />
 
       <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
-        {CATEGORY_TILES.map((cat) => (
+        {categories.map((cat) => (
           <Grid item xs={6} sm={4} md={2} key={cat.slug}>
             <Card
               component={Link}

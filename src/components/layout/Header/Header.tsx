@@ -16,8 +16,10 @@ import {
   List,
   ListItemButton,
   ListItemText,
+  Collapse,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
+import CloseIcon from '@mui/icons-material/Close';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
@@ -41,9 +43,14 @@ import {
   searchInputStyles,
   searchDropdownPaperStyles,
   iconButtonStyles,
+  desktopActionIconStyles,
+  mobileSearchButtonStyles,
+  mobileSearchDrawerStyles,
+  mobileSearchInputBoxStyles,
+  mobileCategoryStripStyles,
+  getMobileCategoryChipStyles,
   userMenuPaperPropsSx,
   badgeStyles,
-  adminMenuItemStyles,
 } from './Header.styles';
 
 export const Header = React.memo(function Header(_props: HeaderProps) {
@@ -51,11 +58,13 @@ export const Header = React.memo(function Header(_props: HeaderProps) {
     displayCartCount,
     displayWishlistCount,
     displayIsAuthenticated,
-    displayIsAdmin,
     searchQuery,
     setSearchQuery,
     searchFocused,
     setSearchFocused,
+    mobileSearchOpen,
+    handleToggleMobileSearch,
+    isSearching,
     debouncedSearch,
     searchResults,
     userMenuAnchor,
@@ -67,8 +76,8 @@ export const Header = React.memo(function Header(_props: HeaderProps) {
     handleCloseUserMenu,
     handleNavigateAccount,
     handleNavigateOrders,
-    handleNavigateAdmin,
     handleNavigateLogin,
+    handleNavigateRegister,
     handleLogout,
   } = useHeader();
 
@@ -128,6 +137,16 @@ export const Header = React.memo(function Header(_props: HeaderProps) {
 
         {/* Right: Search + Account + Wishlist + Bag */}
         <Box sx={rightGroupStyles}>
+          {/* Mobile Search Toggle */}
+          <IconButton
+            aria-label={mobileSearchOpen ? 'Close search' : 'Search products'}
+            aria-expanded={mobileSearchOpen}
+            onClick={handleToggleMobileSearch}
+            sx={mobileSearchButtonStyles}
+          >
+            {mobileSearchOpen ? <CloseIcon /> : <SearchIcon />}
+          </IconButton>
+
           {/* Search Bar (Desktop) */}
           <Box
             component="form"
@@ -137,6 +156,7 @@ export const Header = React.memo(function Header(_props: HeaderProps) {
             <SearchIcon sx={searchIconStyles} />
             <InputBase
               placeholder="Search lipstick, serum, SPF"
+              inputProps={{ 'aria-label': 'Search products' }}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => setSearchFocused(true)}
@@ -176,11 +196,11 @@ export const Header = React.memo(function Header(_props: HeaderProps) {
             )}
           </Box>
 
-          {/* Account Icon */}
+          {/* Account Icon (sm+; mobile uses bottom nav & drawer) */}
           <IconButton
             aria-label="Account"
             onClick={handleOpenUserMenu}
-            sx={iconButtonStyles}
+            sx={desktopActionIconStyles}
           >
             <PersonOutlineIcon />
           </IconButton>
@@ -201,32 +221,26 @@ export const Header = React.memo(function Header(_props: HeaderProps) {
                 My Orders
               </MenuItem>,
               <Divider key="div1" />,
-              displayIsAdmin && (
-                <MenuItem
-                  key="admin"
-                  onClick={handleNavigateAdmin}
-                  sx={adminMenuItemStyles}
-                >
-                  Admin Dashboard
-                </MenuItem>
-              ),
               <MenuItem key="logout" onClick={handleLogout}>
                 Sign Out
               </MenuItem>,
-            ] : (
-              <MenuItem onClick={handleNavigateLogin}>
-                Sign In / Register
-              </MenuItem>
-            )}
+            ] : [
+              <MenuItem key="login" onClick={handleNavigateLogin}>
+                Sign In
+              </MenuItem>,
+              <MenuItem key="register" onClick={handleNavigateRegister}>
+                Create Account
+              </MenuItem>,
+            ]}
           </Menu>
 
-          {/* Wishlist Icon */}
+          {/* Wishlist Icon (sm+; mobile uses bottom nav & drawer) */}
           <IconButton
             component={Link}
             href="/wishlist"
             prefetch={true}
             aria-label="Wishlist"
-            sx={iconButtonStyles}
+            sx={desktopActionIconStyles}
           >
             <Badge
               badgeContent={displayWishlistCount}
@@ -253,6 +267,86 @@ export const Header = React.memo(function Header(_props: HeaderProps) {
           </IconButton>
         </Box>
       </Toolbar>
+
+      {/* Expandable Mobile Search Bar */}
+      <Collapse in={mobileSearchOpen} unmountOnExit>
+        <Box sx={mobileSearchDrawerStyles}>
+          <Box component="form" onSubmit={handleSearchSubmit} sx={mobileSearchInputBoxStyles}>
+            <SearchIcon sx={searchIconStyles} />
+            <InputBase
+              autoFocus
+              placeholder="Search lipstick, serum, SPF"
+              inputProps={{ 'aria-label': 'Search products on mobile' }}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              sx={searchInputStyles}
+            />
+            {searchQuery && (
+              <IconButton
+                size="small"
+                aria-label="Clear search"
+                onClick={() => setSearchQuery('')}
+              >
+                <CloseIcon fontSize="small" />
+              </IconButton>
+            )}
+          </Box>
+
+          {debouncedSearch && (
+            <Paper elevation={1} sx={{ mt: 1, borderRadius: 2, maxHeight: 260, overflowY: 'auto' }}>
+              <List dense disablePadding>
+                {isSearching ? (
+                  <Box sx={{ p: 2, textAlign: 'center', color: 'text.secondary' }}>
+                    <Typography variant="body2">Searching...</Typography>
+                  </Box>
+                ) : searchResults && searchResults.items.length > 0 ? (
+                  searchResults.items.slice(0, 6).map((prod) => (
+                    <ListItemButton
+                      key={prod.id}
+                      onClick={() => handleProductClick(prod.slug)}
+                      sx={{ py: 1, minHeight: 44 }}
+                    >
+                      <ListItemText
+                        primary={prod.name}
+                        secondary={`${prod.category} · ${formatPrice(prod.price)}`}
+                        primaryTypographyProps={{ fontWeight: 600, fontSize: '0.875rem' }}
+                        secondaryTypographyProps={{ fontSize: '0.75rem' }}
+                      />
+                    </ListItemButton>
+                  ))
+                ) : (
+                  <Box sx={{ p: 2, textAlign: 'center', color: 'text.secondary' }}>
+                    <Typography variant="body2">No products found</Typography>
+                  </Box>
+                )}
+              </List>
+            </Paper>
+          )}
+        </Box>
+      </Collapse>
+
+      {/* Mobile Scrollable Category Navigation Strip */}
+      <Box
+        component="nav"
+        aria-label="Quick category links"
+        className="no-scrollbar"
+        sx={mobileCategoryStripStyles}
+      >
+        {siteConfig.navLinks.map((link) => {
+          const isHighlighted = 'highlight' in link ? Boolean(link.highlight) : false;
+          return (
+            <Box
+              key={link.label}
+              component={Link}
+              href={link.href}
+              prefetch={true}
+              sx={getMobileCategoryChipStyles(isHighlighted)}
+            >
+              {link.label}
+            </Box>
+          );
+        })}
+      </Box>
     </AppBar>
   );
 });

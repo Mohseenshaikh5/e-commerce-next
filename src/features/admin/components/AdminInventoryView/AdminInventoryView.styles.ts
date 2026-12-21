@@ -50,3 +50,4 @@ export const adminInventoryViewStyles: Record<string, SxProps<Theme>> = {
     px: 2,
   },
 };
+

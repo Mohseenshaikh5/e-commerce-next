@@ -7,6 +7,7 @@ import {
   Typography,
   Button,
   IconButton,
+  Chip,
 } from '@mui/material';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import FavoriteIcon from '@mui/icons-material/Favorite';
@@ -39,6 +40,8 @@ import {
   getWishlistButtonStyles,
   buyNowButtonStyles,
   relatedSectionStyles,
+  stockStatusChipStyles,
+  stickyMobileBarStyles,
 } from './ProductDetailView.styles';
 
 // Code-split write review modal
@@ -66,6 +69,7 @@ export function ProductDetailView({
     handleAddToCart,
     handleBuyNow,
     handleToggleWishlist,
+    handleOpenReviewModal,
     breadcrumbItems,
   } = useProductDetail(product, initialReviews);
 
@@ -82,6 +86,7 @@ export function ProductDetailView({
             illustrationType={product.illustrationType}
             tintBg={product.tintBg}
             image={product.image}
+            images={product.images}
             name={product.name}
             shades={product.shades}
             selectedShade={selectedShade}
@@ -124,6 +129,24 @@ export function ProductDetailView({
             Inclusive of all taxes
           </Typography>
 
+          {/* Stock Availability Indicator */}
+          {(() => {
+            const isAvailable = product.inStock && product.stockCount > 0;
+            const isLowStock = isAvailable && product.stockCount <= 5;
+            const label = !isAvailable
+              ? 'Currently out of stock'
+              : isLowStock
+                ? `Only ${product.stockCount} left in stock`
+                : 'In stock · Ready to ship';
+            return (
+              <Chip
+                size="small"
+                label={label}
+                sx={stockStatusChipStyles(isAvailable, isLowStock)}
+              />
+            );
+          })()}
+
           {/* Description snippet */}
           <Typography variant="body1" sx={descriptionStyles}>
             {product.description}
@@ -144,6 +167,7 @@ export function ProductDetailView({
               value={quantity}
               onChange={setQuantity}
               size="medium"
+              max={Math.max(1, product.stockCount || 10)}
             />
 
             <Button
@@ -152,9 +176,12 @@ export function ProductDetailView({
               color="primary"
               size="large"
               fullWidth
+              disabled={!product.inStock || product.stockCount <= 0}
               sx={addToBagButtonStyles}
             >
-              Add to bag · {formatPrice(product.price * quantity)}
+              {product.inStock && product.stockCount > 0
+                ? `Add to bag · ${formatPrice(product.price * quantity)}`
+                : 'Out of stock'}
             </Button>
 
             <IconButton
@@ -173,6 +200,7 @@ export function ProductDetailView({
             color="secondary"
             size="large"
             fullWidth
+            disabled={!product.inStock || product.stockCount <= 0}
             sx={buyNowButtonStyles}
           >
             Buy now
@@ -197,7 +225,7 @@ export function ProductDetailView({
           rating={product.rating}
           reviewCount={product.reviewCount}
           reviews={reviews}
-          onWriteReview={() => setIsReviewOpen(true)}
+          onWriteReview={handleOpenReviewModal}
         />
       </Box>
 
@@ -219,10 +247,32 @@ export function ProductDetailView({
           />
           <ProductGrid
             products={relatedProducts}
-            columns={{ xs: 12, sm: 6, md: 6, lg: 3 }}
+            columns={{ xs: 6, sm: 6, md: 4, lg: 3 }}
           />
         </Box>
       )}
+
+      {/* Sticky Mobile Add to Bag Bar */}
+      <Box sx={stickyMobileBarStyles}>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography variant="caption" color="text.secondary" noWrap display="block">
+            {product.shades && product.shades.length > 0 ? selectedShade.name : product.category}
+          </Typography>
+          <Typography variant="subtitle1" fontWeight={700}>
+            {formatPrice(product.price * quantity)}
+          </Typography>
+        </Box>
+
+        <Button
+          onClick={handleAddToCart}
+          variant="contained"
+          color="primary"
+          disabled={!product.inStock || product.stockCount <= 0}
+          sx={{ borderRadius: '999px', px: 3, minHeight: 44, flexShrink: 0, fontWeight: 600 }}
+        >
+          {product.inStock && product.stockCount > 0 ? 'Add to bag' : 'Out of stock'}
+        </Button>
+      </Box>
     </PageContainer>
   );
 }

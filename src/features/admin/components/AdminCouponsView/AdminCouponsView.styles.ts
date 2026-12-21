@@ -71,3 +71,4 @@ export const adminCouponsViewStyles: Record<string, SxProps<Theme>> = {
     pb: 2,
   },
 };
+

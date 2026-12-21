@@ -1,12 +1,12 @@
 import { SxProps, Theme } from '@mui/material';
 
 export const bannerCardStyles: SxProps<Theme> = {
-  my: { xs: 6, md: 8 },
-  borderRadius: '28px',
+  my: { xs: 5, md: 8 },
+  borderRadius: { xs: '20px', sm: '28px' },
   backgroundColor: 'primary.main',
   color: '#FFFFFF',
   border: 'none',
-  p: { xs: 4, sm: 5, md: 6 },
+  p: { xs: 3, sm: 5, md: 6 },
   display: 'flex',
   flexDirection: { xs: 'column', md: 'row' },
   alignItems: { xs: 'flex-start', md: 'center' },

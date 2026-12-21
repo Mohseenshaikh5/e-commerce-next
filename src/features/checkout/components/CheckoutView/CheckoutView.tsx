@@ -17,6 +17,7 @@ import { formatPrice } from '@/lib/format';
 import { siteConfig } from '@/config/site';
 import { CartItemRow, OrderSummary } from '@/features/cart';
 import { EmptyState } from '@/components/common/EmptyState';
+import { OrderDetailSkeleton } from '@/components/common/LoadingSkeletons';
 import { ContactForm } from '../ContactForm';
 import { AddressForm } from '../AddressForm';
 import { PaymentMethodSelector } from '../PaymentMethodSelector';
@@ -49,7 +50,9 @@ export const CheckoutView = React.memo(function CheckoutView({
     onSubmit,
     items,
     totals,
+    selectedPaymentMethod,
     isLoading,
+    isVerifyingPayment,
     mounted,
     handleUpdateQuantity,
     handleRemoveItem,
@@ -68,30 +71,30 @@ export const CheckoutView = React.memo(function CheckoutView({
             </Link>
 
             <Box sx={secureBadgeSx}>
-              <LockOutlinedIcon sx={{ fontSize: 18, color: 'success.main' }} />
+              <LockOutlinedIcon sx={{ fontSize: { xs: 16, sm: 18 }, color: 'success.main' }} />
               <Typography
                 variant="body2"
-                sx={{ fontWeight: 500, fontSize: '0.875rem' }}
+                sx={{ fontWeight: 500, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
               >
                 Secure checkout
               </Typography>
             </Box>
 
             <Link href="/shop" style={continueLinkStyles}>
-              Continue shopping
+              Shop
             </Link>
           </Box>
         </Container>
       </Box>
 
       {/* Main Checkout Container */}
-      <Container maxWidth="lg" sx={{ pt: 4 }}>
+      <Container maxWidth="lg" sx={{ pt: { xs: 2.5, sm: 4 } }}>
         <Typography variant="h3" component="h1" sx={pageTitleSx}>
           Checkout
         </Typography>
 
         {!mounted ? (
-          <Box sx={placeholderSx} />
+          <OrderDetailSkeleton />
         ) : items.length > 0 ? (
           <Box component="form" onSubmit={handleSubmit(onSubmit)}>
             <Grid container spacing={{ xs: 4, lg: 5 }} alignItems="flex-start">
@@ -154,9 +157,20 @@ export const CheckoutView = React.memo(function CheckoutView({
                       sx={submitButtonSx}
                     >
                       {isLoading ? (
-                        <CircularProgress size={24} color="inherit" />
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                          <CircularProgress size={20} color="inherit" />
+                          <span>
+                            {isVerifyingPayment
+                              ? 'Verifying UPI payment...'
+                              : selectedPaymentMethod === 'upi'
+                                ? 'Opening UPI / QR...'
+                                : 'Placing order...'}
+                          </span>
+                        </Box>
+                      ) : selectedPaymentMethod === 'upi' ? (
+                        `Pay via UPI / QR · ${formatPrice(totals.total)}`
                       ) : (
-                        `Place order · ${formatPrice(totals.total)}`
+                        `Place COD order · ${formatPrice(totals.total)}`
                       )}
                     </Button>
                   }

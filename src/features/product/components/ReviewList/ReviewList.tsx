@@ -10,7 +10,8 @@ import {
   Chip,
 } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import { RatingStars } from '@/components/common/RatingStars';
+import RateReviewOutlinedIcon from '@mui/icons-material/RateReviewOutlined';
+import { EmptyState, RatingStars } from '@/components/common';
 import { formatDate } from '@/lib/format';
 import { ReviewListProps } from './ReviewList.types';
 import {
@@ -56,60 +57,70 @@ export const ReviewList = React.memo(function ReviewList({
         </Button>
       </Box>
 
-      {/* Review Cards Grid */}
-      <Grid container spacing={3}>
-        {approvedReviews.map((rev) => (
-          <Grid item xs={12} md={6} key={rev.id}>
-            <Card sx={reviewCardStyles}>
-              <Box>
-                <RatingStars value={rev.rating} sx={{ mb: 1.5 }} />
+      {/* Review Cards Grid or Empty State */}
+      {approvedReviews.length > 0 ? (
+        <Grid container spacing={3}>
+          {approvedReviews.map((rev) => (
+            <Grid item xs={12} md={6} key={rev.id}>
+              <Card sx={reviewCardStyles}>
+                <Box>
+                  <RatingStars value={rev.rating} sx={{ mb: 1.5 }} />
 
-                <Typography
-                  variant="subtitle1"
-                  sx={{
-                    fontWeight: 700,
-                    fontSize: '1rem',
-                    mb: 1,
-                    color: 'text.primary',
-                  }}
-                >
-                  {rev.title}
-                </Typography>
+                  <Typography
+                    variant="subtitle1"
+                    sx={{
+                      fontWeight: 700,
+                      fontSize: '1rem',
+                      mb: 1,
+                      color: 'text.primary',
+                    }}
+                  >
+                    {rev.title}
+                  </Typography>
 
-                <Typography
-                  variant="body2"
-                  sx={{
-                    color: 'text.secondary',
-                    lineHeight: 1.6,
-                    mb: 2.5,
-                  }}
-                >
-                  {rev.comment}
-                </Typography>
-              </Box>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      color: 'text.secondary',
+                      lineHeight: 1.6,
+                      mb: 2.5,
+                    }}
+                  >
+                    {rev.comment}
+                  </Typography>
+                </Box>
 
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.primary' }}>
-                  {rev.reviewerName}
-                </Typography>
+                <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+                  <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.primary' }}>
+                    {rev.reviewerName}
+                  </Typography>
 
-                {rev.verifiedBuyer && (
-                  <Chip
-                    icon={<CheckCircleIcon sx={{ fontSize: '14px !important', color: 'success.main' }} />}
-                    label="Verified buyer"
-                    size="small"
-                    sx={verifiedChipStyles}
-                  />
-                )}
+                  {rev.verifiedBuyer && (
+                    <Chip
+                      icon={<CheckCircleIcon sx={{ fontSize: '14px !important', color: 'success.main' }} />}
+                      label="Verified buyer"
+                      size="small"
+                      sx={verifiedChipStyles}
+                    />
+                  )}
 
-                <Typography variant="caption" sx={{ color: 'text.secondary', ml: 'auto' }}>
-                  {formatDate(rev.date)}
-                </Typography>
-              </Box>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
+                  <Typography variant="caption" sx={{ color: 'text.secondary', ml: 'auto' }}>
+                    {formatDate(rev.date)}
+                  </Typography>
+                </Box>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+      ) : (
+        <EmptyState
+          title="No reviews yet"
+          description="Be the first to share how this formula works for your routine."
+          icon={<RateReviewOutlinedIcon sx={{ fontSize: 32 }} />}
+          actionText="Write the first review"
+          onAction={onWriteReview}
+        />
+      )}
     </Box>
   );
 });

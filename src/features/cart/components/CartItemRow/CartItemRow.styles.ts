@@ -29,8 +29,8 @@ export const getThumbnailSx = (
 
 export const thumbnailImageWrapperSx: SxProps<Theme> = {
   position: 'relative',
-  width: '85%',
-  height: '85%',
+  width: '120%',
+  height: '120%',
 };
 
 export const detailsBoxSx: SxProps<Theme> = {
@@ -54,13 +54,14 @@ export const secondaryTextSx: SxProps<Theme> = {
 };
 
 export const removeButtonSx: SxProps<Theme> = {
-  p: 0,
-  minHeight: 'auto',
-  minWidth: 'auto',
+  p: 0.5,
+  ml: -0.5,
+  minHeight: 36,
+  minWidth: 44,
   color: 'text.secondary',
   fontSize: '0.75rem',
   textDecoration: 'underline',
-  mt: 0.5,
+  mt: 0.25,
   '&:hover': {
     backgroundColor: 'transparent',
     color: 'error.main',

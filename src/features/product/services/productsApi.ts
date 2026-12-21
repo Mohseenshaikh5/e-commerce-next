@@ -40,6 +40,18 @@ export const productsApi = baseApi.injectEndpoints({
           if (filters.sort) {
             params.set('sort', filters.sort);
           }
+          if (filters.includeInactive) {
+            params.set('includeInactive', 'true');
+          }
+          if (filters.status) {
+            params.set('status', filters.status);
+          }
+          if (filters.page !== undefined) {
+            params.set('page', filters.page.toString());
+          }
+          if (filters.limit !== undefined) {
+            params.set('limit', filters.limit.toString());
+          }
         }
         return `/products?${params.toString()}`;
       },
@@ -62,13 +74,39 @@ export const productsApi = baseApi.injectEndpoints({
       providesTags: ['Category'],
     }),
 
-    addProduct: builder.mutation<Product, Partial<Product>>({
+    addProduct: builder.mutation<Product, Partial<Product> & Record<string, unknown>>({
       query: (body) => ({
         url: '/products',
         method: 'POST',
         body,
       }),
       invalidatesTags: [{ type: 'Product', id: 'LIST' }],
+    }),
+
+    updateProduct: builder.mutation<
+      Product,
+      { slug: string; data: Partial<Product> & Record<string, unknown> }
+    >({
+      query: ({ slug, data }) => ({
+        url: `/products/${encodeURIComponent(slug)}`,
+        method: 'PATCH',
+        body: data,
+      }),
+      invalidatesTags: (_result, _error, { slug }) => [
+        { type: 'Product', id: slug },
+        { type: 'Product', id: 'LIST' },
+      ],
+    }),
+
+    deleteProduct: builder.mutation<{ deleted: boolean; slug: string }, string>({
+      query: (slugOrId) => ({
+        url: `/products/${encodeURIComponent(slugOrId)}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: (_result, _error, slugOrId) => [
+        { type: 'Product', id: slugOrId },
+        { type: 'Product', id: 'LIST' },
+      ],
     }),
 
     updateProductStock: builder.mutation<
@@ -93,6 +131,8 @@ export const {
   useGetProductBySlugQuery,
   useGetCategoriesQuery,
   useAddProductMutation,
+  useUpdateProductMutation,
+  useDeleteProductMutation,
   useUpdateProductStockMutation,
 } = productsApi;
 

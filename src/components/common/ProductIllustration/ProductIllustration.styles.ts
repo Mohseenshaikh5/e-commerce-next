@@ -11,12 +11,3 @@ export const imageContainerSx = (size: number | string): SxProps<Theme> => ({
   transition: 'transform 0.3s ease',
 });
 
-export const svgContainerSx = (size: number | string): SxProps<Theme> => ({
-  width: size,
-  height: size,
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  flexShrink: 0,
-});
-

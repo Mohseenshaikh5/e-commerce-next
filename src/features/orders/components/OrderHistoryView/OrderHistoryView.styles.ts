@@ -40,12 +40,14 @@ export const orderHeaderSx: SxProps<Theme> = {
 
 export const orderActionsSx: SxProps<Theme> = {
   display: 'flex',
-  justifyContent: 'flex-end',
+  justifyContent: { xs: 'stretch', sm: 'flex-end' },
   gap: 1.5,
 };
 
 export const detailsBtnSx: SxProps<Theme> = {
   borderRadius: '999px',
   px: 2.5,
+  minHeight: 42,
+  width: { xs: '100%', sm: 'auto' },
 };
 

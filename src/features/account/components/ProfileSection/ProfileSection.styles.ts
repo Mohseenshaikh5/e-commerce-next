@@ -56,8 +56,3 @@ export const ordersButtonSx: SxProps<Theme> = {
   px: 2.5,
 };
 
-export const toggleAdminButtonSx: SxProps<Theme> = {
-  color: 'primary.main',
-  fontSize: '0.8125rem',
-};
-

@@ -1,22 +1,25 @@
 import { SxProps, Theme } from '@mui/material';
 
 export const chartCardSx: SxProps<Theme> = {
-  borderRadius: '24px',
+  borderRadius: { xs: '18px', sm: '24px' },
   border: '1px solid',
   borderColor: 'divider',
   backgroundColor: '#FFFFFF',
-  p: { xs: 2.5, sm: 3.5 },
+  p: { xs: 2, sm: 3.5 },
   height: '100%',
   display: 'flex',
   flexDirection: 'column',
   justifyContent: 'space-between',
+  overflow: 'hidden',
 };
 
 export const chartHeaderSx: SxProps<Theme> = {
   display: 'flex',
+  flexWrap: 'wrap',
   justifyContent: 'space-between',
   alignItems: 'baseline',
-  mb: 4,
+  gap: 1,
+  mb: { xs: 2.5, sm: 4 },
 };
 
 export const chartTitleSx: SxProps<Theme> = {
@@ -29,13 +32,15 @@ export const barAreaSx: SxProps<Theme> = {
   display: 'flex',
   alignItems: 'flex-end',
   justifyContent: 'space-between',
-  height: 180,
+  height: { xs: 150, sm: 180 },
   pt: 3,
-  gap: 1.5,
+  gap: { xs: 0.75, sm: 1.5 },
+  overflowX: 'auto',
 };
 
 export const barColumnSx: SxProps<Theme> = {
   flex: 1,
+  minWidth: 32,
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
@@ -54,3 +59,4 @@ export const getBarSx = (heightPercent: number): SxProps<Theme> => ({
     opacity: 0.85,
   },
 });
+

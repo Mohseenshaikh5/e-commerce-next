@@ -60,3 +60,4 @@ export const rejectBtnSx: SxProps<Theme> = {
   py: 0.5,
   fontSize: '0.8125rem',
 };
+

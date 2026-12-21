@@ -10,7 +10,9 @@ import {
   Button,
   FormControlLabel,
   Switch,
+  CircularProgress,
 } from '@mui/material';
+import { ProfileSkeleton, QueryErrorState } from '@/components/common';
 import { AdminSettingsViewProps } from './AdminSettingsView.types';
 import { adminSettingsViewStyles as styles } from './AdminSettingsView.styles';
 import { useAdminSettings } from './useAdminSettings';
@@ -25,6 +27,10 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = () => {
     setStandardShipping,
     codAvailable,
     setCodAvailable,
+    isLoading,
+    isError,
+    refetch,
+    isSaving,
     handleSave,
   } = useAdminSettings();
 
@@ -39,6 +45,15 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = () => {
         </Typography>
       </Box>
 
+      {isLoading ? (
+        <ProfileSkeleton />
+      ) : isError ? (
+        <QueryErrorState
+          title="Unable to load settings"
+          message="Please retry loading store configuration."
+          onRetry={refetch}
+        />
+      ) : (
       <Card sx={styles.card}>
         <Box component="form" onSubmit={handleSave}>
           <Grid container spacing={3}>
@@ -111,13 +126,23 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = () => {
               type="submit"
               variant="contained"
               color="primary"
+              disabled={isSaving}
               sx={styles.submitBtn}
             >
-              Save Configuration
+              {isSaving ? (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <CircularProgress size={18} color="inherit" />
+                  <span>Saving...</span>
+                </Box>
+              ) : (
+                'Save Configuration'
+              )}
             </Button>
           </Box>
         </Box>
       </Card>
+      )}
     </Box>
   );
 };
+

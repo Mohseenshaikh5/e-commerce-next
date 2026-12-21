@@ -22,3 +22,4 @@ export const AdminNewProductView: React.FC<AdminNewProductViewProps> = () => {
     </Box>
   );
 };
+

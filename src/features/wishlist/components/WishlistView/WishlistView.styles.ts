@@ -15,7 +15,3 @@ export const descriptionSx: SxProps<Theme> = {
   color: 'text.secondary',
 };
 
-export const placeholderSx: SxProps<Theme> = {
-  minHeight: 300,
-};
-

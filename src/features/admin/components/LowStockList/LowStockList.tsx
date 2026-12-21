@@ -133,3 +133,4 @@ export const LowStockList = React.memo(function LowStockList({
     </Card>
   );
 });
+

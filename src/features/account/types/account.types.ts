@@ -5,8 +5,6 @@ export type UserSavedAddress = NonNullable<User['savedAddresses']>[number];
 
 export interface ProfileSectionProps {
   user: User | null;
-  isAdmin: boolean;
-  onToggleAdminRole: () => void;
   sx?: SxProps<Theme>;
 }
 

@@ -11,20 +11,22 @@ export const containerSx = (isSmall: boolean): SxProps<Theme> => ({
   px: isSmall ? 1 : 1.5,
   py: isSmall ? 0.25 : 0.5,
   minWidth: isSmall ? 84 : 110,
-  height: isSmall ? 36 : 44,
+  height: isSmall ? 40 : 44,
 });
 
 export const valueSx = (isSmall: boolean): SxProps<Theme> => ({
   fontWeight: 600,
   fontSize: isSmall ? '0.875rem' : '1rem',
   px: 1,
-  minWidth: 20,
+  minWidth: 24,
   textAlign: 'center',
   userSelect: 'none',
 });
 
 export const buttonSx: SxProps<Theme> = {
-  p: 0.5,
+  minWidth: 40,
+  minHeight: 40,
+  p: 0.75,
   color: 'text.primary',
   '&.Mui-disabled': {
     color: 'text.disabled',

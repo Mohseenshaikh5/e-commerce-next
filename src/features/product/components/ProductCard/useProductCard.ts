@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Product } from '@/types/product';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { addToCart } from '@/features/cart';
+import { useRequireAuth } from '@/features/auth';
 import {
   toggleWishlist,
   selectIsInWishlist,
@@ -12,6 +13,7 @@ import { showNotification } from '@/features/ui/uiSlice';
 
 export function useProductCard(product: Product) {
   const dispatch = useAppDispatch();
+  const { requireAuth } = useRequireAuth();
   const isInWishlist = useAppSelector(selectIsInWishlist(product.id));
   const [added, setAdded] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
@@ -25,6 +27,10 @@ export function useProductCard(product: Product) {
   const handleAddBag = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+
+    if (!requireAuth('Please sign in to add products to your bag.')) {
+      return;
+    }
 
     dispatch(
       addToCart({
@@ -61,6 +67,11 @@ export function useProductCard(product: Product) {
   const handleToggleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+
+    if (!requireAuth('Please sign in to manage your wishlist.')) {
+      return;
+    }
+
     dispatch(toggleWishlist(product));
     dispatch(
       showNotification({
@@ -79,4 +90,3 @@ export function useProductCard(product: Product) {
     handleToggleWishlist,
   };
 }
-

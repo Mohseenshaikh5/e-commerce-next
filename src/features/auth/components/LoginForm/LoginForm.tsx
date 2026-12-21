@@ -9,8 +9,11 @@ import {
   Button,
   Tab,
   Tabs,
+  CircularProgress,
 } from '@mui/material';
+import Link from 'next/link';
 import { Controller } from 'react-hook-form';
+import { PasswordTextField } from '../PasswordTextField';
 import { LoginFormProps } from './LoginForm.types';
 import { useLoginForm } from './useLoginForm';
 import {
@@ -19,8 +22,6 @@ import {
   tabItemSx,
   formFieldsSx,
   submitButtonSx,
-  demoContainerSx,
-  demoButtonSx,
 } from './LoginForm.styles';
 
 export const LoginForm = React.memo(function LoginForm({
@@ -28,19 +29,20 @@ export const LoginForm = React.memo(function LoginForm({
 }: LoginFormProps) {
   const {
     tabIndex,
-    setTabIndex,
+    handleTabChange,
+    registerHref,
     control,
     handleSubmit,
     errors,
     onSubmit,
-    handleDemoAdmin,
+    isSubmitting,
   } = useLoginForm();
 
   return (
     <Card sx={[formCardSx, ...(Array.isArray(sx) ? sx : [sx])]}>
       <Tabs
         value={tabIndex}
-        onChange={(_, val) => setTabIndex(val)}
+        onChange={(_, val) => handleTabChange(val)}
         variant="fullWidth"
         sx={tabsSx}
       >
@@ -58,6 +60,7 @@ export const LoginForm = React.memo(function LoginForm({
                 {...field}
                 label="Email address"
                 type="email"
+                autoComplete="email"
                 fullWidth
                 error={!!errors.email}
                 helperText={errors.email?.message}
@@ -69,10 +72,10 @@ export const LoginForm = React.memo(function LoginForm({
             name="password"
             control={control}
             render={({ field }) => (
-              <TextField
+              <PasswordTextField
                 {...field}
                 label="Password"
-                type="password"
+                autoComplete="current-password"
                 fullWidth
                 error={!!errors.password}
                 helperText={errors.password?.message}
@@ -86,32 +89,32 @@ export const LoginForm = React.memo(function LoginForm({
             color="primary"
             fullWidth
             size="large"
+            disabled={isSubmitting}
             sx={submitButtonSx}
           >
-            {tabIndex === 0 ? 'Sign In' : 'Create Account'}
+            {isSubmitting ? (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                <CircularProgress size={20} color="inherit" />
+                <span>Signing in...</span>
+              </Box>
+            ) : (
+              'Sign In'
+            )}
           </Button>
         </Box>
       </Box>
 
-      <Box sx={demoContainerSx}>
-        <Typography
-          variant="caption"
-          sx={{ color: 'text.secondary', display: 'block', mb: 1 }}
-        >
-          Demo Access:
+      <Box sx={{ mt: 2.5, textAlign: 'center' }}>
+        <Typography variant="body2" color="text.secondary">
+          New to Glow?{' '}
+          <Link
+            href={registerHref}
+            style={{ color: '#B5485D', fontWeight: 600, textDecoration: 'none' }}
+          >
+            Create an account
+          </Link>
         </Typography>
-        <Button
-          onClick={handleDemoAdmin}
-          variant="outlined"
-          color="secondary"
-          size="small"
-          fullWidth
-          sx={demoButtonSx}
-        >
-          Sign in as Admin
-        </Button>
       </Box>
     </Card>
   );
 });
-

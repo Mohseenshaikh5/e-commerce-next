@@ -58,7 +58,7 @@ export function useShopContent(
   }, [searchParams, initialCategory, dispatch, filters.categories, filters.concerns, filters.search, filters.onOfferOnly]);
 
   // Query products with active filters
-  const { data, isLoading } = useGetProductsQuery({
+  const { data, isLoading, isFetching, isError, refetch } = useGetProductsQuery({
     category: filters.categories,
     concerns: filters.concerns,
     skinTypes: filters.skinTypes,
@@ -101,6 +101,9 @@ export function useShopContent(
     handleLoadMore,
     breadcrumbItems,
     isLoading,
+    isFetching,
+    isError,
+    refetch,
   };
 }
 

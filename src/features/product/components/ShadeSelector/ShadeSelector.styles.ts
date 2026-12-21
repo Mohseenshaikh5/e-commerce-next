@@ -17,8 +17,8 @@ export const swatchesRowStyles: SxProps<Theme> = {
 };
 
 export const getSwatchStyles = (hex: string, isSelected: boolean): SxProps<Theme> => ({
-  width: 34,
-  height: 34,
+  width: 40,
+  height: 40,
   borderRadius: '50%',
   backgroundColor: hex,
   cursor: 'pointer',
@@ -27,7 +27,7 @@ export const getSwatchStyles = (hex: string, isSelected: boolean): SxProps<Theme
   boxShadow: isSelected ? '0 0 0 2px #2A1E1E' : 'none',
   transition: 'all 0.15s ease-in-out',
   '&:hover': {
-    transform: 'scale(1.1)',
+    transform: 'scale(1.08)',
   },
 });
 

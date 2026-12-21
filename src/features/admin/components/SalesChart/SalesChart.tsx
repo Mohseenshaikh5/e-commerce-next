@@ -2,8 +2,9 @@
 
 import * as React from 'react';
 import { Card, Box, Typography } from '@mui/material';
+import { useGetAdminAnalyticsQuery } from '@/store/api/adminApi';
 import { SalesChartProps } from './SalesChart.types';
-import { salesData, maxRevenue } from './SalesChart.constants';
+import { salesData as fallbackSalesData } from './SalesChart.constants';
 import {
   chartCardSx,
   chartHeaderSx,
@@ -14,8 +15,16 @@ import {
 } from './SalesChart.styles';
 
 export const SalesChart = React.memo(function SalesChart({
+  data,
   sx,
 }: SalesChartProps) {
+  const { data: analytics } = useGetAdminAnalyticsQuery('All time', {
+    skip: Boolean(data),
+  });
+
+  const points = data || analytics?.salesLast7Days || fallbackSalesData;
+  const maxVal = Math.max(...points.map((p) => p.revenue), 1);
+
   return (
     <Card sx={[chartCardSx, ...(Array.isArray(sx) ? sx : [sx])]}>
       {/* Chart Header */}
@@ -31,11 +40,11 @@ export const SalesChart = React.memo(function SalesChart({
 
       {/* Bar Visualization */}
       <Box sx={barAreaSx}>
-        {salesData.map((item) => {
-          const heightPercent = (item.revenue / maxRevenue) * 100;
+        {points.map((item, idx) => {
+          const heightPercent = Math.max(4, (item.revenue / maxVal) * 100);
 
           return (
-            <Box key={item.day} sx={barColumnSx}>
+            <Box key={`${item.day}-${idx}`} sx={barColumnSx}>
               {/* Value label on top of bar */}
               <Typography
                 variant="caption"

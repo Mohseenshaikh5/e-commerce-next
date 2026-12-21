@@ -22,13 +22,10 @@ import {
   fieldValueSx,
   buttonGroupSx,
   ordersButtonSx,
-  toggleAdminButtonSx,
 } from './ProfileSection.styles';
 
 export const ProfileSection = React.memo(function ProfileSection({
   user,
-  isAdmin,
-  onToggleAdminRole,
   sx,
 }: ProfileSectionProps) {
   return (
@@ -77,22 +74,13 @@ export const ProfileSection = React.memo(function ProfileSection({
       <Box sx={buttonGroupSx}>
         <Button
           component={Link}
-          href="/account/orders"
+          href="/orders"
           variant="outlined"
           color="secondary"
           size="small"
           sx={ordersButtonSx}
         >
           View orders
-        </Button>
-
-        <Button
-          onClick={onToggleAdminRole}
-          variant="text"
-          size="small"
-          sx={toggleAdminButtonSx}
-        >
-          Toggle Admin Role ({isAdmin ? 'Admin' : 'Customer'})
         </Button>
       </Box>
     </Card>

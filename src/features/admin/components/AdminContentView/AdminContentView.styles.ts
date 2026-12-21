@@ -39,3 +39,4 @@ export const adminContentViewStyles: Record<string, SxProps<Theme>> = {
     py: 1,
   },
 };
+

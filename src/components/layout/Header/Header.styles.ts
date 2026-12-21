@@ -11,19 +11,20 @@ export const toolbarStyles: SxProps<Theme> = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  px: { xs: 2, sm: 3, md: 4 },
-  minHeight: { xs: 64, md: 72 },
+  px: { xs: 1.5, sm: 3, md: 4 },
+  minHeight: { xs: 56, md: 72 },
 };
 
 export const brandGroupStyles: SxProps<Theme> = {
   display: 'flex',
   alignItems: 'center',
-  gap: 1,
+  gap: { xs: 0.5, sm: 1 },
+  minWidth: 0,
 };
 
 export const mobileMenuButtonStyles: SxProps<Theme> = {
   display: { md: 'none' },
-  mr: 1,
+  mr: { xs: 0.25, sm: 1 },
   minWidth: 44,
   minHeight: 44,
 };
@@ -31,7 +32,7 @@ export const mobileMenuButtonStyles: SxProps<Theme> = {
 export const brandTitleStyles: SxProps<Theme> = {
   fontFamily: 'var(--font-fraunces), serif',
   fontWeight: 600,
-  fontSize: { xs: '1.75rem', md: '2.125rem' },
+  fontSize: { xs: '1.5rem', sm: '1.75rem', md: '2.125rem' },
   color: 'text.primary',
   letterSpacing: '-0.02em',
   lineHeight: 1,
@@ -111,6 +112,69 @@ export const iconButtonStyles: SxProps<Theme> = {
   },
 };
 
+export const desktopActionIconStyles: SxProps<Theme> = {
+  ...iconButtonStyles,
+  display: { xs: 'none', sm: 'inline-flex' },
+};
+
+export const mobileSearchButtonStyles: SxProps<Theme> = {
+  ...iconButtonStyles,
+  display: { xs: 'inline-flex', sm: 'none' },
+};
+
+export const mobileSearchDrawerStyles: SxProps<Theme> = {
+  display: { xs: 'block', sm: 'none' },
+  px: 1.5,
+  pb: 1.5,
+  pt: 0.5,
+  backgroundColor: 'background.default',
+  borderTop: '1px solid',
+  borderColor: 'divider',
+};
+
+export const mobileSearchInputBoxStyles: SxProps<Theme> = {
+  display: 'flex',
+  alignItems: 'center',
+  backgroundColor: '#FFFFFF',
+  borderRadius: '999px',
+  border: '1px solid',
+  borderColor: 'divider',
+  px: 1.5,
+  minHeight: 44,
+};
+
+export const mobileCategoryStripStyles: SxProps<Theme> = {
+  display: { xs: 'flex', md: 'none' },
+  alignItems: 'center',
+  gap: 1,
+  overflowX: 'auto',
+  px: 1.5,
+  py: 1,
+  borderTop: '1px solid',
+  borderColor: 'divider',
+  backgroundColor: 'background.default',
+};
+
+export const getMobileCategoryChipStyles = (highlight?: boolean): SxProps<Theme> => ({
+  flexShrink: 0,
+  height: 36,
+  px: 1.5,
+  borderRadius: '999px',
+  fontWeight: highlight ? 600 : 500,
+  fontSize: '0.8125rem',
+  backgroundColor: highlight ? 'blushSurface' : '#FFFFFF',
+  color: highlight ? 'primary.main' : 'text.primary',
+  border: '1px solid',
+  borderColor: highlight ? 'primary.light' : 'divider',
+  textDecoration: 'none',
+  display: 'inline-flex',
+  alignItems: 'center',
+  whiteSpace: 'nowrap',
+  '&:active': {
+    transform: 'scale(0.96)',
+  },
+});
+
 export const userMenuPaperPropsSx: SxProps<Theme> = {
   borderRadius: 1,
   mt: 1,
@@ -124,10 +188,5 @@ export const badgeStyles: SxProps<Theme> = {
     height: 18,
     minWidth: 18,
   },
-};
-
-export const adminMenuItemStyles: SxProps<Theme> = {
-  color: 'primary.main',
-  fontWeight: 600,
 };
 

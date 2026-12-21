@@ -6,10 +6,16 @@ import {
   Grid,
   Typography,
   Button,
+  LinearProgress,
 } from '@mui/material';
 import FilterListIcon from '@mui/icons-material/FilterList';
-import { PageContainer } from '@/components/common/PageContainer';
-import { Breadcrumbs } from '@/components/common/Breadcrumbs';
+import {
+  Breadcrumbs,
+  EmptyState,
+  PageContainer,
+  ProductGridSkeleton,
+  QueryErrorState,
+} from '@/components/common';
 import { FilterSidebar } from '../FilterSidebar';
 import { FilterDrawer } from '../FilterDrawer';
 import { ActiveFilterChips } from '../ActiveFilterChips';
@@ -44,6 +50,10 @@ export function ShopContent({
     hasMore,
     handleLoadMore,
     breadcrumbItems,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
   } = useShopContent(initialCategory, categoryTitle);
 
   return (
@@ -96,11 +106,23 @@ export function ShopContent({
 
         {/* Products Grid */}
         <Grid item xs={12} md={8.8} lg={9.2}>
-          {visibleProducts.length > 0 ? (
+          {isFetching && !isLoading && (
+            <LinearProgress sx={{ mb: 2, borderRadius: 2 }} aria-label="Updating catalog" />
+          )}
+
+          {isLoading ? (
+            <ProductGridSkeleton count={6} columns={{ xs: 6, sm: 6, md: 4, lg: 4 }} />
+          ) : isError ? (
+            <QueryErrorState
+              title="Unable to load products"
+              message="We couldn't fetch the catalog right now. Please check your connection and try again."
+              onRetry={refetch}
+            />
+          ) : visibleProducts.length > 0 ? (
             <>
               <ProductGrid
                 products={visibleProducts}
-                columns={{ xs: 12, sm: 6, md: 6, lg: 4 }}
+                columns={{ xs: 6, sm: 6, md: 4, lg: 4 }}
               />
 
               {/* Pagination / Load more */}
@@ -123,12 +145,12 @@ export function ShopContent({
             </>
           ) : (
             <Box sx={emptyStateBoxStyles}>
-              <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
-                No matching products found
-              </Typography>
-              <Typography variant="body2" sx={{ color: 'text.secondary', mb: 3 }}>
-                Try adjusting your filters or search keywords.
-              </Typography>
+              <EmptyState
+                title="No matching products found"
+                description="Try clearing a few filters or searching with another keyword."
+                actionText="Browse all products"
+                actionHref="/shop"
+              />
             </Box>
           )}
         </Grid>

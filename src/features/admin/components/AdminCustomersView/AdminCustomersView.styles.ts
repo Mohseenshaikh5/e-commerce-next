@@ -44,3 +44,4 @@ export const adminCustomersViewStyles: Record<string, SxProps<Theme>> = {
     fontWeight: 700,
   },
 };
+

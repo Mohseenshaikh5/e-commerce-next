@@ -1,6 +1,25 @@
 {
   "extends": "next/core-web-vitals",
   "rules": {
-    "@next/next/no-page-custom-font": "off"
-  }
+    "@next/next/no-page-custom-font": "off",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["@/server", "@/server/*"],
+            "message": "Architectural Boundary Violation: Direct import of server code into client or frontend modules is forbidden. Use API routes / fetch."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/server/**/*", "src/app/**/*"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ]
 }

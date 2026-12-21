@@ -1,17 +1,16 @@
 'use client';
 
-import * as React from 'react';
-import { useAuth } from '@/features/auth';
+import { useAuth, useProtectedRoute } from '@/features/auth';
 
 export function useAccount() {
-  const { user, isAdmin, toggleAdminRole } = useAuth();
+  useProtectedRoute('Please sign in to access your account.');
+  const { user, isAuthenticated, authChecked } = useAuth();
   const defaultAddress = user?.savedAddresses?.[0];
 
   return {
     user,
-    isAdmin,
+    isAuthenticated,
+    authChecked,
     defaultAddress,
-    toggleAdminRole,
   };
 }
-

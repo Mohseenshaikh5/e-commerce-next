@@ -6,6 +6,7 @@ import { Product, Shade } from '@/types/product';
 import { Review } from '@/types/user';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { addToCart } from '@/features/cart';
+import { useRequireAuth } from '@/features/auth';
 import {
   toggleWishlist,
   selectIsInWishlist,
@@ -18,6 +19,7 @@ export function useProductDetail(
 ) {
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const { requireAuth } = useRequireAuth();
   const isInWishlist = useAppSelector(selectIsInWishlist(product.id));
 
   // Client hydration guard for persisted storage
@@ -49,6 +51,10 @@ export function useProductDetail(
   };
 
   const handleAddToCart = () => {
+    if (!requireAuth('Please sign in to add products to your bag.')) {
+      return false;
+    }
+
     const itemId = product.shades?.length
       ? `${product.id}_${selectedShade.id}`
       : product.id;
@@ -76,14 +82,21 @@ export function useProductDetail(
         severity: 'success',
       })
     );
+    return true;
   };
 
   const handleBuyNow = () => {
-    handleAddToCart();
-    router.push('/checkout');
+    const ok = handleAddToCart();
+    if (ok) {
+      router.push('/checkout');
+    }
   };
 
   const handleToggleWishlist = () => {
+    if (!requireAuth('Please sign in to save items to your wishlist.')) {
+      return;
+    }
+
     dispatch(toggleWishlist(product));
     dispatch(
       showNotification({
@@ -91,6 +104,13 @@ export function useProductDetail(
         severity: 'info',
       })
     );
+  };
+
+  const handleOpenReviewModal = () => {
+    if (!requireAuth('Please sign in to write a product review.')) {
+      return;
+    }
+    setIsReviewOpen(true);
   };
 
   const breadcrumbItems = [
@@ -113,7 +133,7 @@ export function useProductDetail(
     handleAddToCart,
     handleBuyNow,
     handleToggleWishlist,
+    handleOpenReviewModal,
     breadcrumbItems,
   };
 }
-

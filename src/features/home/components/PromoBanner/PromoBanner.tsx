@@ -6,6 +6,7 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import CheckIcon from '@mui/icons-material/Check';
 import Link from 'next/link';
 import { siteConfig } from '@/config/site';
+import { useGetStoreSettingsQuery } from '@/store/api/adminApi';
 import { PromoBannerProps } from './PromoBanner.types';
 import { usePromoBanner } from './usePromoBanner';
 import {
@@ -20,6 +21,10 @@ import {
 
 export const PromoBanner = React.memo(function PromoBanner(_props: PromoBannerProps) {
   const { copied, handleCopyCode } = usePromoBanner();
+  const { data: settings } = useGetStoreSettingsQuery();
+  const discountPercent =
+    settings?.welcomeOfferPercent ?? siteConfig.welcomeOffer.discountPercent;
+  const headline = `Take ${discountPercent}% off your first order.`;
 
   return (
     <Card sx={bannerCardStyles}>
@@ -29,7 +34,7 @@ export const PromoBanner = React.memo(function PromoBanner(_props: PromoBannerPr
         </Typography>
 
         <Typography variant="h3" sx={headlineStyles}>
-          {siteConfig.welcomeOffer.headline}
+          {headline}
         </Typography>
 
         <Typography variant="body1" sx={subtextStyles}>

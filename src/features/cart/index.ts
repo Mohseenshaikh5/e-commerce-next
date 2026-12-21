@@ -6,7 +6,6 @@ export * from './components/OrderSummary';
 export * from './components/FreeShippingBar';
 
 // Hooks
-export * from './hooks/useCart';
 export * from './hooks/useCartTotals';
 
 // Store

@@ -2,9 +2,6 @@
 export * from './components/WishlistView';
 export * from './components/WishlistGrid';
 
-// Hooks
-export * from './hooks/useWishlist';
-
 // Store
 export { default } from './store/wishlistSlice';
 export {

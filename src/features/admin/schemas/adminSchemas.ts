@@ -1,41 +1,61 @@
 import { z } from 'zod';
 
-export const adminProductSchema = z.object({
-  name: z.string().min(2, 'Product name is required'),
-  category: z.string().min(2, 'Category is required'),
-  subtitle: z.string().min(2, 'Subtitle/Specification is required'),
-  price: z.coerce.number().min(1, 'Price must be greater than 0'),
-  originalPrice: z.coerce.number().optional(),
-  description: z.string().min(10, 'Description must be at least 10 characters'),
-  howToUse: z.string().optional(),
-  ingredients: z.string().optional(),
-  shippingReturns: z.string().optional(),
-  stockCount: z.coerce.number().min(0, 'Stock count cannot be negative'),
-  illustrationType: z.enum([
-    'lipstick',
-    'serum',
-    'cream',
-    'sunscreen',
-    'blush',
-    'cleanser',
-    'perfume',
-    'haircare',
-    'default',
-  ]),
-  tintBg: z.string().min(4, 'Tint background color is required'),
-  badge: z.enum(['Bestseller', 'New', 'Sale', '']).optional(),
-  concerns: z.array(z.string()).default([]),
-  skinTypes: z.array(z.string()).default([]),
-});
+export const adminProductSchema = z
+  .object({
+    name: z.string().trim().min(2, 'Product name is required'),
+    slug: z.string().trim().optional().default(''),
+    sku: z.string().trim().min(2, 'SKU is required').max(80),
+    category: z.string().trim().min(2, 'Category is required'),
+    brand: z.string().trim().min(1, 'Brand is required').max(80),
+    subtitle: z.string().trim().min(2, 'Short description is required'),
+    regularPrice: z.coerce.number().min(1, 'Regular price must be greater than 0'),
+    salePrice: z.union([z.coerce.number().min(0), z.literal('')]).optional(),
+    description: z.string().trim().min(10, 'Full description must be at least 10 characters'),
+    howToUse: z.string().optional().default(''),
+    ingredients: z.string().optional().default(''),
+    shippingReturns: z.string().optional().default(''),
+    stockCount: z.coerce.number().int().min(0, 'Stock quantity cannot be negative'),
+    images: z.array(z.string()).default([]),
+    imageAssets: z
+      .array(
+        z.object({
+          url: z.string(),
+          publicId: z.string().nullable().optional(),
+        })
+      )
+      .default([]),
+    illustrationType: z.enum([
+      'lipstick',
+      'serum',
+      'cream',
+      'sunscreen',
+      'blush',
+      'cleanser',
+      'perfume',
+      'haircare',
+      'default',
+    ]),
+    tintBg: z.string().min(4, 'Tint background color is required'),
+    badge: z.enum(['Bestseller', 'New', 'Sale', '']).optional(),
+    isFeatured: z.boolean().default(false),
+    isBestseller: z.boolean().default(false),
+    isNew: z.boolean().default(true),
+    status: z.enum(['ACTIVE', 'DRAFT', 'ARCHIVED']).default('ACTIVE'),
+    concerns: z.array(z.string()).default([]),
+    skinTypes: z.array(z.string()).default([]),
+  })
+  .refine(
+    (data) => {
+      if (data.salePrice === '' || data.salePrice === undefined || Number(data.salePrice) === 0) {
+        return true;
+      }
+      return Number(data.salePrice) < data.regularPrice;
+    },
+    {
+      message: 'Sale price must be lower than regular price',
+      path: ['salePrice'],
+    }
+  );
 
 export type AdminProductFormData = z.infer<typeof adminProductSchema>;
 
-export const adminCouponSchema = z.object({
-  code: z.string().min(3, 'Coupon code must be at least 3 characters').toUpperCase(),
-  discountPercent: z.coerce.number().min(1).max(100, 'Discount must be between 1 and 100%'),
-  minOrderAmount: z.coerce.number().min(0).default(0),
-  description: z.string().min(3, 'Description is required'),
-  isActive: z.boolean().default(true),
-});
-
-export type AdminCouponFormData = z.infer<typeof adminCouponSchema>;

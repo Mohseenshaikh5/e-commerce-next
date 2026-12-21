@@ -25,8 +25,8 @@ export type AddressFormData = z.infer<typeof addressFormSchema>;
 export const checkoutFormSchema = z.object({
   contact: contactFormSchema,
   shippingAddress: addressFormSchema,
-  paymentMethod: z.enum(['upi', 'card', 'netbanking', 'cod'], {
-    errorMap: () => ({ message: 'Please select a payment method' }),
+  paymentMethod: z.enum(['upi', 'cod'], {
+    errorMap: () => ({ message: 'Please select UPI / QR Scan or Cash on Delivery' }),
   }),
 });
 

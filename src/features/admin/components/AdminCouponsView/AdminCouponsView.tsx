@@ -18,17 +18,32 @@ import {
   DialogContent,
   DialogActions,
   TextField,
+  CircularProgress,
+  LinearProgress,
+  useMediaQuery,
+  useTheme,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import { formatPrice } from '@/lib/format';
+import {
+  EmptyState,
+  QueryErrorState,
+  TableSkeleton,
+} from '@/components/common';
 import { AdminCouponsViewProps } from './AdminCouponsView.types';
 import { adminCouponsViewStyles as styles } from './AdminCouponsView.styles';
 import { useAdminCoupons } from './useAdminCoupons';
 
 export const AdminCouponsView: React.FC<AdminCouponsViewProps> = () => {
+  const theme = useTheme();
+  const isXs = useMediaQuery(theme.breakpoints.down('sm'));
   const {
     coupons,
     isLoading,
+    isFetchingCoupons,
+    isFetching,
+    isError,
+    refetch,
     openModal,
     setOpenModal,
     newCode,
@@ -44,7 +59,7 @@ export const AdminCouponsView: React.FC<AdminCouponsViewProps> = () => {
 
   return (
     <Box sx={styles.root}>
-      <Box sx={styles.header}>
+      <Box sx={{ ...styles.header, flexWrap: 'wrap', gap: 2 }}>
         <Box>
           <Typography variant="h3" component="h1" sx={styles.title}>
             Coupons and Offers
@@ -65,8 +80,64 @@ export const AdminCouponsView: React.FC<AdminCouponsViewProps> = () => {
         </Button>
       </Box>
 
+      {isFetching && !isFetchingCoupons && (
+        <LinearProgress sx={{ mb: 2, borderRadius: 2 }} aria-label="Refreshing coupons" />
+      )}
+
       <Card sx={styles.card}>
-        <TableContainer>
+        {isFetchingCoupons ? (
+          <TableSkeleton rows={4} />
+        ) : isError ? (
+          <QueryErrorState
+            title="Unable to load coupons"
+            message="Please retry loading promotional coupons."
+            onRetry={refetch}
+          />
+        ) : coupons.length === 0 ? (
+          <EmptyState
+            title="No coupons yet"
+            description="Create a promotional voucher code to reward customers."
+            actionText="Create coupon"
+            onAction={() => setOpenModal(true)}
+          />
+        ) : isXs ? (
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, p: 2 }}>
+            {coupons.map((coupon) => (
+              <Box
+                key={coupon.code}
+                sx={{
+                  p: 2,
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  borderRadius: 3,
+                  backgroundColor: 'background.default',
+                }}
+              >
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.75 }}>
+                  <Typography variant="subtitle1" fontWeight={700}>
+                    {coupon.code} · {coupon.discountPercent}% OFF
+                  </Typography>
+                  <Chip
+                    label={coupon.isActive ? 'Active' : 'Disabled'}
+                    size="small"
+                    sx={{
+                      backgroundColor: coupon.isActive ? '#E0ECE3' : '#F6DADD',
+                      color: coupon.isActive ? '#4C6657' : '#9A2E3B',
+                      fontWeight: 600,
+                    }}
+                  />
+                </Box>
+                <Typography variant="body2" color="text.secondary">
+                  {coupon.description}
+                </Typography>
+                <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
+                  Min order: {coupon.minOrderAmount ? formatPrice(coupon.minOrderAmount) : 'None'}
+                </Typography>
+              </Box>
+            ))}
+          </Box>
+        ) : (
+        <TableContainer sx={{ overflowX: 'auto' }}>
           <Table>
             <TableHead>
               <TableRow sx={styles.tableHeaderRow}>
@@ -104,6 +175,7 @@ export const AdminCouponsView: React.FC<AdminCouponsViewProps> = () => {
             </TableBody>
           </Table>
         </TableContainer>
+        )}
       </Card>
 
       {/* Create Coupon Modal */}
@@ -155,7 +227,14 @@ export const AdminCouponsView: React.FC<AdminCouponsViewProps> = () => {
               Cancel
             </Button>
             <Button type="submit" variant="contained" color="primary" disabled={isLoading}>
-              Save Coupon
+              {isLoading ? (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <CircularProgress size={18} color="inherit" />
+                  <span>Saving...</span>
+                </Box>
+              ) : (
+                'Save Coupon'
+              )}
             </Button>
           </DialogActions>
         </Box>
@@ -163,3 +242,4 @@ export const AdminCouponsView: React.FC<AdminCouponsViewProps> = () => {
     </Box>
   );
 };
+

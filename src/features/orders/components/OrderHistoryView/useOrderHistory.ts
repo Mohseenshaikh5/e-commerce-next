@@ -1,14 +1,31 @@
 'use client';
 
+import { useAuth, useProtectedRoute } from '@/features/auth';
 import { useGetOrdersQuery } from '../../services/ordersApi';
 
 export function useOrderHistory() {
-  const { data: orders = [], isLoading, error } = useGetOrdersQuery();
+  const { user, isAuthenticated, authChecked } = useAuth();
+  useProtectedRoute('Please sign in to view your orders.');
+
+  const emailFilter = user?.role === 'customer' ? user.email : undefined;
+  const {
+    data: orders = [],
+    isLoading,
+    isFetching,
+    isError,
+    error,
+    refetch,
+  } = useGetOrdersQuery(emailFilter, {
+    skip: !isAuthenticated,
+  });
 
   return {
     orders,
-    isLoading,
+    isLoading: !authChecked || isLoading,
+    isFetching,
+    isError,
+    isAuthenticated,
     error,
+    refetch,
   };
 }
-

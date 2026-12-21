@@ -228,7 +228,7 @@ export const OrderSuccessView = React.memo(function OrderSuccessView({
 
         <Button
           component={Link}
-          href="/account/orders"
+          href="/orders"
           variant="outlined"
           color="secondary"
           sx={ordersBtnSx}

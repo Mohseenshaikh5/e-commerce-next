@@ -3,10 +3,9 @@
 import * as React from 'react';
 import { Box, Typography, Button } from '@mui/material';
 import Link from 'next/link';
-import Image from 'next/image';
 import { formatPrice } from '@/lib/format';
 import { QuantityStepper } from '@/components/common/QuantityStepper';
-import { ProductIllustration } from '@/components/common/ProductIllustration';
+import { SafeImage } from '@/components/common/SafeImage';
 import { CartItemRowProps } from './CartItemRow.types';
 import {
   getRowContainerSx,
@@ -34,23 +33,18 @@ export const CartItemRow = React.memo(function CartItemRow({
         href={`/product/${item.slug}`}
         sx={getThumbnailSx(item.tintBg, compact)}
       >
-        {item.image ? (
-          <Box sx={thumbnailImageWrapperSx}>
-            <Image
-              src={item.image}
-              alt={item.name}
-              fill
-              sizes="80px"
-              style={{ objectFit: 'contain' }}
-            />
-          </Box>
-        ) : (
-          <ProductIllustration
-            type={item.illustrationType}
-            size={compact ? 44 : 54}
-            color={item.shade?.hex}
+        <Box sx={thumbnailImageWrapperSx}>
+          <SafeImage
+            src={item.image}
+            alt={item.name}
+            fill
+            sizes="80px"
+            fallbackType={item.illustrationType}
+            fallbackSize={compact ? 44 : 54}
+            fallbackColor={item.shade?.hex}
+            style={{ objectFit: 'contain' }}
           />
-        )}
+        </Box>
       </Box>
 
       {/* Product Details */}

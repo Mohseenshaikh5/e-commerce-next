@@ -5,5 +5,9 @@ export interface DataTableProps {
   orders: Order[];
   title?: string;
   showActions?: boolean;
+  isLoading?: boolean;
+  isError?: boolean;
+  onRetry?: () => void;
   sx?: SxProps<Theme>;
 }
+

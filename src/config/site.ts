@@ -94,7 +94,7 @@ export const siteConfig = {
       { label: 'Offers', href: '/shop?sale=true' },
     ],
     help: [
-      { label: 'Track your order', href: '/account/orders' },
+      { label: 'Track your order', href: '/orders' },
       { label: 'Shipping', href: '/shipping' },
       { label: 'Returns and refunds', href: '/returns' },
       { label: 'FAQs', href: '/faqs' },

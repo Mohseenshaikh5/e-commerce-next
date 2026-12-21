@@ -25,3 +25,4 @@ export const tintOptions = [
   { label: 'Soft Pink (#F0DDE0)', value: '#F0DDE0' },
   { label: 'Dusty Almond (#EAD9CF)', value: '#EAD9CF' },
 ] as const;
+

@@ -30,15 +30,3 @@ export const submitButtonSx: SxProps<Theme> = {
   mt: 1,
 };
 
-export const demoContainerSx: SxProps<Theme> = {
-  mt: 3,
-  pt: 2,
-  borderTop: '1px solid',
-  borderColor: 'divider',
-  textAlign: 'center',
-};
-
-export const demoButtonSx: SxProps<Theme> = {
-  borderRadius: '999px',
-};
-

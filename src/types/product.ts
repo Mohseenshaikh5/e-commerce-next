@@ -1,5 +1,7 @@
 export type ProductBadge = 'Bestseller' | 'New' | 'Sale';
 
+export type ProductStatus = 'ACTIVE' | 'DRAFT' | 'ARCHIVED';
+
 export type ProductIllustrationType =
   | 'lipstick'
   | 'serum'
@@ -28,15 +30,26 @@ export interface Category {
   productCount: number;
 }
 
+export interface ProductImageAsset {
+  id?: string;
+  url: string;
+  publicId?: string | null;
+}
+
 export interface Product {
   id: string;
   slug: string;
+  sku?: string;
+  brand?: string;
   name: string;
   category: string;
   categorySlug: string;
   subtitle: string;
+  shortDescription?: string;
   price: number;
   originalPrice?: number;
+  regularPrice?: number;
+  salePrice?: number | null;
   discountPercent?: number;
   description: string;
   howToUse?: string;
@@ -46,6 +59,8 @@ export interface Product {
   reviewCount: number;
   badge?: ProductBadge;
   image?: string;
+  images?: string[];
+  imageAssets?: ProductImageAsset[];
   tintBg: string;
   illustrationType: ProductIllustrationType;
   shades?: Shade[];
@@ -54,8 +69,10 @@ export interface Product {
   inStock: boolean;
   stockCount: number;
   onOffer: boolean;
+  isFeatured?: boolean;
   isBestseller?: boolean;
   isNew?: boolean;
+  status?: ProductStatus;
   weightOrVolume?: string;
 }
 
@@ -77,5 +94,9 @@ export interface ProductFilters {
   onOfferOnly?: boolean;
   search?: string;
   sort?: SortOption;
+  includeInactive?: boolean;
+  status?: ProductStatus;
+  page?: number;
+  limit?: number;
 }
 

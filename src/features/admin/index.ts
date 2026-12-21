@@ -8,9 +8,11 @@ export * from './components/ProductForm';
 export * from './components/ReviewModeration';
 
 // Admin Views
+export * from './components/AdminBannersView';
 export * from './components/AdminDashboardView';
 export * from './components/AdminProductsView';
 export * from './components/AdminNewProductView';
+export * from './components/AdminEditProductView';
 export * from './components/AdminOrdersView';
 export * from './components/AdminCouponsView';
 export * from './components/AdminCustomersView';
@@ -22,3 +24,4 @@ export * from './components/AdminContentView';
 
 // Admin Schemas
 export * from './schemas/adminSchemas';
+

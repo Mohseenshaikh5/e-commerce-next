@@ -12,13 +12,16 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Divider,
+  useMediaQuery,
+  useTheme,
 } from '@mui/material';
 import Link from 'next/link';
+import {
+  EmptyState,
+  QueryErrorState,
+  TableSkeleton,
+} from '@/components/common';
+import { OrderDetailDialog } from '../OrderDetailDialog';
 import { StatusChip } from '../StatusChip';
 import { formatPrice, formatDate } from '@/lib/format';
 import { DataTableProps } from './DataTable.types';
@@ -36,26 +39,32 @@ export const DataTable = React.memo(function DataTable({
   orders,
   title = 'Recent orders',
   showActions = true,
+  isLoading = false,
+  isError = false,
+  onRetry,
   sx,
 }: DataTableProps) {
+  const theme = useTheme();
+  const isXs = useMediaQuery(theme.breakpoints.down('sm'));
   const { selectedOrder, setSelectedOrder, handleExportCsv } =
     useDataTable(orders);
 
   return (
     <Card sx={[dataTableCardSx, ...(Array.isArray(sx) ? sx : [sx])]}>
       {/* Header */}
-      <Box sx={tableHeaderBoxSx}>
+      <Box sx={{ ...tableHeaderBoxSx, flexWrap: 'wrap', gap: 1.5 }}>
         <Typography variant="h5" sx={tableTitleSx}>
           {title}
         </Typography>
 
         {showActions && (
-          <Box sx={{ display: 'flex', gap: 1.5 }}>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
             <Button
               variant="outlined"
               color="secondary"
               size="small"
               onClick={handleExportCsv}
+              disabled={orders.length === 0}
               sx={exportButtonSx}
             >
               Export CSV
@@ -75,8 +84,63 @@ export const DataTable = React.memo(function DataTable({
         )}
       </Box>
 
-      {/* Orders Table */}
-      <TableContainer>
+      {isLoading ? (
+        <TableSkeleton rows={4} />
+      ) : isError ? (
+        <QueryErrorState
+          title="Could not load recent orders"
+          message="Please retry to fetch recent orders."
+          onRetry={onRetry}
+        />
+      ) : orders.length === 0 ? (
+        <EmptyState
+          title="No recent orders"
+          description="Incoming customer orders will appear here once placed."
+        />
+      ) : isXs ? (
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+          {orders.map((order) => (
+            <Box
+              key={order.id}
+              sx={{
+                p: 2,
+                border: '1px solid',
+                borderColor: 'divider',
+                borderRadius: 3,
+                backgroundColor: 'background.default',
+              }}
+            >
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 1 }}>
+                <Typography variant="body2" fontWeight={700}>
+                  {order.id}
+                </Typography>
+                <StatusChip status={order.status} />
+              </Box>
+              <Typography variant="body2" fontWeight={600}>
+                {order.customer.fullName}
+              </Typography>
+              <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1.25 }}>
+                {order.itemCount} items · {order.paymentMethodDisplay}
+              </Typography>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Typography variant="subtitle1" fontWeight={700}>
+                  {formatPrice(order.total)}
+                </Typography>
+                <Button
+                  size="small"
+                  variant="outlined"
+                  color="secondary"
+                  onClick={() => setSelectedOrder(order)}
+                  sx={openDetailsBtnSx}
+                >
+                  Open details
+                </Button>
+              </Box>
+            </Box>
+          ))}
+        </Box>
+      ) : (
+      <TableContainer sx={{ overflowX: 'auto' }}>
         <Table sx={{ minWidth: 650 }}>
           <TableHead>
             <TableRow
@@ -213,146 +277,14 @@ export const DataTable = React.memo(function DataTable({
           </TableBody>
         </Table>
       </TableContainer>
+      )}
 
       {/* Order Details Dialog */}
-      <Dialog
-        open={Boolean(selectedOrder)}
+      <OrderDetailDialog
+        order={selectedOrder}
         onClose={() => setSelectedOrder(null)}
-        fullWidth
-        maxWidth="sm"
-        PaperProps={{ sx: { borderRadius: 4, p: 1.5 } }}
-      >
-        <DialogTitle
-          sx={{
-            fontFamily: 'var(--font-fraunces), serif',
-            fontWeight: 600,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          <span>Order Details {selectedOrder?.id}</span>
-          {selectedOrder && <StatusChip status={selectedOrder.status} />}
-        </DialogTitle>
-
-        <DialogContent sx={{ py: 2 }}>
-          {selectedOrder && (
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              {/* Customer */}
-              <Box>
-                <Typography
-                  variant="caption"
-                  sx={{ color: 'text.secondary', fontWeight: 700 }}
-                >
-                  CUSTOMER & CONTACT
-                </Typography>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                  {selectedOrder.customer.fullName}
-                </Typography>
-                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                  {selectedOrder.customer.email} · {selectedOrder.customer.phone}
-                </Typography>
-              </Box>
-
-              <Divider />
-
-              {/* Shipping Address */}
-              <Box>
-                <Typography
-                  variant="caption"
-                  sx={{ color: 'text.secondary', fontWeight: 700 }}
-                >
-                  SHIPPING ADDRESS
-                </Typography>
-                <Typography variant="body2">
-                  {selectedOrder.shippingAddress.addressLine1}
-                  {selectedOrder.shippingAddress.addressLine2 &&
-                    `, ${selectedOrder.shippingAddress.addressLine2}`}
-                </Typography>
-                <Typography variant="body2">
-                  {selectedOrder.shippingAddress.city},{' '}
-                  {selectedOrder.shippingAddress.state} –{' '}
-                  {selectedOrder.shippingAddress.pincode}
-                </Typography>
-              </Box>
-
-              <Divider />
-
-              {/* Items */}
-              <Box>
-                <Typography
-                  variant="caption"
-                  sx={{
-                    color: 'text.secondary',
-                    fontWeight: 700,
-                    mb: 1,
-                    display: 'block',
-                  }}
-                >
-                  ITEMS ORDERED ({selectedOrder.itemCount})
-                </Typography>
-                {selectedOrder.items.map((it) => (
-                  <Box
-                    key={it.id}
-                    sx={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      py: 0.75,
-                    }}
-                  >
-                    <Typography variant="body2">
-                      {it.quantity}x {it.name} {it.shade && `(${it.shade.name})`}
-                    </Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                      {formatPrice(it.price * it.quantity)}
-                    </Typography>
-                  </Box>
-                ))}
-              </Box>
-
-              <Divider />
-
-              {/* Total & Payment */}
-              <Box
-                sx={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}
-              >
-                <Box>
-                  <Typography
-                    variant="caption"
-                    sx={{ color: 'text.secondary', display: 'block' }}
-                  >
-                    Payment method: {selectedOrder.paymentMethodDisplay}
-                  </Typography>
-                  <Typography
-                    variant="caption"
-                    sx={{ color: 'text.secondary', display: 'block' }}
-                  >
-                    Ordered on: {formatDate(selectedOrder.createdAt)}
-                  </Typography>
-                </Box>
-                <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                  {formatPrice(selectedOrder.total)}
-                </Typography>
-              </Box>
-            </Box>
-          )}
-        </DialogContent>
-
-        <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button
-            onClick={() => setSelectedOrder(null)}
-            variant="contained"
-            color="secondary"
-          >
-            Close
-          </Button>
-        </DialogActions>
-      </Dialog>
+      />
     </Card>
   );
 });
+

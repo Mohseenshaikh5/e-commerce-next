@@ -1,7 +1,7 @@
 import { SxProps, Theme } from '@mui/material';
 
 export const stepCardSx: SxProps<Theme> = {
-  borderRadius: 4,
+  borderRadius: 1,
   border: '1px solid',
   borderColor: 'divider',
   p: { xs: 2.5, sm: 3.5 },

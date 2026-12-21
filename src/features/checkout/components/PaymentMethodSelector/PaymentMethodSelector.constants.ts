@@ -10,24 +10,16 @@ export interface PaymentOption {
 export const paymentOptions: PaymentOption[] = [
   {
     value: 'upi',
-    title: 'UPI',
-    subtitle: 'Pay with any UPI app',
-    detail: 'A payment request is sent to your UPI app after you place the order.',
-  },
-  {
-    value: 'card',
-    title: 'Credit or debit card',
-    subtitle: 'Visa, Mastercard, RuPay',
-  },
-  {
-    value: 'netbanking',
-    title: 'Net banking',
-    subtitle: 'All major banks',
+    title: 'UPI / QR Scan (Razorpay)',
+    subtitle: 'Google Pay, PhonePe, Paytm, BHIM or Scan & Pay QR',
+    detail:
+      'Instant secure Razorpay checkout supporting UPI ID, UPI Apps & live QR scan only.',
   },
   {
     value: 'cod',
     title: 'Cash on delivery',
-    subtitle: 'Pay when your order arrives',
+    subtitle: 'Pay with cash or UPI when your order arrives',
+    detail: 'Available on eligible delivery PIN codes across India.',
   },
 ];
 

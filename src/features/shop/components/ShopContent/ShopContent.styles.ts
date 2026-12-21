@@ -21,9 +21,9 @@ export const filterBarRowStyles: SxProps<Theme> = {
   display: 'flex',
   flexDirection: { xs: 'column', sm: 'row' },
   justifyContent: 'space-between',
-  alignItems: { xs: 'flex-start', sm: 'center' },
-  gap: 2,
-  mb: 4,
+  alignItems: { xs: 'stretch', sm: 'center' },
+  gap: { xs: 1.5, sm: 2 },
+  mb: { xs: 3, md: 4 },
   pb: 2,
   borderBottom: '1px solid',
   borderColor: 'divider',
@@ -32,13 +32,15 @@ export const filterBarRowStyles: SxProps<Theme> = {
 export const leftControlsStyles: SxProps<Theme> = {
   display: 'flex',
   alignItems: 'center',
+  flexWrap: 'wrap',
   gap: 1.5,
   width: '100%',
 };
 
 export const mobileFilterButtonStyles: SxProps<Theme> = {
   borderRadius: '999px',
-  minWidth: 100,
+  minWidth: 108,
+  minHeight: 44,
   borderColor: 'divider',
 };
 

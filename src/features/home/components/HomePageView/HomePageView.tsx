@@ -5,7 +5,7 @@ import { Box } from '@mui/material';
 import { PageContainer } from '@/components/common/PageContainer';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { ProductGrid } from '@/features/product/components/ProductGrid';
-import { Hero } from '../Hero';
+import { HeroBanner } from '../HeroBanner';
 import { TrustStrip } from '../TrustStrip';
 import { CategoryTiles } from '../CategoryTiles';
 import { ConcernChips } from '../ConcernChips';
@@ -16,11 +16,12 @@ import { bestsellersSectionStyles } from './HomePageView.styles';
 
 export const HomePageView = React.memo(function HomePageView({
   bestsellers,
+  banners,
 }: HomePageViewProps) {
   return (
     <PageContainer>
-      {/* 1. Hero Section */}
-      <Hero />
+      {/* 1. Dynamic 3D Flip-Card Hero Banner */}
+      <HeroBanner initialBanners={banners} />
 
       {/* 2. Trust Strip */}
       <TrustStrip />
@@ -37,7 +38,7 @@ export const HomePageView = React.memo(function HomePageView({
         />
         <ProductGrid
           products={bestsellers}
-          columns={{ xs: 12, sm: 6, md: 6, lg: 3 }}
+          columns={{ xs: 6, sm: 6, md: 4, lg: 3 }}
         />
       </Box>
 

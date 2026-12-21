@@ -1,2 +1,2 @@
-export const defaultSpacing = { xs: 2.5, sm: 3, md: 3.5 };
+export const defaultSpacing = { xs: 1.5, sm: 2.5, md: 3 };
 

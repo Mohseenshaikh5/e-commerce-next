@@ -12,10 +12,18 @@ import {
   InputLabel,
   Card,
   CircularProgress,
+  Typography,
+  FormControlLabel,
+  Checkbox,
 } from '@mui/material';
 import { Controller } from 'react-hook-form';
+import { ProductImageUploader } from '../ProductImageUploader';
 import { ProductFormProps } from './ProductForm.types';
-import { categories, illustrationTypes, tintOptions } from './ProductForm.constants';
+import {
+  categories,
+  illustrationTypes,
+  tintOptions,
+} from './ProductForm.constants';
 import { useProductForm } from './useProductForm';
 import {
   productFormCardSx,
@@ -24,6 +32,8 @@ import {
 } from './ProductForm.styles';
 
 export const ProductForm = React.memo(function ProductForm({
+  mode = 'create',
+  initialProduct,
   onSuccess,
   sx,
 }: ProductFormProps) {
@@ -33,13 +43,17 @@ export const ProductForm = React.memo(function ProductForm({
     errors,
     onSubmit,
     isLoading,
+    imageAssets,
+    persistedPublicIds,
+    handleGenerateSlug,
+    handleImageAssetsChange,
     handleCancel,
-  } = useProductForm(onSuccess);
+  } = useProductForm(onSuccess, mode, initialProduct);
 
   return (
     <Card sx={[productFormCardSx, ...(Array.isArray(sx) ? sx : [sx])]}>
-      <Box component="form" onSubmit={handleSubmit(onSubmit)}>
-        <Grid container spacing={3}>
+      <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <Grid container spacing={2.5}>
           {/* Product Name */}
           <Grid item xs={12} sm={6}>
             <Controller
@@ -57,8 +71,55 @@ export const ProductForm = React.memo(function ProductForm({
             />
           </Grid>
 
-          {/* Category */}
+          {/* Slug */}
           <Grid item xs={12} sm={6}>
+            <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
+              <Controller
+                name="slug"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    label="URL Slug (auto-generated if blank)"
+                    placeholder="velvet-matte-lipstick"
+                    error={!!errors.slug}
+                    helperText={errors.slug?.message}
+                    fullWidth
+                  />
+                )}
+              />
+              <Button
+                type="button"
+                variant="outlined"
+                color="secondary"
+                onClick={handleGenerateSlug}
+                sx={{ minHeight: 54, flexShrink: 0 }}
+              >
+                Auto
+              </Button>
+            </Box>
+          </Grid>
+
+          {/* SKU */}
+          <Grid item xs={12} sm={4}>
+            <Controller
+              name="sku"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  label="SKU *"
+                  placeholder="GLOW-SERUM-01"
+                  error={!!errors.sku}
+                  helperText={errors.sku?.message}
+                  fullWidth
+                />
+              )}
+            />
+          </Grid>
+
+          {/* Category */}
+          <Grid item xs={12} sm={4}>
             <Controller
               name="category"
               control={control}
@@ -77,7 +138,24 @@ export const ProductForm = React.memo(function ProductForm({
             />
           </Grid>
 
-          {/* Subtitle / Spec */}
+          {/* Brand */}
+          <Grid item xs={12} sm={4}>
+            <Controller
+              name="brand"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  label="Brand *"
+                  error={!!errors.brand}
+                  helperText={errors.brand?.message}
+                  fullWidth
+                />
+              )}
+            />
+          </Grid>
+
+          {/* Short Description / Spec */}
           <Grid item xs={12} sm={6}>
             <Controller
               name="subtitle"
@@ -85,7 +163,8 @@ export const ProductForm = React.memo(function ProductForm({
               render={({ field }) => (
                 <TextField
                   {...field}
-                  label="Subtitle / Spec (e.g. 30 ml or 12 shades · 3.5 g) *"
+                  label="Short Description / Spec *"
+                  placeholder="e.g. 30 ml · Vitamin C 15% Glow Elixir"
                   error={!!errors.subtitle}
                   helperText={errors.subtitle?.message}
                   fullWidth
@@ -94,8 +173,26 @@ export const ProductForm = React.memo(function ProductForm({
             />
           </Grid>
 
+          {/* Product Status */}
+          <Grid item xs={12} sm={3}>
+            <Controller
+              name="status"
+              control={control}
+              render={({ field }) => (
+                <FormControl fullWidth size="small">
+                  <InputLabel>Product Status *</InputLabel>
+                  <Select {...field} label="Product Status *">
+                    <MenuItem value="ACTIVE">Active (Published)</MenuItem>
+                    <MenuItem value="DRAFT">Draft (Hidden)</MenuItem>
+                    <MenuItem value="ARCHIVED">Archived</MenuItem>
+                  </Select>
+                </FormControl>
+              )}
+            />
+          </Grid>
+
           {/* Badge */}
-          <Grid item xs={12} sm={6}>
+          <Grid item xs={12} sm={3}>
             <Controller
               name="badge"
               control={control}
@@ -113,41 +210,43 @@ export const ProductForm = React.memo(function ProductForm({
             />
           </Grid>
 
-          {/* Price */}
+          {/* Regular Price */}
           <Grid item xs={12} sm={4}>
             <Controller
-              name="price"
+              name="regularPrice"
               control={control}
               render={({ field }) => (
                 <TextField
                   {...field}
-                  label="Price (₹) *"
+                  label="Regular Price / MRP (₹) *"
                   type="number"
-                  error={!!errors.price}
-                  helperText={errors.price?.message}
+                  error={!!errors.regularPrice}
+                  helperText={errors.regularPrice?.message}
                   fullWidth
                 />
               )}
             />
           </Grid>
 
-          {/* Original Price */}
+          {/* Sale Price */}
           <Grid item xs={12} sm={4}>
             <Controller
-              name="originalPrice"
+              name="salePrice"
               control={control}
               render={({ field }) => (
                 <TextField
                   {...field}
-                  label="Original / MRP (₹)"
+                  label="Sale Price (₹) (Optional)"
                   type="number"
+                  error={!!errors.salePrice}
+                  helperText={errors.salePrice?.message || 'Leave blank if no discount'}
                   fullWidth
                 />
               )}
             />
           </Grid>
 
-          {/* Stock Count */}
+          {/* Stock Quantity */}
           <Grid item xs={12} sm={4}>
             <Controller
               name="stockCount"
@@ -155,7 +254,7 @@ export const ProductForm = React.memo(function ProductForm({
               render={({ field }) => (
                 <TextField
                   {...field}
-                  label="Initial Stock *"
+                  label="Stock Quantity *"
                   type="number"
                   error={!!errors.stockCount}
                   helperText={errors.stockCount?.message}
@@ -165,6 +264,71 @@ export const ProductForm = React.memo(function ProductForm({
             />
           </Grid>
 
+          {/* Multi-Image Upload & Gallery Management */}
+          <Grid item xs={12}>
+            <ProductImageUploader
+              images={imageAssets}
+              onChange={handleImageAssetsChange}
+              persistedPublicIds={persistedPublicIds}
+            />
+          </Grid>
+
+          {/* Flags: Featured / Best Seller / New Arrival */}
+          <Grid item xs={12}>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: { xs: 1, sm: 3 } }}>
+              <Controller
+                name="isFeatured"
+                control={control}
+                render={({ field }) => (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={Boolean(field.value)}
+                        onChange={(e) => field.onChange(e.target.checked)}
+                        color="primary"
+                      />
+                    }
+                    label="Featured Product"
+                  />
+                )}
+              />
+
+              <Controller
+                name="isBestseller"
+                control={control}
+                render={({ field }) => (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={Boolean(field.value)}
+                        onChange={(e) => field.onChange(e.target.checked)}
+                        color="primary"
+                      />
+                    }
+                    label="Best Seller"
+                  />
+                )}
+              />
+
+              <Controller
+                name="isNew"
+                control={control}
+                render={({ field }) => (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={Boolean(field.value)}
+                        onChange={(e) => field.onChange(e.target.checked)}
+                        color="primary"
+                      />
+                    }
+                    label="New Arrival"
+                  />
+                )}
+              />
+            </Box>
+          </Grid>
+
           {/* Illustration Type */}
           <Grid item xs={12} sm={6}>
             <Controller
@@ -172,8 +336,8 @@ export const ProductForm = React.memo(function ProductForm({
               control={control}
               render={({ field }) => (
                 <FormControl fullWidth size="small">
-                  <InputLabel>Illustration Icon *</InputLabel>
-                  <Select {...field} label="Illustration Icon *">
+                  <InputLabel>Fallback Illustration *</InputLabel>
+                  <Select {...field} label="Fallback Illustration *">
                     {illustrationTypes.map((t) => (
                       <MenuItem key={t} value={t}>
                         {t}
@@ -205,7 +369,7 @@ export const ProductForm = React.memo(function ProductForm({
             />
           </Grid>
 
-          {/* Description */}
+          {/* Full Description */}
           <Grid item xs={12}>
             <Controller
               name="description"
@@ -213,9 +377,9 @@ export const ProductForm = React.memo(function ProductForm({
               render={({ field }) => (
                 <TextField
                   {...field}
-                  label="Product Description *"
+                  label="Full Description *"
                   multiline
-                  rows={3}
+                  rows={4}
                   error={!!errors.description}
                   helperText={errors.description?.message}
                   fullWidth
@@ -264,6 +428,7 @@ export const ProductForm = React.memo(function ProductForm({
             variant="outlined"
             color="secondary"
             onClick={handleCancel}
+            disabled={isLoading}
           >
             Cancel
           </Button>
@@ -275,7 +440,16 @@ export const ProductForm = React.memo(function ProductForm({
             disabled={isLoading}
             sx={submitBtnSx}
           >
-            {isLoading ? <CircularProgress size={20} /> : 'Save product'}
+            {isLoading ? (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <CircularProgress size={18} color="inherit" />
+                <span>{mode === 'edit' ? 'Updating...' : 'Saving...'}</span>
+              </Box>
+            ) : mode === 'edit' ? (
+              'Update product'
+            ) : (
+              'Save product'
+            )}
           </Button>
         </Box>
       </Box>

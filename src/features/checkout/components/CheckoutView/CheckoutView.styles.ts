@@ -3,40 +3,42 @@ import { SxProps, Theme } from '@mui/material';
 export const checkoutWrapperSx: SxProps<Theme> = {
   minHeight: '100vh',
   backgroundColor: 'background.default',
-  pb: 8,
+  pb: { xs: 'calc(32px + var(--sai-bottom))', md: 8 },
 };
 
 export const headerBarSx: SxProps<Theme> = {
   borderBottom: '1px solid',
   borderColor: 'divider',
   backgroundColor: '#FFFFFF',
-  py: 2,
+  py: { xs: 1.5, sm: 2 },
 };
 
 export const headerFlexSx: SxProps<Theme> = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
+  gap: 1,
 };
 
 export const brandTitleSx: SxProps<Theme> = {
   fontFamily: 'var(--font-fraunces), serif',
   fontWeight: 600,
-  fontSize: '1.75rem',
+  fontSize: { xs: '1.375rem', sm: '1.75rem' },
 };
 
 export const secureBadgeSx: SxProps<Theme> = {
   display: 'flex',
   alignItems: 'center',
-  gap: 1,
+  gap: 0.75,
   color: 'text.secondary',
 };
 
 export const continueLinkStyles: React.CSSProperties = {
   textDecoration: 'none',
   color: '#6B5A57',
-  fontSize: '0.875rem',
-  fontWeight: 500,
+  fontSize: '0.8125rem',
+  fontWeight: 600,
+  whiteSpace: 'nowrap',
 };
 
 export const pageTitleSx: SxProps<Theme> = {

@@ -8,7 +8,7 @@ import { defaultSpacing } from './ProductGrid.styles';
 
 export const ProductGrid = React.memo(function ProductGrid({
   products,
-  columns = { xs: 12, sm: 6, md: 4, lg: 3 },
+  columns = { xs: 6, sm: 6, md: 4, lg: 3 },
 }: ProductGridProps) {
   return (
     <Grid container spacing={defaultSpacing}>

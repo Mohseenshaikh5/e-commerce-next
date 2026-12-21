@@ -7,7 +7,13 @@ import { showNotification } from '@/features/ui/uiSlice';
 
 export const useAdminCoupons = () => {
   const dispatch = useAppDispatch();
-  const { data: coupons = [] } = useGetCouponsQuery();
+  const {
+    data: coupons = [],
+    isLoading: isFetchingCoupons,
+    isFetching,
+    isError,
+    refetch,
+  } = useGetCouponsQuery();
   const [createCoupon, { isLoading }] = useCreateCouponMutation();
 
   const [openModal, setOpenModal] = React.useState(false);
@@ -41,17 +47,20 @@ export const useAdminCoupons = () => {
     } catch {
       dispatch(
         showNotification({
-          message: `Coupon ${newCode.toUpperCase()} added to active codes!`,
-          severity: 'success',
+          message: 'Failed to create coupon. Check if the code already exists.',
+          severity: 'error',
         })
       );
-      setOpenModal(false);
     }
   };
 
   return {
     coupons,
     isLoading,
+    isFetchingCoupons,
+    isFetching,
+    isError,
+    refetch,
     openModal,
     setOpenModal,
     newCode,
@@ -65,3 +74,4 @@ export const useAdminCoupons = () => {
     handleCreateCoupon,
   };
 };
+

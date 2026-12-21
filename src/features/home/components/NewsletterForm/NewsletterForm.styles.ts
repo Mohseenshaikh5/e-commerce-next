@@ -34,6 +34,7 @@ export const formContainerStyles: SxProps<Theme> = {
 
 export const inputRowStyles: SxProps<Theme> = {
   display: 'flex',
+  flexDirection: { xs: 'column', sm: 'row' },
   width: '100%',
   gap: 1.5,
 };
@@ -42,6 +43,7 @@ export const inputFieldSx: SxProps<Theme> = {
   '& .MuiOutlinedInput-root': {
     borderRadius: '999px',
     backgroundColor: '#FFFFFF',
+    minHeight: 44,
   },
 };
 
@@ -49,9 +51,10 @@ export const subscribeButtonStyles: SxProps<Theme> = {
   borderRadius: '999px',
   px: 3.5,
   py: 1,
+  minHeight: 44,
   backgroundColor: '#2A1E1E',
   color: '#FFFFFF',
-  minWidth: 120,
+  minWidth: { xs: '100%', sm: 120 },
   '&:hover': {
     backgroundColor: '#3D2D2D',
   },

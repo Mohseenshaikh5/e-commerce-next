@@ -7,9 +7,10 @@ import { showNotification } from '@/features/ui/uiSlice';
 
 export const useAdminReviews = () => {
   const dispatch = useAppDispatch();
-  const { data: reviews = [] } = useGetReviewsQuery();
+  const { data: reviews = [], isLoading, isFetching, isError, refetch } = useGetReviewsQuery();
   const [moderateReview] = useModerateReviewMutation();
   const [tabFilter, setTabFilter] = React.useState('all');
+  const [moderatingId, setModeratingId] = React.useState<string | null>(null);
 
   const filteredReviews = React.useMemo(() => {
     if (tabFilter === 'all') return reviews;
@@ -17,6 +18,7 @@ export const useAdminReviews = () => {
   }, [reviews, tabFilter]);
 
   const handleModerate = async (id: string, status: 'approved' | 'rejected') => {
+    setModeratingId(id);
     try {
       await moderateReview({ id, status }).unwrap();
       dispatch(
@@ -28,10 +30,12 @@ export const useAdminReviews = () => {
     } catch {
       dispatch(
         showNotification({
-          message: `Review ${status} locally`,
-          severity: 'info',
+          message: 'Failed to update review moderation status. Please try again.',
+          severity: 'error',
         })
       );
+    } finally {
+      setModeratingId(null);
     }
   };
 
@@ -41,5 +45,11 @@ export const useAdminReviews = () => {
     tabFilter,
     setTabFilter,
     handleModerate,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+    moderatingId,
   };
 };
+

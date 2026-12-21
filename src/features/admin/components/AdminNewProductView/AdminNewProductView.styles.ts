@@ -18,3 +18,4 @@ export const adminNewProductViewStyles: Record<string, SxProps<Theme>> = {
     color: 'text.secondary',
   },
 };
+

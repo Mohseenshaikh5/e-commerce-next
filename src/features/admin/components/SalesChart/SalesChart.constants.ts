@@ -8,4 +8,3 @@ export const salesData = [
   { day: 'Sun', revenue: 18000, label: '₹18k' },
 ];
 
-export const maxRevenue = 20000;

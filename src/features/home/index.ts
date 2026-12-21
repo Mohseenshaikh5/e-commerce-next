@@ -1,4 +1,4 @@
-export * from './components/Hero';
+export * from './components/HeroBanner';
 export * from './components/CategoryTiles';
 export * from './components/ConcernChips';
 export * from './components/TrustStrip';

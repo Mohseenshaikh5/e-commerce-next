@@ -85,3 +85,4 @@ export const adminReviewsViewStyles: Record<string, SxProps<Theme>> = {
     px: 2,
   },
 };
+

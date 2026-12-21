@@ -5,10 +5,37 @@ export const rootSidebarStyles: SxProps<Theme> = {
   flexShrink: 0,
   backgroundColor: '#2A1E1E',
   color: '#FFFFFF',
+  display: { xs: 'none', md: 'flex' },
+  flexDirection: 'column',
+  height: '100vh',
+  position: 'sticky',
+  top: 0,
+  overflowY: 'auto',
+  p: 2.5,
+};
+
+export const mobileTopBarStyles: SxProps<Theme> = {
+  display: { xs: 'flex', md: 'none' },
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  px: 1.5,
+  py: 1,
+  minHeight: 56,
+  backgroundColor: '#2A1E1E',
+  color: '#FFFFFF',
+  position: 'sticky',
+  top: 0,
+  zIndex: 1100,
+};
+
+export const mobileDrawerPaperStyles: SxProps<Theme> = {
+  width: 260,
+  maxWidth: '82vw',
+  backgroundColor: '#2A1E1E',
+  color: '#FFFFFF',
+  p: 2.5,
   display: 'flex',
   flexDirection: 'column',
-  minHeight: '100vh',
-  p: 2.5,
 };
 
 export const brandContainerStyles: SxProps<Theme> = {

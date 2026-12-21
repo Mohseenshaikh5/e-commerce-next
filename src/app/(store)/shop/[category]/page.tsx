@@ -3,8 +3,10 @@ import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { Box, CircularProgress } from '@mui/material';
 import { ShopContent } from '@/features/shop';
-import categoriesData from '@/data/categories.json';
+import { catalogService } from '@/server/modules/catalog';
 import { constructMetadata } from '@/lib/seo';
+
+export const dynamic = 'force-dynamic';
 
 interface CategoryPageProps {
   params: {
@@ -12,14 +14,8 @@ interface CategoryPageProps {
   };
 }
 
-export function generateStaticParams() {
-  return categoriesData.map((cat) => ({
-    category: cat.slug,
-  }));
-}
-
-export function generateMetadata({ params }: CategoryPageProps) {
-  const cat = categoriesData.find((c) => c.slug === params.category);
+export async function generateMetadata({ params }: CategoryPageProps) {
+  const cat = await catalogService.getCategoryBySlug(params.category);
   if (!cat) return constructMetadata({ title: 'Category' });
 
   return constructMetadata({
@@ -28,8 +24,8 @@ export function generateMetadata({ params }: CategoryPageProps) {
   });
 }
 
-export default function CategoryPage({ params }: CategoryPageProps) {
-  const cat = categoriesData.find((c) => c.slug === params.category);
+export default async function CategoryPage({ params }: CategoryPageProps) {
+  const cat = await catalogService.getCategoryBySlug(params.category);
 
   if (!cat) {
     notFound();

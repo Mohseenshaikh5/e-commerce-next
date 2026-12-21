@@ -1,13 +1,14 @@
 import { SxProps, Theme } from '@mui/material';
 
 export const cardStyles: SxProps<Theme> = {
-  borderRadius: '24px',
+  borderRadius: { xs: '16px', sm: '24px' },
   border: '1px solid',
   borderColor: 'divider',
   backgroundColor: '#FFFFFF',
   display: 'flex',
   flexDirection: 'column',
   height: '100%',
+  overflow: 'hidden',
   transition: 'transform 0.2s ease, box-shadow 0.2s ease',
   '&:hover': {
     transform: 'translateY(-4px)',
@@ -17,37 +18,40 @@ export const cardStyles: SxProps<Theme> = {
 
 export const mediaBoxStyles: SxProps<Theme> = {
   position: 'relative',
-  height: 240,
+  height: { xs: 164, sm: 210, md: 240 },
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
   p: 0,
   overflow: 'hidden',
   textDecoration: 'none',
+  backgroundColor: '#FCF8F6',
 };
 
 export const badgeChipStyles: SxProps<Theme> = {
   position: 'absolute',
-  top: 14,
-  left: 14,
+  top: { xs: 8, sm: 14 },
+  left: { xs: 8, sm: 14 },
   zIndex: 2,
   backgroundColor: '#FFFFFF',
   color: 'text.primary',
   fontWeight: 600,
-  fontSize: '0.75rem',
-  height: 26,
+  fontSize: { xs: '0.6875rem', sm: '0.75rem' },
+  height: { xs: 22, sm: 26 },
   borderRadius: '999px',
   boxShadow: '0 2px 8px rgba(42, 30, 30, 0.08)',
 };
 
 export const getWishlistButtonStyles = (active: boolean): SxProps<Theme> => ({
   position: 'absolute',
-  top: 10,
-  right: 10,
+  top: { xs: 6, sm: 10 },
+  right: { xs: 6, sm: 10 },
   zIndex: 2,
-  backgroundColor: '#FFFFFF',
-  minWidth: 36,
-  minHeight: 36,
+  backgroundColor: 'rgba(255, 255, 255, 0.92)',
+  minWidth: 40,
+  minHeight: 40,
+  width: 40,
+  height: 40,
   boxShadow: '0 2px 8px rgba(42, 30, 30, 0.08)',
   color: active ? 'primary.main' : 'text.primary',
   '&:hover': {
@@ -77,7 +81,8 @@ export const imageInnerHoverStyles: SxProps<Theme> = {
 };
 
 export const cardContentStyles: SxProps<Theme> = {
-  p: 2.5,
+  p: { xs: 1.5, sm: 2.25 },
+  '&:last-child': { pb: { xs: 1.5, sm: 2.25 } },
   flexGrow: 1,
   display: 'flex',
   flexDirection: 'column',
@@ -85,21 +90,28 @@ export const cardContentStyles: SxProps<Theme> = {
 };
 
 export const detailsBoxStyles: SxProps<Theme> = {
-  mb: 2,
+  mb: { xs: 1.5, sm: 2 },
 };
 
 export const productTitleStyles: SxProps<Theme> = {
   fontWeight: 600,
-  fontSize: '1rem',
-  lineHeight: 1.35,
+  fontSize: { xs: '0.875rem', sm: '1rem' },
+  lineHeight: 1.3,
   mb: 0.5,
+  display: '-webkit-box',
+  WebkitLineClamp: 2,
+  WebkitBoxOrient: 'vertical',
+  overflow: 'hidden',
   '&:hover': { color: 'primary.main' },
 };
 
 export const productSubtitleStyles: SxProps<Theme> = {
   color: 'text.secondary',
-  fontSize: '0.8125rem',
-  mb: 1.25,
+  fontSize: { xs: '0.75rem', sm: '0.8125rem' },
+  mb: { xs: 1, sm: 1.25 },
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
 };
 
 export const addToBagButtonStyles: SxProps<Theme> = {
@@ -107,7 +119,10 @@ export const addToBagButtonStyles: SxProps<Theme> = {
   borderColor: 'divider',
   color: 'text.primary',
   fontWeight: 600,
-  py: 1,
+  fontSize: { xs: '0.8125rem', sm: '0.875rem' },
+  minHeight: 40,
+  py: { xs: 0.75, sm: 1 },
+  px: { xs: 1, sm: 2 },
   '&:hover': {
     borderColor: 'text.primary',
     backgroundColor: 'blushSurface',

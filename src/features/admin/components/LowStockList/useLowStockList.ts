@@ -3,40 +3,25 @@
 import * as React from 'react';
 import { useAppDispatch } from '@/store/hooks';
 import { showNotification } from '@/features/ui/uiSlice';
+import { useGetAdminAnalyticsQuery } from '@/store/api/adminApi';
+import { useUpdateProductStockMutation } from '@/store/api/productsApi';
 import { LowStockItem } from './LowStockList.types';
 
-const defaultLowStockItems: LowStockItem[] = [
-  {
-    id: 'prod-1',
-    name: 'Velvet Matte Lipstick',
-    subtitle: 'Shade: Brick Red',
-    leftCount: 4,
-  },
-  {
-    id: 'prod-9',
-    name: 'Retinol Night Serum',
-    subtitle: '30 ml',
-    leftCount: 3,
-  },
-  {
-    id: 'prod-3',
-    name: 'Hydra Gel Moisturiser',
-    subtitle: '50 g',
-    leftCount: 5,
-  },
-  {
-    id: 'prod-6',
-    name: 'Rose Cream Blush',
-    subtitle: 'Shade: Coral',
-    leftCount: 2,
-  },
-];
-
-export function useLowStockList(initialItems: LowStockItem[] = defaultLowStockItems) {
+export function useLowStockList(initialItems?: LowStockItem[]) {
   const dispatch = useAppDispatch();
-  const [items, setItems] = React.useState<LowStockItem[]>(initialItems);
+  const { data: analytics } = useGetAdminAnalyticsQuery('All time', {
+    skip: Boolean(initialItems),
+  });
+  const [updateStock] = useUpdateProductStockMutation();
+
+  const sourceItems = initialItems || analytics?.lowStockItems || [];
+  const [items, setItems] = React.useState<LowStockItem[]>(sourceItems);
   const [restockItem, setRestockItem] = React.useState<LowStockItem | null>(null);
   const [unitsToAdd, setUnitsToAdd] = React.useState('25');
+
+  React.useEffect(() => {
+    setItems(initialItems || analytics?.lowStockItems || []);
+  }, [initialItems, analytics?.lowStockItems]);
 
   const handleOpenRestock = React.useCallback((item: LowStockItem) => {
     setRestockItem(item);
@@ -47,22 +32,39 @@ export function useLowStockList(initialItems: LowStockItem[] = defaultLowStockIt
     setRestockItem(null);
   }, []);
 
-  const handleConfirmRestock = React.useCallback(() => {
+  const handleConfirmRestock = React.useCallback(async () => {
     if (!restockItem) return;
     const added = parseInt(unitsToAdd, 10) || 0;
-    setItems((prev) =>
-      prev.map((i) =>
-        i.id === restockItem.id ? { ...i, leftCount: i.leftCount + added } : i
-      )
-    );
-    dispatch(
-      showNotification({
-        message: `Restocked ${added} units for ${restockItem.name}!`,
-        severity: 'success',
-      })
-    );
-    setRestockItem(null);
-  }, [restockItem, unitsToAdd, dispatch]);
+    const nextStock = restockItem.leftCount + added;
+
+    try {
+      await updateStock({
+        id: restockItem.id,
+        stockCount: nextStock,
+      }).unwrap();
+
+      setItems((prev) =>
+        prev.map((i) =>
+          i.id === restockItem.id ? { ...i, leftCount: nextStock } : i
+        )
+      );
+      dispatch(
+        showNotification({
+          message: `Restocked +${added} units for ${restockItem.name}!`,
+          severity: 'success',
+        })
+      );
+    } catch {
+      dispatch(
+        showNotification({
+          message: `Failed to update stock for ${restockItem.name}`,
+          severity: 'error',
+        })
+      );
+    } finally {
+      setRestockItem(null);
+    }
+  }, [restockItem, unitsToAdd, updateStock, dispatch]);
 
   return {
     items,

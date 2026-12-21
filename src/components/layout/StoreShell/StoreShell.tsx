@@ -4,6 +4,9 @@ import * as React from 'react';
 import { usePathname } from 'next/navigation';
 import { Box } from '@mui/material';
 import dynamic from 'next/dynamic';
+import { useAppDispatch } from '@/store/hooks';
+import { useGetCurrentUserQuery } from '@/store/api/adminApi';
+import { setUser } from '@/features/auth';
 import { AnnouncementBar } from '../AnnouncementBar';
 import { Header } from '../Header';
 import { Footer } from '../Footer';
@@ -24,10 +27,28 @@ const SkinQuizModal = dynamic(
   () => import('@/features/home/components/SkinQuizModal').then((m) => m.SkinQuizModal),
   { ssr: false }
 );
+const MobileBottomNav = dynamic(
+  () => import('../MobileBottomNav').then((m) => m.MobileBottomNav),
+  { ssr: false }
+);
 
 export function StoreShell({ children }: StoreShellProps) {
   const pathname = usePathname();
+  const dispatch = useAppDispatch();
   const isAdmin = pathname.startsWith('/admin');
+  const { data: sessionUser, isSuccess, isError } = useGetCurrentUserQuery(
+    'customer',
+    { skip: isAdmin }
+  );
+
+  React.useEffect(() => {
+    if (isAdmin) return;
+    if (isSuccess) {
+      dispatch(setUser(sessionUser ?? null));
+    } else if (isError) {
+      dispatch(setUser(null));
+    }
+  }, [isAdmin, isSuccess, isError, sessionUser, dispatch]);
 
   if (isAdmin) {
     return (
@@ -51,8 +72,8 @@ export function StoreShell({ children }: StoreShellProps) {
       <CartDrawer />
       <MobileNavDrawer />
       <SkinQuizModal />
+      <MobileBottomNav />
       <GlobalToast />
     </Box>
   );
 }
-

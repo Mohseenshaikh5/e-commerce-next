@@ -33,10 +33,26 @@ export const illustrationFilterStyles: SxProps<Theme> = {
   filter: 'drop-shadow(0 16px 32px rgba(42, 30, 30, 0.12))',
 };
 
+export const zoomHintBadgeStyles: SxProps<Theme> = {
+  position: 'absolute',
+  bottom: 12,
+  right: 12,
+  zIndex: 2,
+  backgroundColor: 'rgba(255, 255, 255, 0.9)',
+  color: 'text.primary',
+  borderRadius: '999px',
+  width: 40,
+  height: 40,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  boxShadow: '0 2px 8px rgba(42, 30, 30, 0.12)',
+};
+
 export const thumbnailStripStyles: SxProps<Theme> = {
   display: 'flex',
-  gap: 2,
-  mt: 2.5,
+  gap: 1.5,
+  mt: 2,
   overflowX: 'auto',
   pb: 1,
 };

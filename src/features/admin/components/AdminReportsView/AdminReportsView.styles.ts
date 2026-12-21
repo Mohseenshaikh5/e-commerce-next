@@ -21,3 +21,4 @@ export const adminReportsViewStyles: Record<string, SxProps<Theme>> = {
     mb: 4,
   },
 };
+

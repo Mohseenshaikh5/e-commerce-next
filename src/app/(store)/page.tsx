@@ -1,13 +1,15 @@
 import * as React from 'react';
-import productsData from '@/data/products.json';
-import { Product } from '@/types/product';
 import { HomePageView } from '@/features/home';
+import { catalogService } from '@/server/modules/catalog';
+import { bannersService } from '@/server/modules/banners';
 
-export default function HomePage() {
-  const products = productsData as Product[];
-  const bestsellers = products
-    .filter((p) => p.isBestseller || p.badge === 'Bestseller')
-    .slice(0, 4);
+export const dynamic = 'force-dynamic';
 
-  return <HomePageView bestsellers={bestsellers} />;
+export default async function HomePage() {
+  const [bestsellers, banners] = await Promise.all([
+    catalogService.getBestsellers(4),
+    bannersService.listActiveBanners(),
+  ]);
+
+  return <HomePageView bestsellers={bestsellers} banners={banners} />;
 }

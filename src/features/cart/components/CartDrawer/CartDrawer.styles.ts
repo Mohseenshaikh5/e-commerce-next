@@ -36,6 +36,7 @@ export const drawerContentSx: SxProps<Theme> = {
 
 export const drawerFooterSx: SxProps<Theme> = {
   p: 2.5,
+  pb: { xs: 'calc(20px + var(--sai-bottom))', sm: 2.5 },
   borderTop: '1px solid',
   borderColor: 'divider',
   backgroundColor: 'background.paper',

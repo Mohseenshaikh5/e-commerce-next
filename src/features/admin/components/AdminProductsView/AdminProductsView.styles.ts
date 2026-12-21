@@ -46,3 +46,4 @@ export const getThumbnailSx = (tintBg?: string): SxProps<Theme> => ({
   overflow: 'hidden',
   p: 0.5,
 });
+

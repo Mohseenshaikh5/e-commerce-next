@@ -4,7 +4,7 @@ export const footerRootStyles: SxProps<Theme> = {
   backgroundColor: 'secondary.main',
   color: '#FFFFFF',
   pt: { xs: 6, md: 8 },
-  pb: 4,
+  pb: { xs: 'calc(80px + var(--sai-bottom))', md: 4 },
   mt: 'auto',
 };
 

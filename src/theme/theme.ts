@@ -122,14 +122,23 @@ export const theme = createTheme({
         root: {
           borderRadius: 26,
           minHeight: 44,
-          paddingLeft: 24,
-          paddingRight: 24,
+          paddingLeft: 20,
+          paddingRight: 20,
           textTransform: 'none',
           fontWeight: 600,
           boxShadow: 'none',
+          transition: 'transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease',
           '&:hover': {
             boxShadow: 'none',
           },
+          '&:active': {
+            transform: 'scale(0.97)',
+          },
+        },
+        sizeSmall: {
+          minHeight: 38,
+          paddingLeft: 14,
+          paddingRight: 14,
         },
         containedPrimary: {
           backgroundColor: tokens.colors.rose,
@@ -253,6 +262,22 @@ export const theme = createTheme({
           '&.Mui-checked': {
             color: tokens.colors.rose,
           },
+        },
+      },
+    },
+    MuiIconButton: {
+      styleOverrides: {
+        root: {
+          minWidth: 44,
+          minHeight: 44,
+          transition: 'transform 0.12s ease, background-color 0.2s ease',
+          '&:active': {
+            transform: 'scale(0.94)',
+          },
+        },
+        sizeSmall: {
+          minWidth: 38,
+          minHeight: 38,
         },
       },
     },

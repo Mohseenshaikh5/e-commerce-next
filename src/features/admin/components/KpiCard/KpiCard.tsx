@@ -41,3 +41,4 @@ export const KpiCard = React.memo(function KpiCard({
     </Card>
   );
 });
+

@@ -2,8 +2,11 @@
 
 import * as React from 'react';
 import { Box, Typography, Grid } from '@mui/material';
-import { PageContainer } from '@/components/common/PageContainer';
-import { Breadcrumbs } from '@/components/common/Breadcrumbs';
+import {
+  Breadcrumbs,
+  PageContainer,
+  ProfileSkeleton,
+} from '@/components/common';
 import { ProfileSection } from '../ProfileSection';
 import { AddressBook } from '../AddressBook';
 import { AccountViewProps } from './AccountView.types';
@@ -17,7 +20,20 @@ import {
 export const AccountView = React.memo(function AccountView({
   sx,
 }: AccountViewProps) {
-  const { user, isAdmin, defaultAddress, toggleAdminRole } = useAccount();
+  const {
+    user,
+    isAuthenticated,
+    authChecked,
+    defaultAddress,
+  } = useAccount();
+
+  if (!authChecked || !isAuthenticated || !user) {
+    return (
+      <PageContainer sx={sx}>
+        <ProfileSkeleton />
+      </PageContainer>
+    );
+  }
 
   return (
     <PageContainer sx={sx}>
@@ -34,11 +50,7 @@ export const AccountView = React.memo(function AccountView({
 
       <Grid container spacing={4}>
         <Grid item xs={12} md={6}>
-          <ProfileSection
-            user={user}
-            isAdmin={isAdmin}
-            onToggleAdminRole={toggleAdminRole}
-          />
+          <ProfileSection user={user} />
         </Grid>
 
         <Grid item xs={12} md={6}>
@@ -48,4 +60,3 @@ export const AccountView = React.memo(function AccountView({
     </PageContainer>
   );
 });
-

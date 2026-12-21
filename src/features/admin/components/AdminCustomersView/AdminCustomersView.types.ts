@@ -11,3 +11,4 @@ export interface CustomerRecord {
 export interface AdminCustomersViewProps {
   className?: string;
 }
+
