@@ -16,6 +16,5 @@ export const prisma =
         : ['error'],
   });
 
-if (serverEnv.NODE_ENV !== 'production') {
-  globalForPrisma.prisma = prisma;
-}
+// Reuse the singleton across hot reloads in dev and warm serverless invocations on Vercel
+globalForPrisma.prisma = prisma;

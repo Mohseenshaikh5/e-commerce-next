@@ -11,6 +11,13 @@ const envSchema = z.object({
       (val) => val.startsWith('postgresql://') || val.startsWith('postgres://'),
       'DATABASE_URL must be a valid PostgreSQL connection string'
     ),
+  DATABASE_URL_UNPOOLED: z
+    .string()
+    .refine(
+      (val) => !val || val.startsWith('postgresql://') || val.startsWith('postgres://'),
+      'DATABASE_URL_UNPOOLED must be a valid PostgreSQL connection string'
+    )
+    .optional(),
   DIRECT_URL: z
     .string()
     .refine(
@@ -18,6 +25,8 @@ const envSchema = z.object({
       'DIRECT_URL must be a valid PostgreSQL connection string'
     )
     .optional(),
+  NEON_BRANCH: z.string().trim().optional(),
+  NEON_BRANCH_ID: z.string().trim().optional(),
   AUTH_SECRET: z
     .string()
     .min(16, 'AUTH_SECRET must be at least 16 characters long'),
