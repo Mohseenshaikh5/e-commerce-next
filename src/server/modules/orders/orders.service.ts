@@ -1,4 +1,5 @@
 import 'server-only';
+import crypto from 'node:crypto';
 import { OrderStatus as PrismaOrderStatus, PaymentMethod as PrismaPaymentMethod } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import type {
@@ -10,7 +11,12 @@ import type {
   RefundStatusType,
 } from '@/types/order';
 import type { ProductIllustrationType } from '@/types/product';
-import { ConflictError, NotFoundError, ValidationError } from '../../lib/errors/AppError';
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from '../../lib/errors/AppError';
 import { ordersRepository, OrdersRepository, OrderWithRelations } from './orders.repository';
 import { CreateOrderInput } from './orders.schema';
 
@@ -210,8 +216,8 @@ function mapOrderToDto(o: OrderWithRelations): Order {
 export class OrdersService {
   constructor(private readonly repository: OrdersRepository = ordersRepository) {}
 
-  async listOrders(userEmail?: string): Promise<Order[]> {
-    const rows = await this.repository.findAll(userEmail);
+  async listOrders(userEmail?: string, userId?: string): Promise<Order[]> {
+    const rows = await this.repository.findAll(userEmail, userId);
     return rows.map(mapOrderToDto);
   }
 
@@ -223,17 +229,39 @@ export class OrdersService {
     return mapOrderToDto(row);
   }
 
-  async createOrder(input: CreateOrderInput): Promise<Order> {
+  async getOrderForCustomer(
+    idOrNumber: string,
+    userId: string,
+    userEmail: string
+  ): Promise<Order> {
+    const row = await this.repository.findByIdOrOrderNumber(idOrNumber);
+    if (!row) {
+      throw new NotFoundError(`Order "${idOrNumber}" not found`);
+    }
+    const matchesUserId = Boolean(row.userId && row.userId === userId);
+    const matchesEmail =
+      row.customerEmail.toLowerCase() === userEmail.toLowerCase();
+    if (!matchesUserId && !matchesEmail) {
+      throw new ForbiddenError('You do not have permission to view this order.');
+    }
+    return mapOrderToDto(row);
+  }
+
+  async createOrder(input: CreateOrderInput, userId?: string): Promise<Order> {
     if (input.paymentMethod === 'upi') {
       throw new ValidationError(
         'UPI payments must be verified through the Razorpay payment gateway before placing an order.'
       );
     }
 
-    const defaultCustomerHash = await bcrypt.hash('GuestCustomer@123', 8);
+    const defaultCustomerHash = await bcrypt.hash(
+      crypto.randomBytes(24).toString('hex'),
+      10
+    );
 
     try {
       const created = await this.repository.createOrderInTransaction({
+        userId,
         customer: {
           fullName: input.customer.fullName.trim(),
           email: input.customer.email.trim(),
@@ -261,6 +289,24 @@ export class OrdersService {
         if (err.message.startsWith('INSUFFICIENT_STOCK:')) {
           const name = err.message.replace('INSUFFICIENT_STOCK:', '');
           throw new ConflictError(`Insufficient stock available for "${name}"`);
+        }
+        if (err.message === 'COUPON_LIMIT_REACHED') {
+          throw new ConflictError('This coupon has reached its maximum usage limit');
+        }
+        if (err.message === 'COD_DISABLED') {
+          throw new ValidationError('Cash on Delivery is currently unavailable for orders.');
+        }
+        if (err.message.startsWith('COD_LIMIT_EXCEEDED:')) {
+          const limit = err.message.replace('COD_LIMIT_EXCEEDED:', '');
+          throw new ValidationError(
+            `Cash on Delivery is only available for orders up to ₹${limit}. Please pay via UPI / QR.`
+          );
+        }
+        if (err.message.startsWith('COD_PINCODE_BLOCKED:')) {
+          const pin = err.message.replace('COD_PINCODE_BLOCKED:', '');
+          throw new ValidationError(
+            `Cash on Delivery is currently not serviceable for pincode ${pin}. Please pay via UPI / QR.`
+          );
         }
       }
       throw err;

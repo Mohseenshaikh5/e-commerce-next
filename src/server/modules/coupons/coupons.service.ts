@@ -1,7 +1,8 @@
 import 'server-only';
-import { Coupon as PrismaCoupon } from '@prisma/client';
+import { Coupon as PrismaCoupon, CouponDiscountType } from '@prisma/client';
 import type { Coupon } from '@/types/user';
 import { ConflictError } from '../../lib/errors/AppError';
+import { evaluateCouponDiscountPaise } from './couponDiscount';
 import { couponsRepository, CouponsRepository } from './coupons.repository';
 import { CreateCouponInput } from './coupons.schema';
 
@@ -33,38 +34,25 @@ export class CouponsService {
   ): Promise<{ valid: boolean; coupon?: Coupon; message: string }> {
     const upperCode = code.toUpperCase().trim();
     const row = await this.repository.findByCode(upperCode);
-
-    if (!row || !row.isActive) {
-      return {
-        valid: false,
-        message: 'Invalid or inactive coupon code',
-      };
-    }
-
-    const now = new Date();
-    if (row.startsAt && now < row.startsAt) {
-      return { valid: false, message: 'This coupon is not active yet' };
-    }
-    if (row.expiresAt && now > row.expiresAt) {
-      return { valid: false, message: 'This coupon has expired' };
-    }
-    if (row.usageLimit !== null && row.usageCount >= row.usageLimit) {
-      return { valid: false, message: 'Coupon usage limit has been reached' };
-    }
-
     const orderPaise = Math.round(orderAmountRupees * 100);
-    if (row.minOrderAmountPaise && orderPaise < row.minOrderAmountPaise) {
-      const minRupees = Math.round(row.minOrderAmountPaise / 100);
+    const evaluation = evaluateCouponDiscountPaise(row, orderPaise);
+
+    if (!evaluation.valid || !row) {
       return {
         valid: false,
-        message: `Minimum order amount of ₹${minRupees} required for this coupon`,
+        message: evaluation.reason || 'Invalid or inactive coupon code',
       };
     }
+
+    const label =
+      row.discountType === CouponDiscountType.FIXED
+        ? `₹${Math.round(row.discountValue / 100)} discount applied successfully!`
+        : `${row.discountValue}% discount applied successfully!`;
 
     return {
       valid: true,
       coupon: mapCouponToDto(row),
-      message: `${row.discountValue}% discount applied successfully!`,
+      message: label,
     };
   }
 

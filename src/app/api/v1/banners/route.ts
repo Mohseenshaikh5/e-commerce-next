@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { bannersService, createBannerSchema } from '@/server/modules/banners';
 import { requireAdminSession } from '@/server/modules/auth';
 import { successResponse, validateBody } from '@/server/lib';
@@ -24,5 +25,7 @@ export const POST = withErrorHandler(async (request: NextRequest) => {
   requireAdminSession();
   const input = await validateBody(createBannerSchema, request);
   const created = await bannersService.createBanner(input);
+  revalidateTag('store-home');
+  revalidatePath('/', 'page');
   return successResponse(created, undefined, 201);
 });

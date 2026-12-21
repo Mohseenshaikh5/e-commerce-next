@@ -13,15 +13,20 @@ import {
   Card,
   LinearProgress,
 } from '@mui/material';
+import dynamic from 'next/dynamic';
 import AddIcon from '@mui/icons-material/Add';
 import Link from 'next/link';
 import { formatPrice } from '@/lib/format';
 import { DashboardSkeleton, QueryErrorState } from '@/components/common';
 import { KpiCard } from '../KpiCard';
-import { SalesChart } from '../SalesChart';
 import { LowStockList } from '../LowStockList';
 import { DataTable } from '../DataTable';
 import { ReviewModeration } from '../ReviewModeration';
+
+const SalesChart = dynamic(
+  () => import('../SalesChart').then((m) => m.SalesChart),
+  { ssr: false }
+);
 import { AdminDashboardViewProps } from './AdminDashboardView.types';
 import { useAdminDashboard } from './useAdminDashboard';
 import {

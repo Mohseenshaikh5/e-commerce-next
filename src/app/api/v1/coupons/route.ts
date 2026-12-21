@@ -7,6 +7,7 @@ import { withErrorHandler } from '@/server/middleware';
 export const dynamic = 'force-dynamic';
 
 export const GET = withErrorHandler(async (_request: NextRequest) => {
+  requireAdminSession();
   const coupons = await couponsService.listCoupons();
   return successResponse(coupons);
 });

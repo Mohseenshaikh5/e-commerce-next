@@ -686,6 +686,15 @@ export class PaymentsService {
     }>;
     let couponCode: string | undefined;
     let expectedAmountPaise: number;
+    let lockedQuote:
+      | {
+          subtotalPaise: number;
+          discountPaise: number;
+          shippingFeePaise: number;
+          codFeePaise: number;
+          totalAmountPaise: number;
+        }
+      | undefined;
 
     if (intent) {
       customer = intent.customerSnapshot as unknown as SnapshotCustomer;
@@ -701,6 +710,16 @@ export class PaymentsService {
       }));
       couponCode = intent.couponCode ?? undefined;
       expectedAmountPaise = intent.amountPaise;
+      lockedQuote = {
+        subtotalPaise: Math.max(
+          0,
+          intent.amountPaise + intent.discountPaise - intent.shippingFeePaise
+        ),
+        discountPaise: intent.discountPaise,
+        shippingFeePaise: intent.shippingFeePaise,
+        codFeePaise: 0,
+        totalAmountPaise: intent.amountPaise,
+      };
     } else if (params.fallbackOrderInput) {
       customer = {
         fullName: params.fallbackOrderInput.customer.fullName.trim(),
@@ -728,17 +747,67 @@ export class PaymentsService {
         this.mapQuoteErrors(err);
       }
       expectedAmountPaise = quote.totalAmountPaise;
+      lockedQuote = quote;
     } else {
       throw new NotFoundError(
         `CheckoutIntent not found for Razorpay order ${razorpayOrderId}.`
       );
     }
 
-    if (payment.amount !== expectedAmountPaise) {
-      throw new ValidationError('Paid amount does not match calculated order total.');
+    const paidCurrency = (payment.currency || 'INR').toUpperCase();
+    if (paidCurrency !== 'INR' || payment.amount !== expectedAmountPaise) {
+      const mismatchReason = `MISMATCH: expected ${expectedAmountPaise} INR, received ${payment.amount} ${paidCurrency}`;
+      if (intent && !intent.orderCreated) {
+        await prisma.checkoutIntent.update({
+          where: { id: intent.id },
+          data: {
+            paymentStatus: PaymentStatus.FAILED,
+            razorpayPaymentId: payment.id,
+            failureReason: mismatchReason,
+          },
+        });
+      }
+      await this.recordTransactionOnce({
+        checkoutIntentId: intent?.id,
+        eventType: `PAYMENT_AMOUNT_MISMATCH_${source}`,
+        eventId: eventId ? `${eventId}:mismatch` : undefined,
+        status: 'MISMATCH',
+        amountPaise: payment.amount,
+        gatewayReference: payment.id,
+        payload: {
+          razorpayOrderId,
+          razorpayPaymentId: payment.id,
+          expectedAmountPaise,
+          receivedAmountPaise: payment.amount,
+          receivedCurrency: paidCurrency,
+        },
+      });
+      await prisma.auditLog.create({
+        data: {
+          action: 'PAYMENT_MISMATCH_DETECTED',
+          entityType: 'CheckoutIntent',
+          entityId: intent?.id || razorpayOrderId,
+          payload: {
+            razorpayOrderId,
+            razorpayPaymentId: payment.id,
+            expectedAmountPaise,
+            receivedAmountPaise: payment.amount,
+            receivedCurrency: paidCurrency,
+            source,
+          },
+        },
+      });
+      throw new ValidationError(
+        paidCurrency !== 'INR'
+          ? `Payment currency must be INR (received ${paidCurrency}).`
+          : 'Paid amount does not match calculated order total.'
+      );
     }
 
-    const defaultCustomerHash = await bcrypt.hash('GuestCustomer@123', 8);
+    const defaultCustomerHash = await bcrypt.hash(
+      crypto.randomBytes(24).toString('hex'),
+      10
+    );
     const sanitizedGatewayResponse = {
       razorpayOrderId,
       razorpayPaymentId: payment.id,
@@ -760,6 +829,7 @@ export class PaymentsService {
         paymentMethod: PaymentMethod.UPI,
         couponCode,
         defaultCustomerHash,
+        lockedQuote,
         paymentVerification: {
           gatewayReference: payment.id,
           razorpayOrderId,
@@ -1363,92 +1433,124 @@ export class PaymentsService {
       throw new NotFoundError('No payment record found for this order.');
     }
 
-    const existingRefunds = await prisma.refund.findMany({
-      where: { paymentId: payment.id },
-    });
-
-    // Block concurrent duplicate requests while an INITIATED refund is in flight
-    const hasPendingRefund = existingRefunds.some(
-      (r) => r.status === RefundStatus.INITIATED
-    );
-    if (hasPendingRefund) {
-      throw new ConflictError(
-        'A refund request is already in progress for this payment. Wait for it to process or reconcile.'
-      );
-    }
-
-    const alreadyCommittedPaise = existingRefunds
-      .filter((r) => r.status === RefundStatus.PROCESSED)
-      .reduce((sum, r) => sum + r.amountPaise, 0);
-
-    const requestedAmountPaise =
+    // Reserve an atomic in-flight refund lock inside a DB transaction BEFORE calling Razorpay
+    const requestedAmountPaiseFinal =
       input.amountRupees !== undefined ? Math.round(input.amountRupees * 100) : undefined;
+    const { lockedRefundId, approvedAmountPaise, rzpPaymentId } =
+      await prisma.$transaction(async (tx) => {
+        const txRefunds = await tx.refund.findMany({
+          where: { paymentId: payment.id },
+        });
 
-    const eligibility = evaluateRefundEligibility({
-      paymentMethod: payment.method as PaymentMethodLiteral,
-      paymentStatus: payment.status as PaymentStatusLiteral,
-      hasRazorpayPaymentId: Boolean(payment.razorpayPaymentId || payment.gatewayReference),
-      totalAmountPaise: payment.amountPaise,
-      alreadyRefundedPaise: alreadyCommittedPaise,
-      requestedAmountPaise,
-    });
+        if (txRefunds.some((r) => r.status === RefundStatus.INITIATED)) {
+          throw new ConflictError(
+            'A refund request is already in progress for this payment. Wait for it to process or reconcile.'
+          );
+        }
 
-    if (!eligibility.eligible) {
-      throw new ValidationError(eligibility.reason || 'Payment is not eligible for refund.');
-    }
+        const txCommitted = txRefunds
+          .filter((r) => r.status === RefundStatus.PROCESSED)
+          .reduce((sum, r) => sum + r.amountPaise, 0);
 
-    const rzpPaymentId = payment.razorpayPaymentId || payment.gatewayReference;
-    if (!rzpPaymentId) {
-      throw new ValidationError('Missing Razorpay Payment ID on payment record.');
-    }
+        const txEligibility = evaluateRefundEligibility({
+          paymentMethod: payment.method as PaymentMethodLiteral,
+          paymentStatus: payment.status as PaymentStatusLiteral,
+          hasRazorpayPaymentId: Boolean(payment.razorpayPaymentId || payment.gatewayReference),
+          totalAmountPaise: payment.amountPaise,
+          alreadyRefundedPaise: txCommitted,
+          requestedAmountPaise: requestedAmountPaiseFinal,
+        });
 
-    const refundRes = await fetch(
-      `${RAZORPAY_API_BASE}/payments/${encodeURIComponent(rzpPaymentId)}/refund`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: this.buildBasicAuthHeader(keyId, keySecret),
-        },
-        body: JSON.stringify({
-          amount: eligibility.refundAmountPaise,
-          speed: 'normal',
-          notes: {
+        if (!txEligibility.eligible) {
+          throw new ValidationError(txEligibility.reason || 'Payment is not eligible for refund.');
+        }
+
+        const resolvedRzpPaymentId = payment.razorpayPaymentId || payment.gatewayReference;
+        if (!resolvedRzpPaymentId) {
+          throw new ValidationError('Missing Razorpay Payment ID on payment record.');
+        }
+
+        const lockRow = await tx.refund.create({
+          data: {
+            paymentId: payment.id,
             orderId: order.id,
-            orderNumber: order.orderNumber,
-            reason: input.reason || 'Admin initiated refund',
+            razorpayRefundId: `lock_${crypto.randomUUID()}`,
+            amountPaise: txEligibility.refundAmountPaise,
+            currency: 'INR',
+            status: RefundStatus.INITIATED,
+            reason: input.reason || null,
             initiatedBy: adminUserId,
           },
-        }),
-      }
+        });
+
+        return {
+          lockedRefundId: lockRow.id,
+          approvedAmountPaise: txEligibility.refundAmountPaise,
+          rzpPaymentId: resolvedRzpPaymentId,
+        };
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
     );
 
-    if (!refundRes.ok) {
-      const errText = await refundRes.text().catch(() => '');
-      logger.error('Razorpay refund creation failed', {
-        orderId: order.id,
-        rzpPaymentId,
-        status: refundRes.status,
-        body: errText,
-      });
-      throw new AppError(
-        'Razorpay rejected the refund request. Please check payment status in Razorpay dashboard.',
-        502,
-        'SERVICE_UNAVAILABLE'
+    let rzpRefund: RazorpayRefundApiResult;
+    try {
+      const refundRes = await fetch(
+        `${RAZORPAY_API_BASE}/payments/${encodeURIComponent(rzpPaymentId)}/refund`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: this.buildBasicAuthHeader(keyId, keySecret),
+          },
+          body: JSON.stringify({
+            amount: approvedAmountPaise,
+            speed: 'normal',
+            notes: {
+              orderId: order.id,
+              orderNumber: order.orderNumber,
+              reason: input.reason || 'Admin initiated refund',
+              initiatedBy: adminUserId,
+            },
+          }),
+        }
       );
+
+      if (!refundRes.ok) {
+        const errText = await refundRes.text().catch(() => '');
+        logger.error('Razorpay refund creation failed', {
+          orderId: order.id,
+          rzpPaymentId,
+          status: refundRes.status,
+          body: errText,
+        });
+        throw new AppError(
+          'Razorpay rejected the refund request. Please check payment status in Razorpay dashboard.',
+          502,
+          'SERVICE_UNAVAILABLE'
+        );
+      }
+
+      rzpRefund = (await refundRes.json()) as RazorpayRefundApiResult;
+    } catch (gatewayErr) {
+      await prisma.$transaction(async (tx) => {
+        await tx.refund.update({
+          where: { id: lockedRefundId },
+          data: { status: RefundStatus.FAILED },
+        });
+        await this.syncPaymentRefundSummaryInTx(tx, payment.id, payment.amountPaise);
+      });
+      throw gatewayErr;
     }
 
-    const rzpRefund = (await refundRes.json()) as RazorpayRefundApiResult;
     const refundStatus: RefundStatus =
       rzpRefund.status === 'processed' ? RefundStatus.PROCESSED : RefundStatus.INITIATED;
 
     await prisma.$transaction(async (tx) => {
-      await tx.refund.create({
+      await tx.refund.update({
+        where: { id: lockedRefundId },
         data: {
-          paymentId: payment.id,
-          orderId: order.id,
           razorpayRefundId: rzpRefund.id,
-          amountPaise: rzpRefund.amount ?? eligibility.refundAmountPaise,
+          amountPaise: rzpRefund.amount ?? approvedAmountPaise,
           currency: rzpRefund.currency || 'INR',
           status: refundStatus,
           reason: input.reason || null,
@@ -1468,7 +1570,7 @@ export class PaymentsService {
               ? 'REFUND_PROCESSED_ADMIN'
               : 'REFUND_INITIATED_ADMIN',
           status: refundStatus,
-          amountPaise: rzpRefund.amount ?? eligibility.refundAmountPaise,
+          amountPaise: rzpRefund.amount ?? approvedAmountPaise,
           gatewayReference: rzpRefund.id,
           payload: {
             reason: input.reason || null,
@@ -1487,7 +1589,7 @@ export class PaymentsService {
           entityId: order.id,
           payload: {
             razorpayRefundId: rzpRefund.id,
-            amountPaise: rzpRefund.amount ?? eligibility.refundAmountPaise,
+            amountPaise: rzpRefund.amount ?? approvedAmountPaise,
             status: refundStatus,
             reason: input.reason || null,
           },

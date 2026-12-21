@@ -1,11 +1,9 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { RootState } from '@/store';
-import { Product } from '@/types/product';
 
 export interface UiState {
   isCartDrawerOpen: boolean;
   isMobileNavOpen: boolean;
-  isSearchOpen: boolean;
   isSkinQuizOpen: boolean;
   skinQuizStep: number;
   skinQuizAnswers: {
@@ -13,8 +11,6 @@ export interface UiState {
     concerns?: string[];
     texture?: string;
   };
-  isReviewModalOpen: boolean;
-  reviewProduct: Product | null;
   notification: {
     open: boolean;
     message: string;
@@ -25,12 +21,9 @@ export interface UiState {
 const initialState: UiState = {
   isCartDrawerOpen: false,
   isMobileNavOpen: false,
-  isSearchOpen: false,
   isSkinQuizOpen: false,
   skinQuizStep: 0,
   skinQuizAnswers: {},
-  isReviewModalOpen: false,
-  reviewProduct: null,
   notification: null,
 };
 
@@ -50,9 +43,6 @@ export const uiSlice = createSlice({
     setMobileNavOpen: (state, action: PayloadAction<boolean>) => {
       state.isMobileNavOpen = action.payload;
     },
-    setSearchOpen: (state, action: PayloadAction<boolean>) => {
-      state.isSearchOpen = action.payload;
-    },
     openSkinQuiz: (state) => {
       state.isSkinQuizOpen = true;
       state.skinQuizStep = 0;
@@ -69,14 +59,6 @@ export const uiSlice = createSlice({
       action: PayloadAction<Partial<UiState['skinQuizAnswers']>>
     ) => {
       state.skinQuizAnswers = { ...state.skinQuizAnswers, ...action.payload };
-    },
-    openReviewModal: (state, action: PayloadAction<Product>) => {
-      state.isReviewModalOpen = true;
-      state.reviewProduct = action.payload;
-    },
-    closeReviewModal: (state) => {
-      state.isReviewModalOpen = false;
-      state.reviewProduct = null;
     },
     showNotification: (
       state,
@@ -104,13 +86,10 @@ export const {
   setCartDrawerOpen,
   toggleMobileNav,
   setMobileNavOpen,
-  setSearchOpen,
   openSkinQuiz,
   closeSkinQuiz,
   setSkinQuizStep,
   updateSkinQuizAnswers,
-  openReviewModal,
-  closeReviewModal,
   showNotification,
   closeNotification,
 } = uiSlice.actions;
@@ -123,10 +102,6 @@ export const selectIsSkinQuizOpen = (state: RootState) => state.ui.isSkinQuizOpe
 export const selectSkinQuizState = (state: RootState) => ({
   step: state.ui.skinQuizStep,
   answers: state.ui.skinQuizAnswers,
-});
-export const selectReviewModal = (state: RootState) => ({
-  isOpen: state.ui.isReviewModalOpen,
-  product: state.ui.reviewProduct,
 });
 export const selectNotification = (state: RootState) => state.ui.notification;
 

@@ -71,6 +71,10 @@ export class ReviewsService {
       throw new NotFoundError('Product not found for review');
     }
 
+    const verifiedBuyer = userId
+      ? await this.repository.hasPurchasedProduct(userId, product.id)
+      : false;
+
     const created = await this.repository.create({
       productId: product.id,
       reviewerName: input.reviewerName.trim(),
@@ -78,7 +82,7 @@ export class ReviewsService {
       title: input.title.trim(),
       comment: input.comment.trim(),
       userId,
-      verifiedBuyer: true,
+      verifiedBuyer,
     });
 
     return mapReviewToDto(created);

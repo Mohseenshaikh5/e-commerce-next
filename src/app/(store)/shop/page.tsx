@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Suspense } from 'react';
-import { Box, CircularProgress } from '@mui/material';
+import { Loader } from '@/components/common';
 import { ShopContent } from '@/features/shop';
 import { constructMetadata } from '@/lib/seo';
 
@@ -12,13 +12,7 @@ export const metadata = constructMetadata({
 
 export default function ShopPage() {
   return (
-    <Suspense
-      fallback={
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 12 }}>
-          <CircularProgress size={40} color="primary" />
-        </Box>
-      }
-    >
+    <Suspense fallback={<Loader minHeight="40vh" size={40} />}>
       <ShopContent />
     </Suspense>
   );

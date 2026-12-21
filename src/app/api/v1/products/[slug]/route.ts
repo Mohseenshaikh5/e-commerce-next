@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { catalogService, updateProductSchema } from '@/server/modules/catalog';
 import {
   getAdminSessionFromCookies,
@@ -25,6 +26,10 @@ export const PATCH = withErrorHandler(
     requireAdminSession();
     const input = await validateBody(updateProductSchema, request);
     const updated = await catalogService.updateProduct(context.params.slug, input);
+    revalidateTag('store-home');
+    revalidatePath('/', 'page');
+    revalidatePath(`/product/${context.params.slug}`, 'page');
+    revalidatePath('/shop/[category]', 'page');
     return successResponse(updated);
   }
 );
@@ -33,6 +38,10 @@ export const DELETE = withErrorHandler(
   async (_request: NextRequest, context: { params: { slug: string } }) => {
     requireAdminSession();
     const deleted = await catalogService.deleteProduct(context.params.slug);
+    revalidateTag('store-home');
+    revalidatePath('/', 'page');
+    revalidatePath(`/product/${context.params.slug}`, 'page');
+    revalidatePath('/shop/[category]', 'page');
     return successResponse(deleted);
   }
 );

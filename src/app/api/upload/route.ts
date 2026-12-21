@@ -25,7 +25,7 @@ const deleteUploadSchema = z.object({
 
 export const POST = withErrorHandler(async (request: NextRequest) => {
   requireAdminSession();
-  checkRateLimit(request, {
+  await checkRateLimit(request, {
     keyPrefix: 'cloudinary-upload',
     limit: 30,
     windowMs: 60_000,
@@ -74,7 +74,7 @@ export const POST = withErrorHandler(async (request: NextRequest) => {
 
 export const DELETE = withErrorHandler(async (request: NextRequest) => {
   requireAdminSession();
-  checkRateLimit(request, {
+  await checkRateLimit(request, {
     keyPrefix: 'cloudinary-delete',
     limit: 30,
     windowMs: 60_000,

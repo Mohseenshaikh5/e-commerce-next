@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 
 export const POST = withErrorHandler(async (request: NextRequest) => {
   const session = requireAdminSession();
-  checkRateLimit(request, {
+  await checkRateLimit(request, {
     keyPrefix: 'admin-payments-reconcile',
     limit: 10,
     windowMs: 60_000,

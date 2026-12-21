@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export const POST = withErrorHandler(
   async (request: NextRequest, context: { params: { id: string } }) => {
     const session = requireAdminSession();
-    checkRateLimit(request, {
+    await checkRateLimit(request, {
       keyPrefix: 'admin-order-refund',
       limit: 15,
       windowMs: 60_000,

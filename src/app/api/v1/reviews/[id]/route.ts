@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { moderateReviewSchema, reviewsService } from '@/server/modules/reviews';
 import { requireAdminSession } from '@/server/modules/auth';
 import { successResponse, validateBody } from '@/server/lib';
@@ -14,6 +15,7 @@ export const PATCH = withErrorHandler(
       context.params.id,
       body.status
     );
+    revalidatePath('/product/[slug]', 'page');
     return successResponse(updated);
   }
 );

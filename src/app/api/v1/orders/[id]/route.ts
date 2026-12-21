@@ -4,7 +4,7 @@ import {
   requireAdminSession,
   requireAuthSession,
 } from '@/server/modules/auth';
-import { ForbiddenError, successResponse, validateBody } from '@/server/lib';
+import { successResponse, validateBody } from '@/server/lib';
 import { withErrorHandler } from '@/server/middleware';
 
 export const dynamic = 'force-dynamic';
@@ -22,11 +22,11 @@ export const GET = withErrorHandler(
     }
 
     const session = requireAuthSession();
-    const order = await ordersService.getOrderById(decodedId);
-
-    if (order.customer.email.toLowerCase() !== session.email.toLowerCase()) {
-      throw new ForbiddenError('You do not have permission to view this order.');
-    }
+    const order = await ordersService.getOrderForCustomer(
+      decodedId,
+      session.userId,
+      session.email
+    );
 
     return successResponse(order);
   }

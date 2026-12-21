@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { NextRequest } from 'next/server';
 import { requireAdminSession } from '@/server/modules/auth';
-import { successResponse, ValidationError } from '@/server/lib';
+import { checkRateLimit, successResponse, ValidationError } from '@/server/lib';
 import { withErrorHandler } from '@/server/middleware';
 
 export const dynamic = 'force-dynamic';
@@ -21,6 +21,11 @@ const UPLOAD_DIR = path.join(process.cwd(), 'uploads');
 
 export const POST = withErrorHandler(async (request: NextRequest) => {
   requireAdminSession();
+  await checkRateLimit(request, {
+    keyPrefix: 'local-upload',
+    limit: 30,
+    windowMs: 60_000,
+  });
 
   const formData = await request.formData();
   const entries = [

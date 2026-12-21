@@ -63,9 +63,3 @@ export class ConflictError extends AppError {
     super(message, 409, 'CONFLICT', details);
   }
 }
-
-export class InternalServerError extends AppError {
-  constructor(message = 'An unexpected internal error occurred', details?: unknown) {
-    super(message, 500, 'INTERNAL_SERVER_ERROR', details, false);
-  }
-}

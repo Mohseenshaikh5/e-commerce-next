@@ -3,18 +3,26 @@ import { z } from 'zod';
 
 export const createOrderSchema = z.object({
   customer: z.object({
-    fullName: z.string().min(2),
-    email: z.string().email(),
-    phone: z.string().min(8),
+    fullName: z.string().trim().min(2, 'Full name is required').max(120),
+    email: z.string().trim().email('Valid email is required'),
+    phone: z
+      .string()
+      .trim()
+      .min(8, 'Valid phone number is required')
+      .max(20)
+      .refine((val) => val.replace(/\D/g, '').length >= 10, 'Enter a valid 10-digit phone number'),
     whatsappUpdates: z.boolean().optional(),
   }),
   shippingAddress: z.object({
-    fullName: z.string().min(2),
-    pincode: z.string().min(4),
-    addressLine1: z.string().min(3),
-    addressLine2: z.string().optional(),
-    city: z.string().min(2),
-    state: z.string().min(2),
+    fullName: z.string().trim().min(2, 'Recipient name is required').max(120),
+    pincode: z
+      .string()
+      .trim()
+      .regex(/^\d{6}$/, 'Enter a valid 6-digit pincode'),
+    addressLine1: z.string().trim().min(3, 'Street address is required').max(250),
+    addressLine2: z.string().trim().max(250).optional(),
+    city: z.string().trim().min(2, 'City is required').max(100),
+    state: z.string().trim().min(2, 'State is required').max(100),
     saveAddress: z.boolean().optional(),
   }),
   items: z

@@ -8,7 +8,9 @@ import {
   RefundStatus,
   UserRole,
 } from '@prisma/client';
+import { serverEnv } from '../../config/env';
 import { prisma } from '../../db/prisma';
+import { evaluateCouponDiscountPaise } from '../coupons/couponDiscount';
 
 const orderInclude = {
   items: {
@@ -51,11 +53,25 @@ export type OrderWithRelations = Prisma.OrderGetPayload<{
 }>;
 
 export class OrdersRepository {
-  async findAll(userEmail?: string): Promise<OrderWithRelations[]> {
+  async findAll(userEmail?: string, userId?: string): Promise<OrderWithRelations[]> {
+    const customerFilter =
+      userId && userEmail
+        ? {
+            OR: [
+              { userId },
+              { customerEmail: { equals: userEmail, mode: 'insensitive' as const } },
+            ],
+          }
+        : userId
+          ? { userId }
+          : userEmail
+            ? { customerEmail: { equals: userEmail, mode: 'insensitive' as const } }
+            : {};
+
     return prisma.order.findMany({
       where: {
         deletedAt: null,
-        ...(userEmail ? { customerEmail: userEmail } : {}),
+        ...customerFilter,
       },
       include: orderInclude,
       orderBy: { createdAt: 'desc' },
@@ -163,17 +179,9 @@ export class OrdersRepository {
       const coupon = await prisma.coupon.findUnique({
         where: { code: params.couponCode.toUpperCase().trim() },
       });
-      if (
-        coupon &&
-        coupon.isActive &&
-        (!coupon.minOrderAmountPaise || subtotalPaise >= coupon.minOrderAmountPaise) &&
-        (coupon.usageLimit === null || coupon.usageCount < coupon.usageLimit)
-      ) {
-        let calcDiscount = Math.round((subtotalPaise * coupon.discountValue) / 100);
-        if (coupon.maxDiscountPaise && calcDiscount > coupon.maxDiscountPaise) {
-          calcDiscount = coupon.maxDiscountPaise;
-        }
-        discountPaise = calcDiscount;
+      const evaluated = evaluateCouponDiscountPaise(coupon, subtotalPaise);
+      if (evaluated.valid) {
+        discountPaise = evaluated.discountPaise;
       }
     }
 
@@ -221,6 +229,13 @@ export class OrdersRepository {
     paymentMethod: PaymentMethod;
     couponCode?: string;
     defaultCustomerHash: string;
+    lockedQuote?: {
+      subtotalPaise: number;
+      discountPaise: number;
+      shippingFeePaise: number;
+      codFeePaise: number;
+      totalAmountPaise: number;
+    };
     paymentVerification?: {
       gatewayReference: string;
       razorpayOrderId?: string;
@@ -405,40 +420,74 @@ export class OrdersRepository {
         });
       }
 
-      // Apply coupon if valid
+      // Apply coupon if valid & increment usage atomically inside transaction
       let discountPaise = 0;
       let appliedCouponCode: string | undefined;
       if (params.couponCode) {
+        const normalizedCode = params.couponCode.toUpperCase().trim();
         const coupon = await tx.coupon.findUnique({
-          where: { code: params.couponCode.toUpperCase().trim() },
+          where: { code: normalizedCode },
         });
-        if (
-          coupon &&
-          coupon.isActive &&
-          (!coupon.minOrderAmountPaise || subtotalPaise >= coupon.minOrderAmountPaise) &&
-          (coupon.usageLimit === null || coupon.usageCount < coupon.usageLimit)
-        ) {
-          let calcDiscount = Math.round((subtotalPaise * coupon.discountValue) / 100);
-          if (coupon.maxDiscountPaise && calcDiscount > coupon.maxDiscountPaise) {
-            calcDiscount = coupon.maxDiscountPaise;
+        const evaluated = evaluateCouponDiscountPaise(coupon, subtotalPaise);
+        if (coupon && evaluated.valid) {
+          if (coupon.usageLimit !== null) {
+            const inc = await tx.coupon.updateMany({
+              where: {
+                id: coupon.id,
+                usageCount: { lt: coupon.usageLimit },
+              },
+              data: { usageCount: { increment: 1 } },
+            });
+            if (inc.count === 0) {
+              throw new Error('COUPON_LIMIT_REACHED');
+            }
+          } else {
+            await tx.coupon.update({
+              where: { id: coupon.id },
+              data: { usageCount: { increment: 1 } },
+            });
           }
-          discountPaise = calcDiscount;
+          discountPaise = evaluated.discountPaise;
           appliedCouponCode = coupon.code;
-
-          await tx.coupon.update({
-            where: { id: coupon.id },
-            data: { usageCount: { increment: 1 } },
-          });
         }
       }
 
       const afterDiscountPaise = Math.max(0, subtotalPaise - discountPaise);
-      const shippingFeePaise =
+      const computedShippingFeePaise =
         afterDiscountPaise >= freeThresholdPaise || afterDiscountPaise === 0
           ? 0
           : standardShippingPaise;
-      const codFeePaise = 0;
-      const totalAmountPaise = afterDiscountPaise + shippingFeePaise + codFeePaise;
+      const codFeePaise = params.lockedQuote?.codFeePaise ?? 0;
+      const finalSubtotalPaise = params.lockedQuote?.subtotalPaise ?? subtotalPaise;
+      const finalDiscountPaise = params.lockedQuote?.discountPaise ?? discountPaise;
+      const finalShippingFeePaise =
+        params.lockedQuote?.shippingFeePaise ?? computedShippingFeePaise;
+      const totalAmountPaise =
+        params.lockedQuote?.totalAmountPaise ??
+        Math.max(0, afterDiscountPaise + computedShippingFeePaise + codFeePaise);
+
+      if (params.paymentMethod === PaymentMethod.COD) {
+        if (settings && !settings.codEnabled) {
+          throw new Error('COD_DISABLED');
+        }
+        const maxCodPaise = serverEnv.COD_MAX_ORDER_RUPEES * 100;
+        if (totalAmountPaise > maxCodPaise) {
+          throw new Error(`COD_LIMIT_EXCEEDED:${serverEnv.COD_MAX_ORDER_RUPEES}`);
+        }
+        if (serverEnv.COD_ALLOWED_PINCODES) {
+          const allowedSet = new Set(
+            serverEnv.COD_ALLOWED_PINCODES.split(',')
+              .map((pin) => pin.trim())
+              .filter(Boolean)
+          );
+          if (
+            allowedSet.size > 0 &&
+            !allowedSet.has(params.shippingAddress.pincode.trim())
+          ) {
+            throw new Error(`COD_PINCODE_BLOCKED:${params.shippingAddress.pincode.trim()}`);
+          }
+        }
+      }
 
       const randomDigits = crypto.randomInt(10000, 99999);
       const orderNumber = `GL-${randomDigits}`;
@@ -458,9 +507,9 @@ export class OrdersRepository {
           orderNumber,
           userId: user.id,
           status: initialOrderStatus,
-          subtotalPaise,
-          discountPaise,
-          shippingFeePaise,
+          subtotalPaise: finalSubtotalPaise,
+          discountPaise: finalDiscountPaise,
+          shippingFeePaise: finalShippingFeePaise,
           codFeePaise,
           totalAmountPaise,
           paymentMethod: params.paymentMethod,

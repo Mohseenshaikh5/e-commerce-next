@@ -29,6 +29,10 @@ const envSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().trim().optional(),
   CLOUDINARY_API_KEY: z.string().trim().optional(),
   CLOUDINARY_API_SECRET: z.string().trim().optional(),
+  UPSTASH_REDIS_REST_URL: z.string().trim().url().optional().or(z.literal('')),
+  UPSTASH_REDIS_REST_TOKEN: z.string().trim().optional(),
+  COD_MAX_ORDER_RUPEES: z.coerce.number().int().positive().default(10000),
+  COD_ALLOWED_PINCODES: z.string().trim().optional(),
 });
 
 export type ServerEnv = z.infer<typeof envSchema>;

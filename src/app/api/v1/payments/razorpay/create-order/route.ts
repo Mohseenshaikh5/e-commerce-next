@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 
 export const POST = withErrorHandler(async (request: NextRequest) => {
   const session = requireAuthSession();
-  checkRateLimit(request, {
+  await checkRateLimit(request, {
     keyPrefix: 'razorpay-create-order',
     limit: 15,
     windowMs: 60_000,

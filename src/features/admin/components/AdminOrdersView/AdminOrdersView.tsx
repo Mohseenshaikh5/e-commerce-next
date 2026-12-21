@@ -22,6 +22,7 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
+import dynamic from 'next/dynamic';
 import SyncRoundedIcon from '@mui/icons-material/SyncRounded';
 import { OrderStatus } from '@/types/order';
 import { formatPrice, formatDate } from '@/lib/format';
@@ -32,11 +33,15 @@ import {
   QueryErrorState,
   TableSkeleton,
 } from '@/components/common';
-import { OrderDetailDialog } from '../OrderDetailDialog';
 import { StatusChip } from '../StatusChip';
 import { AdminOrdersViewProps } from './AdminOrdersView.types';
 import { adminOrdersViewStyles as styles } from './AdminOrdersView.styles';
 import { PAYMENT_FILTER_OPTIONS, useAdminOrders } from './useAdminOrders';
+
+const OrderDetailDialog = dynamic(
+  () => import('../OrderDetailDialog').then((m) => m.OrderDetailDialog),
+  { ssr: false }
+);
 
 export const AdminOrdersView: React.FC<AdminOrdersViewProps> = () => {
   const theme = useTheme();

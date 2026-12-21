@@ -1,12 +1,17 @@
 'use client';
 
 import * as React from 'react';
+import dynamic from 'next/dynamic';
 import { Box, Typography, Grid, LinearProgress } from '@mui/material';
 import { DashboardSkeleton, QueryErrorState } from '@/components/common';
 import { formatPrice } from '@/lib/format';
 import { useGetAdminAnalyticsQuery } from '@/store/api/adminApi';
-import { SalesChart } from '../SalesChart';
 import { KpiCard } from '../KpiCard';
+
+const SalesChart = dynamic(
+  () => import('../SalesChart').then((m) => m.SalesChart),
+  { ssr: false }
+);
 import { AdminReportsViewProps } from './AdminReportsView.types';
 import { adminReportsViewStyles as styles } from './AdminReportsView.styles';
 

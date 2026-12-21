@@ -5,7 +5,7 @@ import { catalogService } from '@/server/modules/catalog';
 import { reviewsService } from '@/server/modules/reviews';
 import { constructMetadata } from '@/lib/seo';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 interface ProductPageProps {
   params: {

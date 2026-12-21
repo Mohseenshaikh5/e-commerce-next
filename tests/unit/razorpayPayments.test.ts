@@ -1467,4 +1467,126 @@ describe('Priority 1-7: Complete Razorpay Payment Scenarios (16 Scenarios)', () 
       true
     );
   });
+
+  it('21. Currency mismatch (non-INR) is rejected, flags intent FAILED, and logs MISMATCH audit', async () => {
+    mockFetchSequence(async (url) => {
+      if (url.endsWith('/orders')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            id: 'order_rzp_usd',
+            amount: 240000,
+            currency: 'INR',
+            status: 'created',
+          }),
+          text: async () => '',
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          id: 'pay_rzp_usd',
+          order_id: 'order_rzp_usd',
+          amount: 240000,
+          currency: 'USD',
+          status: 'captured',
+          method: 'upi',
+        }),
+        text: async () => '',
+      };
+    });
+
+    await service.createRazorpayOrder('usr_1', sampleCheckoutInput);
+
+    await expect(
+      service.verifyAndCreateOrder('usr_1', {
+        razorpayOrderId: 'order_rzp_usd',
+        razorpayPaymentId: 'pay_rzp_usd',
+        razorpaySignature: signCheckout('order_rzp_usd', 'pay_rzp_usd'),
+      })
+    ).rejects.toThrow(/currency must be INR/i);
+
+    const intent = mem.intents.find((i) => i.razorpayOrderId === 'order_rzp_usd');
+    expect(intent?.paymentStatus).toBe(PaymentStatus.FAILED);
+    expect(intent?.failureReason).toMatch(/MISMATCH/i);
+    expect(mem.orders).toHaveLength(0);
+    expect(mem.audits.some((a) => a.action === 'PAYMENT_MISMATCH_DETECTED')).toBe(true);
+  });
+
+  it('22. Concurrent double refund calls are blocked by in-transaction refund lock', async () => {
+    let refundFetchCalls = 0;
+    let notifyGatewayEntered!: () => void;
+    const gatewayEntered = new Promise<void>((resolve) => {
+      notifyGatewayEntered = resolve;
+    });
+    let resolveGateway!: () => void;
+    const gatewayGate = new Promise<void>((resolve) => {
+      resolveGateway = resolve;
+    });
+
+    mockFetchSequence(async (url) => {
+      if (url.endsWith('/orders')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            id: 'order_rzp_dref',
+            amount: 240000,
+            currency: 'INR',
+            status: 'created',
+          }),
+          text: async () => '',
+        };
+      }
+      if (url.includes('/refund')) {
+        refundFetchCalls += 1;
+        notifyGatewayEntered();
+        await gatewayGate;
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            id: 'rfnd_single_1',
+            payment_id: 'pay_rzp_dref',
+            amount: 240000,
+            currency: 'INR',
+            status: 'processed',
+          }),
+          text: async () => '',
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          id: 'pay_rzp_dref',
+          order_id: 'order_rzp_dref',
+          amount: 240000,
+          currency: 'INR',
+          status: 'captured',
+          method: 'upi',
+        }),
+        text: async () => '',
+      };
+    });
+
+    await service.createRazorpayOrder('usr_1', sampleCheckoutInput);
+    const verified = await service.verifyAndCreateOrder('usr_1', {
+      razorpayOrderId: 'order_rzp_dref',
+      razorpayPaymentId: 'pay_rzp_dref',
+      razorpaySignature: signCheckout('order_rzp_dref', 'pay_rzp_dref'),
+    });
+
+    const p1 = service.initiateRefund(verified.order!.id, 'admin_1', {});
+    await gatewayEntered;
+    const p2 = service.initiateRefund(verified.order!.id, 'admin_2', {});
+    resolveGateway();
+
+    const settled = await Promise.allSettled([p1, p2]);
+    expect(settled.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    expect(settled.filter((r) => r.status === 'rejected')).toHaveLength(1);
+    expect(refundFetchCalls).toBe(1);
+  });
 });

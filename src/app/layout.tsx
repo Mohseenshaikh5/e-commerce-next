@@ -12,10 +12,14 @@ export const viewport: Viewport = {
   themeColor: '#C07080',
 };
 
+const siteBaseUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');
+
 export const metadata: Metadata = {
   title: `${siteConfig.name} – Skin that glows. Colour that stays.`,
   description: siteConfig.description,
-  metadataBase: new URL('http://localhost:3000'),
+  metadataBase: new URL(siteBaseUrl),
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',

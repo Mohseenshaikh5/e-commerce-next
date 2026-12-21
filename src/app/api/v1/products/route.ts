@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import {
   catalogService,
   createProductSchema,
@@ -43,5 +44,8 @@ export const POST = withErrorHandler(async (request: NextRequest) => {
   requireAdminSession();
   const input = await validateBody(createProductSchema, request);
   const created = await catalogService.createProduct(input);
+  revalidateTag('store-home');
+  revalidatePath('/', 'page');
+  revalidatePath('/shop/[category]', 'page');
   return successResponse(created, undefined, 201);
 });

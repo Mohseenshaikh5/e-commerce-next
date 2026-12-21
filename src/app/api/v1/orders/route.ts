@@ -18,14 +18,14 @@ export const GET = withErrorHandler(async (request: NextRequest) => {
   }
 
   const session = requireAuthSession();
-  const orders = await ordersService.listOrders(session.email);
+  const orders = await ordersService.listOrders(session.email, session.userId);
   return successResponse(orders);
 });
 
 export const POST = withErrorHandler(async (request: NextRequest) => {
-  requireAuthSession();
-  checkRateLimit(request, { keyPrefix: 'order-create', limit: 10, windowMs: 60_000 });
+  const session = requireAuthSession();
+  await checkRateLimit(request, { keyPrefix: 'order-create', limit: 10, windowMs: 60_000 });
   const input = await validateBody(createOrderSchema, request);
-  const created = await ordersService.createOrder(input);
+  const created = await ordersService.createOrder(input, session.userId);
   return successResponse(created, undefined, 201);
 });

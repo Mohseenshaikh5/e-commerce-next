@@ -15,14 +15,19 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
   EmptyState,
   QueryErrorState,
   TableSkeleton,
 } from '@/components/common';
-import { OrderDetailDialog } from '../OrderDetailDialog';
 import { StatusChip } from '../StatusChip';
+
+const OrderDetailDialog = dynamic(
+  () => import('../OrderDetailDialog').then((m) => m.OrderDetailDialog),
+  { ssr: false }
+);
 import { formatPrice, formatDate } from '@/lib/format';
 import { DataTableProps } from './DataTable.types';
 import { useDataTable } from './useDataTable';

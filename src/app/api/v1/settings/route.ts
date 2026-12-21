@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { settingsService, updateStoreSettingsSchema } from '@/server/modules/settings';
 import { requireAdminSession } from '@/server/modules/auth';
 import { successResponse, validateBody } from '@/server/lib';
@@ -15,5 +16,6 @@ export const PATCH = withErrorHandler(async (request: NextRequest) => {
   requireAdminSession();
   const body = await validateBody(updateStoreSettingsSchema, request);
   const updated = await settingsService.updateSettings(body);
+  revalidatePath('/', 'layout');
   return successResponse(updated);
 });

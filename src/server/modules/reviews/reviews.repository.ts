@@ -39,6 +39,25 @@ export class ReviewsRepository {
     });
   }
 
+  async hasPurchasedProduct(userId: string, productId: string): Promise<boolean> {
+    const order = await prisma.order.findFirst({
+      where: {
+        userId,
+        deletedAt: null,
+        status: { notIn: ['CANCELLED', 'RETURNED'] },
+        items: {
+          some: {
+            variant: {
+              productId,
+            },
+          },
+        },
+      },
+      select: { id: true },
+    });
+    return Boolean(order);
+  }
+
   async create(data: {
     productId: string;
     reviewerName: string;
