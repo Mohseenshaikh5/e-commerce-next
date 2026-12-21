@@ -5,7 +5,10 @@ CREATE TYPE "UserRole" AS ENUM ('OWNER', 'MANAGER', 'STAFF', 'CUSTOMER');
 CREATE TYPE "OrderStatus" AS ENUM ('PLACED', 'CONFIRMED', 'PACKED', 'SHIPPED', 'DELIVERED', 'CANCELLED', 'RETURNED');
 
 -- CreateEnum
-CREATE TYPE "PaymentStatus" AS ENUM ('PENDING', 'COMPLETED', 'FAILED', 'REFUNDED');
+CREATE TYPE "PaymentStatus" AS ENUM ('CREATED', 'PENDING', 'AUTHORIZED', 'CAPTURED', 'FAILED', 'REFUNDED');
+
+-- CreateEnum
+CREATE TYPE "RefundStatus" AS ENUM ('NONE', 'INITIATED', 'PROCESSED', 'FAILED', 'PARTIAL');
 
 -- CreateEnum
 CREATE TYPE "PaymentMethod" AS ENUM ('COD', 'UPI', 'CARD', 'NETBANKING');
@@ -18,6 +21,9 @@ CREATE TYPE "CouponDiscountType" AS ENUM ('PERCENTAGE', 'FIXED');
 
 -- CreateEnum
 CREATE TYPE "ReviewStatus" AS ENUM ('PENDING', 'APPROVED', 'REJECTED');
+
+-- CreateEnum
+CREATE TYPE "ProductStatus" AS ENUM ('ACTIVE', 'DRAFT', 'ARCHIVED');
 
 -- CreateTable
 CREATE TABLE "store_settings" (
@@ -34,6 +40,9 @@ CREATE TABLE "store_settings" (
     "supportEmail" TEXT NOT NULL DEFAULT 'support@glowandco.com',
     "supportPhone" TEXT,
     "announcementBarText" TEXT,
+    "heroHeading" TEXT NOT NULL DEFAULT 'Skin that glows.
+Colour that stays.',
+    "welcomeOfferPercent" INTEGER NOT NULL DEFAULT 20,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -46,6 +55,8 @@ CREATE TABLE "users" (
     "email" TEXT NOT NULL,
     "passwordHash" TEXT NOT NULL,
     "name" TEXT NOT NULL,
+    "firstName" TEXT,
+    "lastName" TEXT,
     "phone" TEXT,
     "role" "UserRole" NOT NULL DEFAULT 'CUSTOMER',
     "deletedAt" TIMESTAMP(3),
@@ -97,7 +108,9 @@ CREATE TABLE "products" (
     "categoryId" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "slug" TEXT NOT NULL,
+    "brand" TEXT DEFAULT 'Glow & Co.',
     "subtitle" TEXT,
+    "shortDescription" TEXT,
     "description" TEXT NOT NULL,
     "howToUse" TEXT,
     "ingredients" TEXT,
@@ -106,8 +119,15 @@ CREATE TABLE "products" (
     "rating" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "reviewCount" INTEGER NOT NULL DEFAULT 0,
     "isPublished" BOOLEAN NOT NULL DEFAULT true,
+    "isFeatured" BOOLEAN NOT NULL DEFAULT false,
+    "status" "ProductStatus" NOT NULL DEFAULT 'ACTIVE',
     "tintBg" TEXT DEFAULT '#F3E1DC',
     "illustrationType" TEXT DEFAULT 'serum',
+    "concerns" TEXT[] DEFAULT ARRAY[]::TEXT[],
+    "skinTypes" TEXT[] DEFAULT ARRAY[]::TEXT[],
+    "isBestseller" BOOLEAN NOT NULL DEFAULT false,
+    "isNew" BOOLEAN NOT NULL DEFAULT false,
+    "weightOrVolume" TEXT,
     "deletedAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -137,6 +157,7 @@ CREATE TABLE "product_images" (
     "id" TEXT NOT NULL,
     "productId" TEXT NOT NULL,
     "url" TEXT NOT NULL,
+    "publicId" TEXT,
     "altText" TEXT,
     "sortOrder" INTEGER NOT NULL DEFAULT 0,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -246,12 +267,78 @@ CREATE TABLE "payments" (
     "amountPaise" INTEGER NOT NULL,
     "method" "PaymentMethod" NOT NULL,
     "status" "PaymentStatus" NOT NULL DEFAULT 'PENDING',
+    "refundStatus" "RefundStatus" NOT NULL DEFAULT 'NONE',
+    "refundedAmountPaise" INTEGER NOT NULL DEFAULT 0,
+    "razorpayOrderId" TEXT,
+    "razorpayPaymentId" TEXT,
     "gatewayReference" TEXT,
     "gatewayResponse" JSONB,
+    "capturedAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "payments_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "checkout_intents" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "razorpayOrderId" TEXT NOT NULL,
+    "amountPaise" INTEGER NOT NULL,
+    "currency" TEXT NOT NULL DEFAULT 'INR',
+    "customerSnapshot" JSONB NOT NULL,
+    "shippingAddressSnapshot" JSONB NOT NULL,
+    "itemsSnapshot" JSONB NOT NULL,
+    "couponCode" TEXT,
+    "discountPaise" INTEGER NOT NULL DEFAULT 0,
+    "shippingFeePaise" INTEGER NOT NULL DEFAULT 0,
+    "paymentStatus" "PaymentStatus" NOT NULL DEFAULT 'CREATED',
+    "razorpayPaymentId" TEXT,
+    "razorpaySignature" TEXT,
+    "failureReason" TEXT,
+    "orderCreated" BOOLEAN NOT NULL DEFAULT false,
+    "orderId" TEXT,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "checkout_intents_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "payment_transactions" (
+    "id" TEXT NOT NULL,
+    "paymentId" TEXT,
+    "checkoutIntentId" TEXT,
+    "orderId" TEXT,
+    "eventType" TEXT NOT NULL,
+    "eventId" TEXT,
+    "status" TEXT NOT NULL,
+    "amountPaise" INTEGER,
+    "gatewayReference" TEXT,
+    "payload" JSONB,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "payment_transactions_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "refunds" (
+    "id" TEXT NOT NULL,
+    "paymentId" TEXT NOT NULL,
+    "orderId" TEXT NOT NULL,
+    "razorpayRefundId" TEXT NOT NULL,
+    "amountPaise" INTEGER NOT NULL,
+    "currency" TEXT NOT NULL DEFAULT 'INR',
+    "status" "RefundStatus" NOT NULL DEFAULT 'INITIATED',
+    "reason" TEXT,
+    "initiatedBy" TEXT,
+    "gatewayResponse" JSONB,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "refunds_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -307,11 +394,36 @@ CREATE TABLE "audit_logs" (
     CONSTRAINT "audit_logs_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "hero_banners" (
+    "id" TEXT NOT NULL,
+    "title" TEXT NOT NULL,
+    "subtitle" TEXT NOT NULL,
+    "badgeText" TEXT,
+    "imageUrl" TEXT NOT NULL,
+    "ctaText" TEXT NOT NULL DEFAULT 'Shop Now',
+    "ctaUrl" TEXT NOT NULL DEFAULT '/shop',
+    "backTitle" TEXT,
+    "backDescription" TEXT,
+    "gradientTheme" TEXT NOT NULL DEFAULT 'rose',
+    "isActive" BOOLEAN NOT NULL DEFAULT true,
+    "startsAt" TIMESTAMP(3),
+    "endsAt" TIMESTAMP(3),
+    "displayOrder" INTEGER NOT NULL DEFAULT 0,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "hero_banners_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
 
 -- CreateIndex
 CREATE INDEX "users_email_idx" ON "users"("email");
+
+-- CreateIndex
+CREATE INDEX "users_phone_idx" ON "users"("phone");
 
 -- CreateIndex
 CREATE INDEX "users_role_idx" ON "users"("role");
@@ -342,6 +454,12 @@ CREATE INDEX "products_slug_idx" ON "products"("slug");
 
 -- CreateIndex
 CREATE INDEX "products_isPublished_idx" ON "products"("isPublished");
+
+-- CreateIndex
+CREATE INDEX "products_status_idx" ON "products"("status");
+
+-- CreateIndex
+CREATE INDEX "products_isFeatured_idx" ON "products"("isFeatured");
 
 -- CreateIndex
 CREATE INDEX "products_deletedAt_idx" ON "products"("deletedAt");
@@ -395,7 +513,58 @@ CREATE INDEX "order_items_orderId_idx" ON "order_items"("orderId");
 CREATE INDEX "order_status_history_orderId_idx" ON "order_status_history"("orderId");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "payments_razorpayPaymentId_key" ON "payments"("razorpayPaymentId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "payments_gatewayReference_key" ON "payments"("gatewayReference");
+
+-- CreateIndex
 CREATE INDEX "payments_orderId_idx" ON "payments"("orderId");
+
+-- CreateIndex
+CREATE INDEX "payments_razorpayOrderId_idx" ON "payments"("razorpayOrderId");
+
+-- CreateIndex
+CREATE INDEX "payments_status_idx" ON "payments"("status");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "checkout_intents_razorpayOrderId_key" ON "checkout_intents"("razorpayOrderId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "checkout_intents_razorpayPaymentId_key" ON "checkout_intents"("razorpayPaymentId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "checkout_intents_orderId_key" ON "checkout_intents"("orderId");
+
+-- CreateIndex
+CREATE INDEX "checkout_intents_userId_idx" ON "checkout_intents"("userId");
+
+-- CreateIndex
+CREATE INDEX "checkout_intents_paymentStatus_orderCreated_idx" ON "checkout_intents"("paymentStatus", "orderCreated");
+
+-- CreateIndex
+CREATE INDEX "checkout_intents_expiresAt_idx" ON "checkout_intents"("expiresAt");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "payment_transactions_eventId_key" ON "payment_transactions"("eventId");
+
+-- CreateIndex
+CREATE INDEX "payment_transactions_paymentId_idx" ON "payment_transactions"("paymentId");
+
+-- CreateIndex
+CREATE INDEX "payment_transactions_checkoutIntentId_idx" ON "payment_transactions"("checkoutIntentId");
+
+-- CreateIndex
+CREATE INDEX "payment_transactions_orderId_idx" ON "payment_transactions"("orderId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "refunds_razorpayRefundId_key" ON "refunds"("razorpayRefundId");
+
+-- CreateIndex
+CREATE INDEX "refunds_paymentId_idx" ON "refunds"("paymentId");
+
+-- CreateIndex
+CREATE INDEX "refunds_orderId_idx" ON "refunds"("orderId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "coupons_code_key" ON "coupons"("code");
@@ -414,6 +583,9 @@ CREATE INDEX "audit_logs_entityType_entityId_idx" ON "audit_logs"("entityType", 
 
 -- CreateIndex
 CREATE INDEX "audit_logs_createdAt_idx" ON "audit_logs"("createdAt");
+
+-- CreateIndex
+CREATE INDEX "hero_banners_isActive_displayOrder_idx" ON "hero_banners"("isActive", "displayOrder");
 
 -- AddForeignKey
 ALTER TABLE "addresses" ADD CONSTRAINT "addresses_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -458,6 +630,27 @@ ALTER TABLE "order_status_history" ADD CONSTRAINT "order_status_history_orderId_
 ALTER TABLE "payments" ADD CONSTRAINT "payments_orderId_fkey" FOREIGN KEY ("orderId") REFERENCES "orders"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "checkout_intents" ADD CONSTRAINT "checkout_intents_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "checkout_intents" ADD CONSTRAINT "checkout_intents_orderId_fkey" FOREIGN KEY ("orderId") REFERENCES "orders"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "payment_transactions" ADD CONSTRAINT "payment_transactions_paymentId_fkey" FOREIGN KEY ("paymentId") REFERENCES "payments"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "payment_transactions" ADD CONSTRAINT "payment_transactions_checkoutIntentId_fkey" FOREIGN KEY ("checkoutIntentId") REFERENCES "checkout_intents"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "payment_transactions" ADD CONSTRAINT "payment_transactions_orderId_fkey" FOREIGN KEY ("orderId") REFERENCES "orders"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "refunds" ADD CONSTRAINT "refunds_paymentId_fkey" FOREIGN KEY ("paymentId") REFERENCES "payments"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "refunds" ADD CONSTRAINT "refunds_orderId_fkey" FOREIGN KEY ("orderId") REFERENCES "orders"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "reviews" ADD CONSTRAINT "reviews_productId_fkey" FOREIGN KEY ("productId") REFERENCES "products"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -465,3 +658,4 @@ ALTER TABLE "reviews" ADD CONSTRAINT "reviews_userId_fkey" FOREIGN KEY ("userId"
 
 -- AddForeignKey
 ALTER TABLE "audit_logs" ADD CONSTRAINT "audit_logs_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
