@@ -1,4 +1,5 @@
 import { SxProps, Theme } from '@mui/material';
+import { tokens } from '@/theme/tokens';
 
 export const adminInventoryViewStyles: Record<string, SxProps<Theme>> = {
   root: {
@@ -18,7 +19,7 @@ export const adminInventoryViewStyles: Record<string, SxProps<Theme>> = {
     color: 'text.secondary',
   },
   card: {
-    borderRadius: 1,
+    borderRadius: tokens.radii.cardSurface,
     border: '1px solid',
     borderColor: 'divider',
     p: 3,

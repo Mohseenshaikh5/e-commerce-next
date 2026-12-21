@@ -1,7 +1,8 @@
 import { SxProps, Theme } from '@mui/material';
+import { tokens } from '@/theme/tokens';
 
 export const profileCardSx: SxProps<Theme> = {
-  borderRadius: 1,
+  borderRadius: tokens.radii.cardSurface,
   border: '1px solid',
   borderColor: 'divider',
   p: 3.5,

@@ -69,7 +69,7 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = () => {
                   p: 2,
                   border: '1px solid',
                   borderColor: 'divider',
-                  borderRadius: 3,
+                  borderRadius: '1px',
                   backgroundColor: 'background.default',
                 }}
               >

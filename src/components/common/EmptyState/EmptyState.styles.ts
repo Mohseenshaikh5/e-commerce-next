@@ -1,4 +1,5 @@
 import { SxProps, Theme } from '@mui/material';
+import { tokens } from '@/theme/tokens';
 
 export const rootContainerSx: SxProps<Theme> = {
   py: 8,
@@ -9,7 +10,7 @@ export const rootContainerSx: SxProps<Theme> = {
   alignItems: 'center',
   justifyContent: 'center',
   backgroundColor: 'background.paper',
-  borderRadius: 4,
+  borderRadius: tokens.radii.cardSurface,
   border: '1px dashed',
   borderColor: 'divider',
 };

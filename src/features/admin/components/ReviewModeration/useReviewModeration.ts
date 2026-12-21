@@ -23,23 +23,34 @@ const defaultPendingReviews: PendingReview[] = [
 export function useReviewModeration(initialReviews: PendingReview[] = defaultPendingReviews) {
   const dispatch = useAppDispatch();
   const [reviews, setReviews] = React.useState<PendingReview[]>(initialReviews);
+  const [pendingAction, setPendingAction] = React.useState<{
+    id: string;
+    action: 'approved' | 'rejected';
+  } | null>(null);
 
   const handleAction = React.useCallback(
-    (id: string, action: 'approved' | 'rejected') => {
-      setReviews((prev) => prev.filter((r) => r.id !== id));
-      dispatch(
-        showNotification({
-          message: `Review ${action} successfully!`,
-          severity: action === 'approved' ? 'success' : 'info',
-        })
-      );
+    async (id: string, action: 'approved' | 'rejected') => {
+      if (pendingAction?.id === id) return;
+      setPendingAction({ id, action });
+      try {
+        setReviews((prev) => prev.filter((r) => r.id !== id));
+        dispatch(
+          showNotification({
+            message: `Review ${action} successfully!`,
+            severity: action === 'approved' ? 'success' : 'info',
+          })
+        );
+      } finally {
+        setPendingAction(null);
+      }
     },
-    [dispatch]
+    [dispatch, pendingAction?.id]
   );
 
   return {
     reviews,
     handleAction,
+    pendingAction,
   };
 }
 

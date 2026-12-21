@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { Card, Box, Typography, Button } from '@mui/material';
+import { Card, Box, Typography } from '@mui/material';
+import { ActionButton } from '@/components/common';
 import { RatingStars } from '@/components/common/RatingStars';
 import { ReviewModerationProps } from './ReviewModeration.types';
 import { useReviewModeration } from './useReviewModeration';
@@ -20,7 +21,7 @@ export const ReviewModeration = React.memo(function ReviewModeration({
   initialReviews,
   sx,
 }: ReviewModerationProps) {
-  const { reviews, handleAction } = useReviewModeration(initialReviews);
+  const { reviews, handleAction, pendingAction } = useReviewModeration(initialReviews);
 
   return (
     <Card sx={[moderationCardSx, ...(Array.isArray(sx) ? sx : [sx])]}>
@@ -47,25 +48,29 @@ export const ReviewModeration = React.memo(function ReviewModeration({
               </Typography>
 
               <Box sx={actionButtonsSx}>
-                <Button
+                <ActionButton
                   variant="contained"
                   color="secondary"
                   size="small"
+                  loading={pendingAction?.id === rev.id && pendingAction.action === 'approved'}
+                  disabled={pendingAction?.id === rev.id}
                   onClick={() => handleAction(rev.id, 'approved')}
                   sx={approveBtnSx}
                 >
                   Approve
-                </Button>
+                </ActionButton>
 
-                <Button
+                <ActionButton
                   variant="outlined"
                   color="secondary"
                   size="small"
+                  loading={pendingAction?.id === rev.id && pendingAction.action === 'rejected'}
+                  disabled={pendingAction?.id === rev.id}
                   onClick={() => handleAction(rev.id, 'rejected')}
                   sx={rejectBtnSx}
                 >
                   Reject
-                </Button>
+                </ActionButton>
               </Box>
             </Box>
           ))}

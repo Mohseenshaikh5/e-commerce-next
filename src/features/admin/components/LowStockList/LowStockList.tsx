@@ -13,6 +13,7 @@ import {
   DialogActions,
   TextField,
 } from '@mui/material';
+import { ActionButton } from '@/components/common';
 import { LowStockListProps } from './LowStockList.types';
 import { useLowStockList } from './useLowStockList';
 import {
@@ -33,6 +34,7 @@ export const LowStockList = React.memo(function LowStockList({
     restockItem,
     unitsToAdd,
     setUnitsToAdd,
+    isRestocking,
     handleOpenRestock,
     handleCloseRestock,
     handleConfirmRestock,
@@ -118,16 +120,17 @@ export const LowStockList = React.memo(function LowStockList({
           />
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={handleCloseRestock} color="inherit">
+          <Button onClick={handleCloseRestock} color="inherit" disabled={isRestocking}>
             Cancel
           </Button>
-          <Button
+          <ActionButton
             onClick={handleConfirmRestock}
+            loading={isRestocking}
             variant="contained"
             color="primary"
           >
             Confirm Restock
-          </Button>
+          </ActionButton>
         </DialogActions>
       </Dialog>
     </Card>

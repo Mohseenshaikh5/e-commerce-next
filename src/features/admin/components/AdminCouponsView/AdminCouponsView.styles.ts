@@ -1,4 +1,5 @@
 import { SxProps, Theme } from '@mui/material';
+import { tokens } from '@/theme/tokens';
 
 export const adminCouponsViewStyles: Record<string, SxProps<Theme>> = {
   root: {
@@ -26,7 +27,7 @@ export const adminCouponsViewStyles: Record<string, SxProps<Theme>> = {
     fontWeight: 600,
   },
   card: {
-    borderRadius: 1,
+    borderRadius: tokens.radii.cardSurface,
     border: '1px solid',
     borderColor: 'divider',
     p: 3,

@@ -6,14 +6,13 @@ import {
   Typography,
   Card,
   Grid,
-  Button,
   Chip,
   Tabs,
   Tab,
   LinearProgress,
-  CircularProgress,
 } from '@mui/material';
 import {
+  ActionButton,
   EmptyState,
   QueryErrorState,
   TableSkeleton,
@@ -36,6 +35,7 @@ export const AdminReviewsView: React.FC<AdminReviewsViewProps> = () => {
     isError,
     refetch,
     moderatingId,
+    moderatingStatus,
   } = useAdminReviews();
 
   return (
@@ -127,26 +127,28 @@ export const AdminReviewsView: React.FC<AdminReviewsViewProps> = () => {
 
                 {rev.status === 'pending' && (
                   <Box sx={styles.actionBox}>
-                    <Button
+                    <ActionButton
                       variant="contained"
                       color="secondary"
                       size="small"
+                      loading={moderatingId === rev.id && moderatingStatus === 'approved'}
                       disabled={moderatingId === rev.id}
                       onClick={() => handleModerate(rev.id, 'approved')}
                       sx={styles.approveBtn}
                     >
-                      {moderatingId === rev.id ? <CircularProgress size={16} color="inherit" /> : 'Approve'}
-                    </Button>
-                    <Button
+                      Approve
+                    </ActionButton>
+                    <ActionButton
                       variant="outlined"
                       color="error"
                       size="small"
+                      loading={moderatingId === rev.id && moderatingStatus === 'rejected'}
                       disabled={moderatingId === rev.id}
                       onClick={() => handleModerate(rev.id, 'rejected')}
                       sx={styles.rejectBtn}
                     >
                       Reject
-                    </Button>
+                    </ActionButton>
                   </Box>
                 )}
               </Card>

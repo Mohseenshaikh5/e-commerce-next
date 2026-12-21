@@ -1,4 +1,5 @@
 import { SxProps, Theme } from '@mui/material';
+import { tokens } from '@/theme/tokens';
 
 export const dashboardWrapperSx: SxProps<Theme> = {
   maxWidth: 1280,
@@ -42,7 +43,7 @@ export const addProductBtnSx: SxProps<Theme> = {
 };
 
 export const quickActionsCardSx: SxProps<Theme> = {
-  borderRadius: '24px',
+  borderRadius: tokens.radii.cardSurface,
   border: '1px solid',
   borderColor: 'divider',
   backgroundColor: '#FFFFFF',

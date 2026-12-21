@@ -1,4 +1,5 @@
 import type { SxProps, Theme } from '@mui/material';
+import { tokens } from '@/theme/tokens';
 
 export const errorContainerStyles: SxProps<Theme> = {
   py: { xs: 5, md: 7 },
@@ -10,7 +11,7 @@ export const errorContainerStyles: SxProps<Theme> = {
   textAlign: 'center',
   border: '1px solid',
   borderColor: 'divider',
-  borderRadius: 3,
+  borderRadius: tokens.radii.cardSurface,
   backgroundColor: 'background.paper',
 };
 

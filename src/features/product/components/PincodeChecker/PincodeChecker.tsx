@@ -5,13 +5,12 @@ import {
   Box,
   Typography,
   TextField,
-  Button,
-  CircularProgress,
 } from '@mui/material';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
 import AutorenewOutlinedIcon from '@mui/icons-material/AutorenewOutlined';
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
+import { ActionButton } from '@/components/common';
 import { siteConfig } from '@/config/site';
 import { PincodeCheckerProps } from './PincodeChecker.types';
 import { usePincodeChecker } from './usePincodeChecker';
@@ -57,15 +56,17 @@ export const PincodeChecker = React.memo(function PincodeChecker(_props: Pincode
           fullWidth
           sx={inputFieldSx}
         />
-        <Button
+        <ActionButton
           type="submit"
           variant="outlined"
           color="secondary"
-          disabled={loading || pincode.length < 6}
+          loading={loading}
+          disabled={pincode.length < 6}
+          spinnerSize={18}
           sx={checkButtonSx}
         >
-          {loading ? <CircularProgress size={20} /> : 'Check'}
-        </Button>
+          Check
+        </ActionButton>
       </Box>
 
       {/* Result feedback */}

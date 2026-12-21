@@ -19,7 +19,6 @@ import {
   Tabs,
   Tab,
   LinearProgress,
-  CircularProgress,
   useMediaQuery,
   useTheme,
 } from '@mui/material';
@@ -27,7 +26,9 @@ import SyncRoundedIcon from '@mui/icons-material/SyncRounded';
 import { OrderStatus } from '@/types/order';
 import { formatPrice, formatDate } from '@/lib/format';
 import {
+  ActionButton,
   EmptyState,
+  Loader,
   QueryErrorState,
   TableSkeleton,
 } from '@/components/common';
@@ -81,22 +82,17 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = () => {
           </Typography>
         </Box>
 
-        <Button
+        <ActionButton
           variant="outlined"
           color="secondary"
           onClick={handleReconcile}
-          disabled={isReconciling}
-          startIcon={
-            isReconciling ? (
-              <CircularProgress size={16} color="inherit" />
-            ) : (
-              <SyncRoundedIcon />
-            )
-          }
+          loading={isReconciling}
+          loadingText="Reconciling..."
+          startIcon={<SyncRoundedIcon />}
           sx={{ minHeight: 42, borderRadius: '999px', px: 2.5 }}
         >
-          {isReconciling ? 'Reconciling...' : 'Reconcile Payments'}
-        </Button>
+          Reconcile Payments
+        </ActionButton>
       </Box>
 
       {isFetching && !isLoading && (
@@ -195,7 +191,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = () => {
                     p: 2,
                     border: '1px solid',
                     borderColor: 'divider',
-                    borderRadius: 3,
+                    borderRadius: '1px',
                     backgroundColor: 'background.default',
                   }}
                 >
@@ -259,7 +255,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = () => {
                         }
                         endAdornment={
                           updatingOrderId === order.id ? (
-                            <CircularProgress size={16} sx={{ mr: 3 }} />
+                            <Loader inline size={16} sx={{ mr: 3 }} label="Updating order status" />
                           ) : null
                         }
                       >
@@ -397,6 +393,11 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = () => {
                                   order.id,
                                   e.target.value as OrderStatus
                                 )
+                              }
+                              endAdornment={
+                                updatingOrderId === order.id ? (
+                                  <Loader inline size={16} sx={{ mr: 3 }} label="Updating order status" />
+                                ) : null
                               }
                               sx={styles.statusSelect}
                             >

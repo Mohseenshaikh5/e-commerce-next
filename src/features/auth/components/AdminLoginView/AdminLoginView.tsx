@@ -6,7 +6,6 @@ import {
   Button,
   Card,
   Chip,
-  CircularProgress,
   Container,
   TextField,
   Typography,
@@ -15,6 +14,7 @@ import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettin
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import Link from 'next/link';
 import { Controller } from 'react-hook-form';
+import { ActionButton } from '@/components/common';
 import { siteConfig } from '@/config/site';
 import { PasswordTextField } from '../PasswordTextField';
 import { useAdminLogin } from './useAdminLogin';
@@ -70,7 +70,7 @@ export const AdminLoginView = React.memo(function AdminLoginView() {
         <Card
           sx={{
             p: { xs: 3, sm: 4 },
-            borderRadius: 4,
+            borderRadius: '1px',
             border: '1px solid',
             borderColor: 'divider',
             backgroundColor: '#FFFFFF',
@@ -111,13 +111,15 @@ export const AdminLoginView = React.memo(function AdminLoginView() {
                 )}
               />
 
-              <Button
+              <ActionButton
                 type="submit"
                 variant="contained"
                 color="secondary"
                 fullWidth
                 size="large"
-                disabled={isSubmitting}
+                loading={isSubmitting}
+                loadingText="Signing in..."
+                spinnerSize={20}
                 sx={{
                   mt: 0.5,
                   minHeight: 48,
@@ -125,15 +127,8 @@ export const AdminLoginView = React.memo(function AdminLoginView() {
                   fontWeight: 600,
                 }}
               >
-                {isSubmitting ? (
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                    <CircularProgress size={20} color="inherit" />
-                    <span>Signing in...</span>
-                  </Box>
-                ) : (
-                  'Sign In to Dashboard'
-                )}
-              </Button>
+                Sign In to Dashboard
+              </ActionButton>
             </Box>
           </Box>
         </Card>

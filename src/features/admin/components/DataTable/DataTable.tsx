@@ -106,7 +106,7 @@ export const DataTable = React.memo(function DataTable({
                 p: 2,
                 border: '1px solid',
                 borderColor: 'divider',
-                borderRadius: 3,
+                borderRadius: '1px',
                 backgroundColor: 'background.default',
               }}
             >

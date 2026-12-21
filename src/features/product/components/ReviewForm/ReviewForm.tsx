@@ -11,9 +11,9 @@ import {
   Box,
   Typography,
   Rating,
-  CircularProgress,
 } from '@mui/material';
 import { Controller } from 'react-hook-form';
+import { ActionButton } from '@/components/common';
 import { ReviewFormProps } from './ReviewForm.types';
 import { useReviewForm } from './useReviewForm';
 import {
@@ -118,18 +118,19 @@ export function ReviewForm({
         </DialogContent>
 
         <DialogActions sx={actionsStyles}>
-          <Button onClick={onClose} variant="outlined" color="inherit">
+          <Button onClick={onClose} variant="outlined" color="inherit" disabled={isLoading}>
             Cancel
           </Button>
-          <Button
+          <ActionButton
             type="submit"
             variant="contained"
             color="primary"
-            disabled={isLoading}
+            loading={isLoading}
+            spinnerSize={18}
             sx={submitButtonStyles}
           >
-            {isLoading ? <CircularProgress size={20} /> : 'Submit review'}
-          </Button>
+            Submit review
+          </ActionButton>
         </DialogActions>
       </Box>
     </Dialog>

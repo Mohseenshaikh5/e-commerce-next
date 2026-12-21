@@ -7,12 +7,10 @@ import {
   Card,
   Grid,
   TextField,
-  Button,
   FormControlLabel,
   Switch,
-  CircularProgress,
 } from '@mui/material';
-import { ProfileSkeleton, QueryErrorState } from '@/components/common';
+import { ActionButton, ProfileSkeleton, QueryErrorState } from '@/components/common';
 import { AdminSettingsViewProps } from './AdminSettingsView.types';
 import { adminSettingsViewStyles as styles } from './AdminSettingsView.styles';
 import { useAdminSettings } from './useAdminSettings';
@@ -122,22 +120,17 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = () => {
           </Grid>
 
           <Box sx={styles.actions}>
-            <Button
+            <ActionButton
               type="submit"
               variant="contained"
               color="primary"
-              disabled={isSaving}
+              loading={isSaving}
+              loadingText="Saving..."
+              spinnerSize={18}
               sx={styles.submitBtn}
             >
-              {isSaving ? (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <CircularProgress size={18} color="inherit" />
-                  <span>Saving...</span>
-                </Box>
-              ) : (
-                'Save Configuration'
-              )}
-            </Button>
+              Save Configuration
+            </ActionButton>
           </Box>
         </Box>
       </Card>

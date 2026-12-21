@@ -45,6 +45,7 @@ export const tokens = {
     md: '14px',
     card: '24px',
     cardLg: '28px',
+    cardSurface: '1px',
     pill: '26px',
     full: '9999px',
   },

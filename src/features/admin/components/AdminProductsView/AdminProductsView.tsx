@@ -82,6 +82,7 @@ export const AdminProductsView = React.memo(function AdminProductsView({
     setRowsPerPage,
     deleteTarget,
     setDeleteTarget,
+    isDeleting,
     handleConfirmDelete,
     isLoading,
     isFetching,
@@ -118,7 +119,7 @@ export const AdminProductsView = React.memo(function AdminProductsView({
         sx={{
           p: { xs: 2, sm: 2.5 },
           mb: 2.5,
-          borderRadius: 3,
+          borderRadius: '1px',
           border: '1px solid',
           borderColor: 'divider',
           backgroundColor: '#FFFFFF',
@@ -214,7 +215,7 @@ export const AdminProductsView = React.memo(function AdminProductsView({
                         p: 2,
                         border: '1px solid',
                         borderColor: 'divider',
-                        borderRadius: 3,
+                        borderRadius: '1px',
                         backgroundColor: 'background.default',
                       }}
                     >
@@ -449,6 +450,7 @@ export const AdminProductsView = React.memo(function AdminProductsView({
         confirmText="Confirm Delete"
         cancelText="Cancel"
         severity="error"
+        loading={isDeleting}
         onConfirm={handleConfirmDelete}
         onCancel={() => setDeleteTarget(null)}
       />

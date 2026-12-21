@@ -1,4 +1,5 @@
 import { SxProps, Theme } from '@mui/material';
+import { tokens } from '@/theme/tokens';
 
 export const headerSectionStyles: SxProps<Theme> = {
   mb: 4,
@@ -73,7 +74,7 @@ export const emptyStateBoxStyles: SxProps<Theme> = {
   py: 10,
   textAlign: 'center',
   backgroundColor: 'background.paper',
-  borderRadius: 4,
+  borderRadius: tokens.radii.cardSurface,
   border: '1px dashed',
   borderColor: 'divider',
 };

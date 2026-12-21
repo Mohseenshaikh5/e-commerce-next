@@ -37,6 +37,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import {
+  ActionButton,
   ConfirmDialog,
   EmptyState,
   QueryErrorState,
@@ -83,6 +84,7 @@ export const AdminBannersView = React.memo(function AdminBannersView({
     form,
     formError,
     isSaving,
+    isDeleting,
     isUploading,
     handleOpenCreate,
     handleOpenEdit,
@@ -147,7 +149,7 @@ export const AdminBannersView = React.memo(function AdminBannersView({
                     p: 2,
                     border: '1px solid',
                     borderColor: 'divider',
-                    borderRadius: 3,
+                    borderRadius: '1px',
                     backgroundColor: 'background.default',
                   }}
                 >
@@ -545,23 +547,16 @@ export const AdminBannersView = React.memo(function AdminBannersView({
             <Button onClick={handleCloseDialog} color="inherit" disabled={isSaving}>
               Cancel
             </Button>
-            <Button
+            <ActionButton
               type="submit"
               variant="contained"
               color="primary"
-              disabled={isSaving || isUploading}
+              loading={isSaving}
+              loadingText="Saving..."
+              disabled={isUploading}
             >
-              {isSaving ? (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <CircularProgress size={18} color="inherit" />
-                  <span>Saving...</span>
-                </Box>
-              ) : editingBanner ? (
-                'Update Banner'
-              ) : (
-                'Create Banner'
-              )}
-            </Button>
+              {editingBanner ? 'Update Banner' : 'Create Banner'}
+            </ActionButton>
           </DialogActions>
         </Box>
       </Dialog>
@@ -573,6 +568,7 @@ export const AdminBannersView = React.memo(function AdminBannersView({
         confirmText="Delete Banner"
         cancelText="Cancel"
         severity="error"
+        loading={isDeleting}
         onConfirm={handleConfirmDelete}
         onCancel={() => setDeleteTarget(null)}
       />

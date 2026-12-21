@@ -25,6 +25,7 @@ import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
 import MenuIcon from '@mui/icons-material/Menu';
 import Link from 'next/link';
+import { Loader } from '@/components/common';
 import { siteConfig } from '@/config/site';
 import { formatPrice } from '@/lib/format';
 import { HeaderProps } from './Header.types';
@@ -58,6 +59,7 @@ export const Header = React.memo(function Header(_props: HeaderProps) {
     displayCartCount,
     displayWishlistCount,
     displayIsAuthenticated,
+    isLoggingOut,
     searchQuery,
     setSearchQuery,
     searchFocused,
@@ -221,8 +223,15 @@ export const Header = React.memo(function Header(_props: HeaderProps) {
                 My Orders
               </MenuItem>,
               <Divider key="div1" />,
-              <MenuItem key="logout" onClick={handleLogout}>
-                Sign Out
+              <MenuItem key="logout" onClick={handleLogout} disabled={isLoggingOut}>
+                {isLoggingOut ? (
+                  <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1 }}>
+                    <Loader inline size={14} label="Signing out" />
+                    <span>Signing out...</span>
+                  </Box>
+                ) : (
+                  'Sign Out'
+                )}
               </MenuItem>,
             ] : [
               <MenuItem key="login" onClick={handleNavigateLogin}>
@@ -293,7 +302,7 @@ export const Header = React.memo(function Header(_props: HeaderProps) {
           </Box>
 
           {debouncedSearch && (
-            <Paper elevation={1} sx={{ mt: 1, borderRadius: 2, maxHeight: 260, overflowY: 'auto' }}>
+            <Paper elevation={1} sx={{ mt: 1, borderRadius: '1px', maxHeight: 260, overflowY: 'auto' }}>
               <List dense disablePadding>
                 {isSearching ? (
                   <Box sx={{ p: 2, textAlign: 'center', color: 'text.secondary' }}>

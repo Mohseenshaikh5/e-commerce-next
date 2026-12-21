@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Box } from '@mui/material';
+import { EmptyState } from '@/components/common/EmptyState';
 import { PageContainer } from '@/components/common/PageContainer';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { ProductGrid } from '@/features/product/components/ProductGrid';
@@ -36,10 +37,19 @@ export const HomePageView = React.memo(function HomePageView({
           actionText="Shop all bestsellers"
           actionHref="/shop?sort=popularity"
         />
-        <ProductGrid
-          products={bestsellers}
-          columns={{ xs: 6, sm: 6, md: 4, lg: 3 }}
-        />
+        {bestsellers.length > 0 ? (
+          <ProductGrid
+            products={bestsellers}
+            columns={{ xs: 6, sm: 6, md: 4, lg: 3 }}
+          />
+        ) : (
+          <EmptyState
+            title="No bestsellers available right now"
+            description="Browse the full catalogue to discover skincare and beauty essentials."
+            actionText="Browse shop"
+            actionHref="/shop"
+          />
+        )}
       </Box>
 
       {/* 5. Shop by Concern + Skin Quiz card */}

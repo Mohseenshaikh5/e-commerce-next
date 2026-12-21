@@ -8,7 +8,7 @@ export function useOrderSuccess(initialOrderId?: string) {
   const rawId = Array.isArray(params?.id) ? params.id[0] : params?.id;
   const orderId = initialOrderId || decodeURIComponent(rawId || '');
 
-  const { data: order, isLoading } = useGetOrderByIdQuery(orderId, {
+  const { data: order, isLoading, isError, refetch } = useGetOrderByIdQuery(orderId, {
     skip: !orderId,
   });
 
@@ -16,6 +16,8 @@ export function useOrderSuccess(initialOrderId?: string) {
     orderId,
     order,
     isLoading,
+    isError,
+    refetch,
   };
 }
 

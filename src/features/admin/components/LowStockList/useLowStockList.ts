@@ -12,7 +12,7 @@ export function useLowStockList(initialItems?: LowStockItem[]) {
   const { data: analytics } = useGetAdminAnalyticsQuery('All time', {
     skip: Boolean(initialItems),
   });
-  const [updateStock] = useUpdateProductStockMutation();
+  const [updateStock, { isLoading: isRestocking }] = useUpdateProductStockMutation();
 
   const sourceItems = initialItems || analytics?.lowStockItems || [];
   const [items, setItems] = React.useState<LowStockItem[]>(sourceItems);
@@ -71,6 +71,7 @@ export function useLowStockList(initialItems?: LowStockItem[]) {
     restockItem,
     unitsToAdd,
     setUnitsToAdd,
+    isRestocking,
     handleOpenRestock,
     handleCloseRestock,
     handleConfirmRestock,

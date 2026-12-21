@@ -13,6 +13,7 @@ import {
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
 import Link from 'next/link';
+import { OrderDetailSkeleton, QueryErrorState } from '@/components/common';
 import { formatPrice } from '@/lib/format';
 import { siteConfig } from '@/config/site';
 import { OrderSuccessViewProps } from './OrderSuccessView.types';
@@ -33,7 +34,29 @@ export const OrderSuccessView = React.memo(function OrderSuccessView({
   orderId: propOrderId,
   sx,
 }: OrderSuccessViewProps) {
-  const { orderId, order } = useOrderSuccess(propOrderId);
+  const { orderId, order, isLoading, isError, refetch } = useOrderSuccess(propOrderId);
+
+  if (isLoading) {
+    return (
+      <Container maxWidth="md" sx={[containerSx, ...(Array.isArray(sx) ? sx : [sx])]}>
+        <OrderDetailSkeleton />
+      </Container>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Container maxWidth="md" sx={[containerSx, ...(Array.isArray(sx) ? sx : [sx])]}>
+        <QueryErrorState
+          title="Unable to load order confirmation"
+          message="Your order may still be saved. Please retry loading the confirmation details."
+          onRetry={refetch}
+          backHref="/orders"
+          backLabel="View My Orders"
+        />
+      </Container>
+    );
+  }
 
   return (
     <Container

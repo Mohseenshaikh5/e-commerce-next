@@ -4,8 +4,9 @@ export interface ConfirmDialogProps {
   message: string;
   confirmText?: string;
   cancelText?: string;
-  onConfirm: () => void;
+  onConfirm: () => unknown;
   onCancel: () => void;
   severity?: 'primary' | 'error';
+  loading?: boolean;
 }
 

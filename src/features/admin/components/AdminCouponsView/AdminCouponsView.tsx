@@ -18,7 +18,6 @@ import {
   DialogContent,
   DialogActions,
   TextField,
-  CircularProgress,
   LinearProgress,
   useMediaQuery,
   useTheme,
@@ -26,6 +25,7 @@ import {
 import AddIcon from '@mui/icons-material/Add';
 import { formatPrice } from '@/lib/format';
 import {
+  ActionButton,
   EmptyState,
   QueryErrorState,
   TableSkeleton,
@@ -109,7 +109,7 @@ export const AdminCouponsView: React.FC<AdminCouponsViewProps> = () => {
                   p: 2,
                   border: '1px solid',
                   borderColor: 'divider',
-                  borderRadius: 3,
+                  borderRadius: '1px',
                   backgroundColor: 'background.default',
                 }}
               >
@@ -223,19 +223,19 @@ export const AdminCouponsView: React.FC<AdminCouponsViewProps> = () => {
             />
           </DialogContent>
           <DialogActions sx={styles.modalActions}>
-            <Button onClick={() => setOpenModal(false)} color="inherit">
+            <Button onClick={() => setOpenModal(false)} color="inherit" disabled={isLoading}>
               Cancel
             </Button>
-            <Button type="submit" variant="contained" color="primary" disabled={isLoading}>
-              {isLoading ? (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <CircularProgress size={18} color="inherit" />
-                  <span>Saving...</span>
-                </Box>
-              ) : (
-                'Save Coupon'
-              )}
-            </Button>
+            <ActionButton
+              type="submit"
+              variant="contained"
+              color="primary"
+              loading={isLoading}
+              loadingText="Saving..."
+              spinnerSize={18}
+            >
+              Save Coupon
+            </ActionButton>
           </DialogActions>
         </Box>
       </Dialog>

@@ -11,12 +11,12 @@ import {
   FormControl,
   InputLabel,
   Card,
-  CircularProgress,
   Typography,
   FormControlLabel,
   Checkbox,
 } from '@mui/material';
 import { Controller } from 'react-hook-form';
+import { ActionButton } from '@/components/common';
 import { ProductImageUploader } from '../ProductImageUploader';
 import { ProductFormProps } from './ProductForm.types';
 import {
@@ -433,24 +433,17 @@ export const ProductForm = React.memo(function ProductForm({
             Cancel
           </Button>
 
-          <Button
+          <ActionButton
             type="submit"
             variant="contained"
             color="primary"
-            disabled={isLoading}
+            loading={isLoading}
+            loadingText={mode === 'edit' ? 'Updating...' : 'Saving...'}
+            spinnerSize={18}
             sx={submitBtnSx}
           >
-            {isLoading ? (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <CircularProgress size={18} color="inherit" />
-                <span>{mode === 'edit' ? 'Updating...' : 'Saving...'}</span>
-              </Box>
-            ) : mode === 'edit' ? (
-              'Update product'
-            ) : (
-              'Save product'
-            )}
-          </Button>
+            {mode === 'edit' ? 'Update product' : 'Save product'}
+          </ActionButton>
         </Box>
       </Box>
     </Card>

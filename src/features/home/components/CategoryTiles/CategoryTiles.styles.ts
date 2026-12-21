@@ -1,11 +1,12 @@
 import { SxProps, Theme } from '@mui/material';
+import { tokens } from '@/theme/tokens';
 
 export const containerStyles: SxProps<Theme> = {
   my: { xs: 5, md: 8 },
 };
 
 export const getTileCardStyles = (backgroundColor: string): SxProps<Theme> => ({
-  borderRadius: '24px',
+  borderRadius: tokens.radii.cardSurface,
   backgroundColor,
   border: 'none',
   height: { xs: 180, sm: 210 },

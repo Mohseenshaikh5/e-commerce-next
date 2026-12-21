@@ -1,4 +1,5 @@
 import type { SxProps, Theme } from '@mui/material';
+import { tokens } from '@/theme/tokens';
 
 export const rootSx: SxProps<Theme> = {
   maxWidth: 1280,
@@ -28,7 +29,7 @@ export const addBtnSx: SxProps<Theme> = {
 };
 
 export const tableCardSx: SxProps<Theme> = {
-  borderRadius: '20px',
+  borderRadius: tokens.radii.cardSurface,
   border: '1px solid',
   borderColor: 'divider',
   backgroundColor: '#FFFFFF',

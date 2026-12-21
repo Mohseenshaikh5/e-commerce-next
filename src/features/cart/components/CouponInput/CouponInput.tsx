@@ -1,8 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { Box, TextField, Button, Typography, CircularProgress } from '@mui/material';
+import { Box, TextField, Button, Typography } from '@mui/material';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import { ActionButton } from '@/components/common';
 import { CouponInputProps } from './CouponInput.types';
 import { useCouponInput } from './useCouponInput';
 import {
@@ -73,15 +74,17 @@ export const CouponInput = React.memo(function CouponInput({
           fullWidth
           sx={textFieldSx}
         />
-        <Button
+        <ActionButton
           type="submit"
           variant="outlined"
           color="secondary"
-          disabled={isLoading || !inputCode.trim()}
+          loading={isLoading}
+          disabled={!inputCode.trim()}
+          spinnerSize={18}
           sx={applyBtnSx}
         >
-          {isLoading ? <CircularProgress size={20} /> : 'Apply'}
-        </Button>
+          Apply
+        </ActionButton>
       </Box>
 
       {errorMsg && (

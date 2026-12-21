@@ -18,6 +18,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import LogoutIcon from '@mui/icons-material/Logout';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { Loader } from '@/components/common';
 import { siteConfig } from '@/config/site';
 import { useAuth } from '@/features/auth';
 import { AdminSidebarProps } from './AdminSidebar.types';
@@ -43,11 +44,18 @@ export const AdminSidebar = React.memo(function AdminSidebar(_props: AdminSideba
   const router = useRouter();
   const { logout } = useAuth();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [isLoggingOut, setIsLoggingOut] = React.useState(false);
 
   const handleAdminLogout = async (onNavigate?: () => void) => {
-    onNavigate?.();
-    await logout('admin');
-    router.replace('/admin/login');
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await logout('admin');
+      onNavigate?.();
+      router.replace('/admin/login');
+    } finally {
+      setIsLoggingOut(false);
+    }
   };
 
   const renderSidebarContent = (onNavigate?: () => void) => (
@@ -119,19 +127,26 @@ export const AdminSidebar = React.memo(function AdminSidebar(_props: AdminSideba
         <Box
           component="button"
           type="button"
+          disabled={isLoggingOut}
+          aria-busy={isLoggingOut || undefined}
           onClick={() => handleAdminLogout(onNavigate)}
           sx={{
             ...backLinkSx,
             background: 'none',
             border: 'none',
             padding: 0,
-            cursor: 'pointer',
+            cursor: isLoggingOut ? 'not-allowed' : 'pointer',
+            opacity: isLoggingOut ? 0.7 : 1,
             font: 'inherit',
             textAlign: 'left',
           }}
         >
-          <LogoutIcon fontSize="small" />
-          <span>Sign out</span>
+          {isLoggingOut ? (
+            <Loader inline size={16} label="Signing out" />
+          ) : (
+            <LogoutIcon fontSize="small" />
+          )}
+          <span>{isLoggingOut ? 'Signing out...' : 'Sign out'}</span>
         </Box>
       </Box>
     </>

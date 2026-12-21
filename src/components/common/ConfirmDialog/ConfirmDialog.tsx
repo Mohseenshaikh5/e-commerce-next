@@ -9,6 +9,7 @@ import {
   DialogActions,
   Button,
 } from '@mui/material';
+import { ActionButton } from '../ActionButton';
 import { ConfirmDialogProps } from './ConfirmDialog.types';
 import * as styles from './ConfirmDialog.styles';
 
@@ -21,11 +22,12 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
   severity = 'primary',
+  loading = false,
 }: ConfirmDialogProps) {
   return (
     <Dialog
       open={open}
-      onClose={onCancel}
+      onClose={loading ? undefined : onCancel}
       PaperProps={{
         sx: styles.paperSx,
       }}
@@ -39,17 +41,18 @@ export function ConfirmDialog({
         </DialogContentText>
       </DialogContent>
       <DialogActions sx={styles.actionsSx}>
-        <Button onClick={onCancel} variant="outlined" color="inherit">
+        <Button onClick={onCancel} variant="outlined" color="inherit" disabled={loading}>
           {cancelText}
         </Button>
-        <Button
+        <ActionButton
+          loading={loading}
           onClick={onConfirm}
           variant="contained"
           color={severity === 'error' ? 'error' : 'primary'}
           autoFocus
         >
           {confirmText}
-        </Button>
+        </ActionButton>
       </DialogActions>
     </Dialog>
   );

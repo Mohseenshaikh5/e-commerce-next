@@ -4,10 +4,8 @@ import * as React from 'react';
 import Link from 'next/link';
 import {
   Box,
-  Button,
   Card,
   Checkbox,
-  CircularProgress,
   FormControlLabel,
   FormHelperText,
   Grid,
@@ -15,6 +13,7 @@ import {
   Typography,
 } from '@mui/material';
 import { Controller } from 'react-hook-form';
+import { ActionButton } from '@/components/common';
 import { PasswordTextField } from '../PasswordTextField';
 import { RegisterFormProps } from './RegisterForm.types';
 import { useRegisterForm } from './useRegisterForm';
@@ -170,24 +169,19 @@ export const RegisterForm = React.memo(function RegisterForm({
             )}
           </Box>
 
-          <Button
+          <ActionButton
             type="submit"
             variant="contained"
             color="primary"
             fullWidth
             size="large"
-            disabled={isSubmitting}
+            loading={isSubmitting}
+            loadingText="Creating account..."
+            spinnerSize={20}
             sx={submitButtonSx}
           >
-            {isSubmitting ? (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <CircularProgress size={20} color="inherit" />
-                <span>Creating account...</span>
-              </Box>
-            ) : (
-              'Create Account'
-            )}
-          </Button>
+            Create Account
+          </ActionButton>
         </Box>
       </Box>
 

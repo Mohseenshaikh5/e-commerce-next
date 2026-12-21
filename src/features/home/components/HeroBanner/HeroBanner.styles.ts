@@ -1,4 +1,5 @@
 import type { SxProps, Theme } from '@mui/material';
+import { tokens } from '@/theme/tokens';
 import type { BannerGradientTheme } from '@/types/banner';
 
 const THEME_GRADIENTS: Record<
@@ -65,7 +66,7 @@ export const getFrontFaceStyles = (
     gridColumn: 1,
     backfaceVisibility: 'hidden',
     WebkitBackfaceVisibility: 'hidden',
-    borderRadius: { xs: '22px', sm: '28px', md: '32px' },
+    borderRadius: tokens.radii.cardSurface,
     background: palette.bg,
     border: '1px solid rgba(181, 72, 93, 0.14)',
     p: { xs: 2.5, sm: 4.5, md: 6 },
@@ -84,7 +85,7 @@ export const backFaceStyles: SxProps<Theme> = {
   backfaceVisibility: 'hidden',
   WebkitBackfaceVisibility: 'hidden',
   transform: 'rotateY(180deg)',
-  borderRadius: { xs: '22px', sm: '28px', md: '32px' },
+  borderRadius: tokens.radii.cardSurface,
   background: 'linear-gradient(135deg, #2A1E1E 0%, #43282D 55%, #5D313C 100%)',
   color: '#FFFFFF',
   p: { xs: 2.5, sm: 4.5, md: 6 },

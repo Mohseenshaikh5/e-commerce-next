@@ -1,4 +1,5 @@
 import { SxProps, Theme } from '@mui/material';
+import { tokens } from '@/theme/tokens';
 
 export const containerStyles: SxProps<Theme> = {
   my: { xs: 6, md: 9 },
@@ -48,7 +49,7 @@ export const concernChipStyles: SxProps<Theme> = {
 };
 
 export const quizCardStyles: SxProps<Theme> = {
-  borderRadius: '28px',
+  borderRadius: tokens.radii.cardSurface,
   backgroundColor: '#2A1E1E',
   color: '#FFFFFF',
   border: 'none',

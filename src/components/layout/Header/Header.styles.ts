@@ -1,4 +1,5 @@
 import { SxProps, Theme } from '@mui/material';
+import { tokens } from '@/theme/tokens';
 
 export const appBarStyles: SxProps<Theme> = {
   backgroundColor: 'background.default',
@@ -96,7 +97,7 @@ export const searchDropdownPaperStyles: SxProps<Theme> = {
   left: 0,
   right: 0,
   zIndex: 1200,
-  borderRadius: 1,
+  borderRadius: tokens.radii.cardSurface,
   overflow: 'hidden',
   maxHeight: 320,
   overflowY: 'auto',

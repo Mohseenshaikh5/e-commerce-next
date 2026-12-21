@@ -1,7 +1,8 @@
 import { SxProps, Theme } from '@mui/material';
+import { tokens } from '@/theme/tokens';
 
 export const kpiCardSx: SxProps<Theme> = {
-  borderRadius: '20px',
+  borderRadius: tokens.radii.cardSurface,
   border: '1px solid',
   borderColor: 'divider',
   backgroundColor: '#FFFFFF',

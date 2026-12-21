@@ -168,7 +168,7 @@ export const theme = createTheme({
     MuiCard: {
       styleOverrides: {
         root: {
-          borderRadius: 24,
+          borderRadius: tokens.radii.cardSurface,
           border: `1px solid ${tokens.colors.border}`,
           boxShadow: 'none',
           backgroundColor: tokens.colors.white,

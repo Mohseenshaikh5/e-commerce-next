@@ -6,13 +6,12 @@ import {
   Card,
   Typography,
   TextField,
-  Button,
   Tab,
   Tabs,
-  CircularProgress,
 } from '@mui/material';
 import Link from 'next/link';
 import { Controller } from 'react-hook-form';
+import { ActionButton } from '@/components/common';
 import { PasswordTextField } from '../PasswordTextField';
 import { LoginFormProps } from './LoginForm.types';
 import { useLoginForm } from './useLoginForm';
@@ -83,24 +82,19 @@ export const LoginForm = React.memo(function LoginForm({
             )}
           />
 
-          <Button
+          <ActionButton
             type="submit"
             variant="contained"
             color="primary"
             fullWidth
             size="large"
-            disabled={isSubmitting}
+            loading={isSubmitting}
+            loadingText="Signing in..."
+            spinnerSize={20}
             sx={submitButtonSx}
           >
-            {isSubmitting ? (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <CircularProgress size={20} color="inherit" />
-                <span>Signing in...</span>
-              </Box>
-            ) : (
-              'Sign In'
-            )}
-          </Button>
+            Sign In
+          </ActionButton>
         </Box>
       </Box>
 

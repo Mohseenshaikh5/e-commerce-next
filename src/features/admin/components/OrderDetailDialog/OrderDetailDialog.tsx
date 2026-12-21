@@ -5,7 +5,6 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -16,6 +15,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import { ActionButton } from '@/components/common';
 import { Order } from '@/types/order';
 import { formatDate, formatPrice } from '@/lib/format';
 import { useInitiateOrderRefundMutation } from '@/store/api/ordersApi';
@@ -444,20 +444,17 @@ export const OrderDetailDialog: React.FC<OrderDetailDialogProps> = ({
                           >
                             Cancel
                           </Button>
-                          <Button
+                          <ActionButton
                             size="small"
                             variant="contained"
                             color="error"
-                            disabled={isRefunding || !isAmountValid}
+                            loading={isRefunding}
+                            disabled={!isAmountValid}
                             onClick={handleConfirmRefund}
-                            startIcon={
-                              isRefunding ? (
-                                <CircularProgress size={14} color="inherit" />
-                              ) : undefined
-                            }
+                            spinnerSize={14}
                           >
                             Confirm Refund
-                          </Button>
+                          </ActionButton>
                         </Box>
                       }
                     >

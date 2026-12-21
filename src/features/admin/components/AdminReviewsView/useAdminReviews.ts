@@ -10,7 +10,10 @@ export const useAdminReviews = () => {
   const { data: reviews = [], isLoading, isFetching, isError, refetch } = useGetReviewsQuery();
   const [moderateReview] = useModerateReviewMutation();
   const [tabFilter, setTabFilter] = React.useState('all');
-  const [moderatingId, setModeratingId] = React.useState<string | null>(null);
+  const [moderatingAction, setModeratingAction] = React.useState<{
+    id: string;
+    status: 'approved' | 'rejected';
+  } | null>(null);
 
   const filteredReviews = React.useMemo(() => {
     if (tabFilter === 'all') return reviews;
@@ -18,7 +21,8 @@ export const useAdminReviews = () => {
   }, [reviews, tabFilter]);
 
   const handleModerate = async (id: string, status: 'approved' | 'rejected') => {
-    setModeratingId(id);
+    if (moderatingAction?.id === id) return;
+    setModeratingAction({ id, status });
     try {
       await moderateReview({ id, status }).unwrap();
       dispatch(
@@ -35,7 +39,7 @@ export const useAdminReviews = () => {
         })
       );
     } finally {
-      setModeratingId(null);
+      setModeratingAction(null);
     }
   };
 
@@ -49,7 +53,8 @@ export const useAdminReviews = () => {
     isFetching,
     isError,
     refetch,
-    moderatingId,
+    moderatingId: moderatingAction?.id ?? null,
+    moderatingStatus: moderatingAction?.status ?? null,
   };
 };
 

@@ -1,7 +1,8 @@
 import { SxProps, Theme } from '@mui/material';
+import { tokens } from '@/theme/tokens';
 
 export const chartCardSx: SxProps<Theme> = {
-  borderRadius: { xs: '18px', sm: '24px' },
+  borderRadius: tokens.radii.cardSurface,
   border: '1px solid',
   borderColor: 'divider',
   backgroundColor: '#FFFFFF',

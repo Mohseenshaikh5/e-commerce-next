@@ -8,13 +8,13 @@ import {
   Typography,
   Button,
   Card,
-  CircularProgress,
 } from '@mui/material';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
 import Link from 'next/link';
 import { formatPrice } from '@/lib/format';
 import { siteConfig } from '@/config/site';
+import { ActionButton } from '@/components/common';
 import { CartItemRow, OrderSummary } from '@/features/cart';
 import { EmptyState } from '@/components/common/EmptyState';
 import { OrderDetailSkeleton } from '@/components/common/LoadingSkeletons';
@@ -147,32 +147,27 @@ export const CheckoutView = React.memo(function CheckoutView({
               <Grid item xs={12} lg={4.5} sx={summaryStickySx}>
                 <OrderSummary
                   actionButton={
-                    <Button
+                    <ActionButton
                       type="submit"
                       variant="contained"
                       color="primary"
                       fullWidth
                       size="large"
-                      disabled={isLoading}
+                      loading={isLoading}
+                      loadingText={
+                        isVerifyingPayment
+                          ? 'Verifying UPI payment...'
+                          : selectedPaymentMethod === 'upi'
+                            ? 'Opening UPI / QR...'
+                            : 'Placing order...'
+                      }
+                      spinnerSize={20}
                       sx={submitButtonSx}
                     >
-                      {isLoading ? (
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                          <CircularProgress size={20} color="inherit" />
-                          <span>
-                            {isVerifyingPayment
-                              ? 'Verifying UPI payment...'
-                              : selectedPaymentMethod === 'upi'
-                                ? 'Opening UPI / QR...'
-                                : 'Placing order...'}
-                          </span>
-                        </Box>
-                      ) : selectedPaymentMethod === 'upi' ? (
-                        `Pay via UPI / QR · ${formatPrice(totals.total)}`
-                      ) : (
-                        `Place COD order · ${formatPrice(totals.total)}`
-                      )}
-                    </Button>
+                      {selectedPaymentMethod === 'upi'
+                        ? `Pay via UPI / QR · ${formatPrice(totals.total)}`
+                        : `Place COD order · ${formatPrice(totals.total)}`}
+                    </ActionButton>
                   }
                 />
               </Grid>

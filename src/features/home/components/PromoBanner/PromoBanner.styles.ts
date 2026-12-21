@@ -1,8 +1,9 @@
 import { SxProps, Theme } from '@mui/material';
+import { tokens } from '@/theme/tokens';
 
 export const bannerCardStyles: SxProps<Theme> = {
   my: { xs: 5, md: 8 },
-  borderRadius: { xs: '20px', sm: '28px' },
+  borderRadius: tokens.radii.cardSurface,
   backgroundColor: 'primary.main',
   color: '#FFFFFF',
   border: 'none',

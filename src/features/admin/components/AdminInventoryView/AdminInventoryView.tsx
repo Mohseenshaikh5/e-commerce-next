@@ -12,13 +12,12 @@ import {
   TableHead,
   TableRow,
   Chip,
-  Button,
-  CircularProgress,
   LinearProgress,
   useMediaQuery,
   useTheme,
 } from '@mui/material';
 import {
+  ActionButton,
   EmptyState,
   QueryErrorState,
   TableSkeleton,
@@ -74,7 +73,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = () => {
                     p: 2,
                     border: '1px solid',
                     borderColor: 'divider',
-                    borderRadius: 3,
+                    borderRadius: '1px',
                     backgroundColor: 'background.default',
                   }}
                 >
@@ -98,17 +97,17 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = () => {
                       }}
                     />
                   </Box>
-                  <Button
+                  <ActionButton
                     size="small"
                     variant="outlined"
                     color="secondary"
                     fullWidth
-                    disabled={isRestocking}
+                    loading={isRestocking}
                     onClick={() => handleQuickAdd(p.id, p.stockCount, 25)}
                     sx={styles.restockBtn}
                   >
-                    {isRestocking ? <CircularProgress size={16} /> : '+25 units'}
-                  </Button>
+                    +25 units
+                  </ActionButton>
                 </Box>
               );
             })}
@@ -154,16 +153,16 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = () => {
                       />
                     </TableCell>
                     <TableCell align="right">
-                      <Button
+                      <ActionButton
                         size="small"
                         variant="outlined"
                         color="secondary"
-                        disabled={restockingId === p.id}
+                        loading={restockingId === p.id}
                         onClick={() => handleQuickAdd(p.id, p.stockCount, 25)}
                         sx={styles.restockBtn}
                       >
-                        {restockingId === p.id ? <CircularProgress size={16} /> : '+25 units'}
-                      </Button>
+                        +25 units
+                      </ActionButton>
                     </TableCell>
                   </TableRow>
                 );

@@ -1,4 +1,5 @@
 import { SxProps, Theme } from '@mui/material';
+import { tokens } from '@/theme/tokens';
 
 export const headerBoxSx: SxProps<Theme> = {
   mb: 4,
@@ -22,7 +23,7 @@ export const ordersListSx: SxProps<Theme> = {
 };
 
 export const orderCardSx: SxProps<Theme> = {
-  borderRadius: 1,
+  borderRadius: tokens.radii.cardSurface,
   border: '1px solid',
   borderColor: 'divider',
   p: { xs: 2.5, sm: 3.5 },

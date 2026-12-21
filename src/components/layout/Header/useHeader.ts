@@ -44,6 +44,7 @@ export function useHeader() {
 
   // User menu anchor
   const [userMenuAnchor, setUserMenuAnchor] = React.useState<null | HTMLElement>(null);
+  const [isLoggingOut, setIsLoggingOut] = React.useState(false);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -105,15 +106,22 @@ export function useHeader() {
   };
 
   const handleLogout = async () => {
-    handleCloseUserMenu();
-    await logout();
-    router.push('/login');
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      handleCloseUserMenu();
+      router.push('/login');
+    } finally {
+      setIsLoggingOut(false);
+    }
   };
 
   return {
     displayCartCount,
     displayWishlistCount,
     displayIsAuthenticated,
+    isLoggingOut,
     searchQuery,
     setSearchQuery,
     searchFocused,

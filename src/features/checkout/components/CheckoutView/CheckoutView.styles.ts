@@ -1,4 +1,5 @@
 import { SxProps, Theme } from '@mui/material';
+import { tokens } from '@/theme/tokens';
 
 export const checkoutWrapperSx: SxProps<Theme> = {
   minHeight: '100vh',
@@ -53,7 +54,7 @@ export const placeholderSx: SxProps<Theme> = {
 };
 
 export const bagCardSx: SxProps<Theme> = {
-  borderRadius: 1,
+  borderRadius: tokens.radii.cardSurface,
   border: '1px solid',
   borderColor: 'divider',
   p: { xs: 2.5, sm: 3.5 },
