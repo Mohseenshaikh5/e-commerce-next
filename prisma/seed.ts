@@ -171,23 +171,60 @@ async function main() {
     },
   });
 
-  // 2. Seed Default OWNER User + Sample Customer
-  const ownerEmail = process.env.SEED_OWNER_EMAIL || 'owner@glowandco.com';
-  const ownerPassword = process.env.SEED_OWNER_PASSWORD || 'AdminPassword@123';
-  const ownerHash = await bcrypt.hash(ownerPassword, 10);
+  // 2. Seed Single OWNER User (never creates duplicate OWNER accounts or overwrites existing credentials)
+  const isProduction = process.env.NODE_ENV === 'production';
+  const rawOwnerEmail = process.env.SEED_OWNER_EMAIL?.trim().toLowerCase();
+  const rawOwnerPassword = process.env.SEED_OWNER_PASSWORD;
 
-  console.log(`👤 Seeding OWNER user (${ownerEmail})...`);
-  await prisma.user.upsert({
-    where: { email: ownerEmail },
-    update: { role: UserRole.OWNER },
-    create: {
-      email: ownerEmail,
-      name: 'Store Owner',
-      passwordHash: ownerHash,
-      role: UserRole.OWNER,
-      phone: '+91 98765 00000',
-    },
+  if (isProduction) {
+    if (!rawOwnerEmail || !rawOwnerPassword) {
+      throw new Error(
+        'SEED_OWNER_EMAIL and SEED_OWNER_PASSWORD must be explicitly set before seeding in production.'
+      );
+    }
+    if (rawOwnerPassword === 'AdminPassword@123' || rawOwnerPassword.length < 8) {
+      throw new Error(
+        'SEED_OWNER_PASSWORD must be changed from the default placeholder and be at least 8 characters.'
+      );
+    }
+  }
+
+  const ownerEmail = rawOwnerEmail || 'owner@glowandco.com';
+  const ownerPassword = rawOwnerPassword || 'AdminPassword@123';
+
+  const existingOwner = await prisma.user.findFirst({
+    where: { role: UserRole.OWNER, deletedAt: null },
+    select: { id: true, email: true },
   });
+
+  if (existingOwner) {
+    console.log(`👤 Existing OWNER account preserved (${existingOwner.email}); skipping duplicate creation.`);
+  } else {
+    const existingByEmail = await prisma.user.findUnique({
+      where: { email: ownerEmail },
+      select: { id: true },
+    });
+
+    if (existingByEmail) {
+      await prisma.user.update({
+        where: { id: existingByEmail.id },
+        data: { role: UserRole.OWNER, deletedAt: null },
+      });
+      console.log(`👤 Promoted existing user (${ownerEmail}) to OWNER without overwriting credentials.`);
+    } else {
+      const ownerHash = await bcrypt.hash(ownerPassword, 12);
+      await prisma.user.create({
+        data: {
+          email: ownerEmail,
+          name: 'Store Owner',
+          passwordHash: ownerHash,
+          role: UserRole.OWNER,
+          phone: '+91 98765 00000',
+        },
+      });
+      console.log(`👤 Created initial OWNER account (${ownerEmail}).`);
+    }
+  }
 
   const demoCustomerHash = await bcrypt.hash('Customer@123', 10);
   const demoCustomer = await prisma.user.upsert({
@@ -229,13 +266,7 @@ async function main() {
     const cat = categoriesData[i];
     const category = await prisma.category.upsert({
       where: { slug: cat.slug },
-      update: {
-        name: cat.name,
-        description: cat.description,
-        tintBg: cat.tintBg,
-        illustrationType: cat.illustrationType,
-        sortOrder: i,
-      },
+      update: {},
       create: {
         name: cat.name,
         slug: cat.slug,
@@ -273,25 +304,7 @@ async function main() {
 
     const product = await prisma.product.upsert({
       where: { slug: prod.slug },
-      update: {
-        name: prod.name,
-        subtitle: prod.subtitle,
-        description: prod.description,
-        howToUse: prod.howToUse,
-        ingredients: prod.ingredients,
-        shippingReturns: prod.shippingReturns,
-        badge: prod.badge,
-        rating: prod.rating || 0,
-        reviewCount: prod.reviewCount || 0,
-        tintBg: prod.tintBg,
-        illustrationType: prod.illustrationType,
-        concerns: prod.concerns || [],
-        skinTypes: prod.skinTypes || [],
-        isBestseller: Boolean(prod.isBestseller),
-        isNew: Boolean(prod.isNew),
-        weightOrVolume: prod.weightOrVolume,
-        categoryId,
-      },
+      update: {},
       create: {
         name: prod.name,
         slug: prod.slug,
@@ -339,13 +352,7 @@ async function main() {
         const sku = `${prod.slug}-${shade.id}`.toUpperCase();
         const variant = await prisma.productVariant.upsert({
           where: { sku },
-          update: {
-            pricePaise,
-            compareAtPricePaise,
-            title: shade.name,
-            options: { shade: { id: shade.id, name: shade.name, hex: shade.hex } },
-            isDefault: index === 0,
-          },
+          update: {},
           create: {
             productId: product.id,
             sku,
@@ -376,12 +383,7 @@ async function main() {
       const sku = `${prod.slug}-DEFAULT`.toUpperCase();
       const variant = await prisma.productVariant.upsert({
         where: { sku },
-        update: {
-          pricePaise,
-          compareAtPricePaise,
-          title: 'Standard',
-          isDefault: true,
-        },
+        update: {},
         create: {
           productId: product.id,
           sku,
@@ -425,13 +427,7 @@ async function main() {
   for (const c of couponsData) {
     await prisma.coupon.upsert({
       where: { code: c.code.toUpperCase() },
-      update: {
-        description: c.description,
-        discountValue: c.discountPercent,
-        minOrderAmountPaise: c.minOrderAmount ? Math.round(c.minOrderAmount * 100) : null,
-        maxDiscountPaise: c.maxDiscount ? Math.round(c.maxDiscount * 100) : null,
-        isActive: c.isActive,
-      },
+      update: {},
       create: {
         code: c.code.toUpperCase(),
         description: c.description,
@@ -495,12 +491,13 @@ async function main() {
       where: { orderNumber },
     });
 
-    // Ensure customer user exists for directory
+    // Ensure customer user exists for directory (normalize email)
+    const normalizedCustomerEmail = ord.customer.email.trim().toLowerCase();
     const customerUser = await prisma.user.upsert({
-      where: { email: ord.customer.email },
+      where: { email: normalizedCustomerEmail },
       update: {},
       create: {
-        email: ord.customer.email,
+        email: normalizedCustomerEmail,
         name: ord.customer.fullName,
         phone: ord.customer.phone,
         passwordHash: demoCustomerHash,
@@ -526,7 +523,7 @@ async function main() {
           paymentMethod,
           couponCode: ord.couponCode,
           customerName: ord.customer.fullName,
-          customerEmail: ord.customer.email,
+          customerEmail: normalizedCustomerEmail,
           customerPhone: ord.customer.phone,
           shippingAddress: ord.shippingAddress,
           trackingNumber: ord.trackingNumber,
