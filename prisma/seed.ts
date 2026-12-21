@@ -13,7 +13,17 @@ import {
 } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
-const prisma = new PrismaClient();
+const seedDatasourceUrl =
+  process.env.DATABASE_URL_UNPOOLED?.trim() || process.env.DATABASE_URL?.trim();
+
+const prisma = new PrismaClient(
+  seedDatasourceUrl ? { datasourceUrl: seedDatasourceUrl } : undefined
+);
+
+const SEED_TX_OPTIONS = {
+  maxWait: 10_000,
+  timeout: 30_000,
+};
 
 const PLACEHOLDER_PASSWORDS = new Set([
   'adminpassword@123',
@@ -331,7 +341,7 @@ export async function seedDatabase(
           },
         });
       }
-    });
+    }, SEED_TX_OPTIONS);
   }
 
   // 3. Seed Categories (never overwrites existing category edits)
@@ -356,7 +366,7 @@ export async function seedDatabase(
       });
       categoryMap.set(cat.slug, category.id);
     }
-  });
+  }, SEED_TX_OPTIONS);
   console.log(`✅ Seeded ${categoriesData.length} categories.`);
 
   // 4. Seed Products, Images, Variants & Inventory atomically per product
@@ -497,7 +507,7 @@ export async function seedDatabase(
           defaultVariant,
         });
       }
-    });
+    }, SEED_TX_OPTIONS);
   }
   console.log(`✅ Seeded ${productsData.length} products.`);
 
@@ -521,7 +531,7 @@ export async function seedDatabase(
         },
       });
     }
-  });
+  }, SEED_TX_OPTIONS);
   console.log(`✅ Seeded ${couponsData.length} coupons.`);
 
   if (seedDemoData) {
@@ -564,7 +574,7 @@ export async function seedDatabase(
           });
         }
       }
-    });
+    }, SEED_TX_OPTIONS);
     console.log(`✅ Seeded ${reviewsData.length} reviews.`);
 
     // 7. Seed Orders & Customer Accounts atomically
@@ -658,7 +668,7 @@ export async function seedDatabase(
             },
           });
         }
-      });
+      }, SEED_TX_OPTIONS);
     }
     console.log(`✅ Seeded ${ordersData.length} orders.`);
   } else {
@@ -720,7 +730,7 @@ export async function seedDatabase(
       });
       console.log('✅ Seeded 3 promotional Hero Banners.');
     }
-  });
+  }, SEED_TX_OPTIONS);
 
   console.log('🎉 Database seed completed successfully!');
 }
