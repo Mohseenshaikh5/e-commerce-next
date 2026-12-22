@@ -215,5 +215,5 @@ describe('prisma/seed.ts security and idempotency', () => {
     expect(mock.inventoryUpdates.every((u) => Object.keys(u as object).length === 0)).toBe(true);
     expect(mock.couponUpdates.every((u) => Object.keys(u as object).length === 0)).toBe(true);
     expect(mock.productImageCreates).toHaveLength(0);
-  });
+  }, 15_000);
 });

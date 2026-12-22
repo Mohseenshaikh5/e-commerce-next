@@ -7,6 +7,7 @@ import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined';
 import RateReviewOutlinedIcon from '@mui/icons-material/RateReviewOutlined';
 import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
+import InsightsOutlinedIcon from '@mui/icons-material/InsightsOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
 
@@ -26,6 +27,7 @@ export const adminNavItems: AdminNavItem[] = [
   { label: 'Reviews', href: '/admin/reviews', icon: <RateReviewOutlinedIcon fontSize="small" /> },
   { label: 'Hero Banners', href: '/admin/banners', icon: <ImageOutlinedIcon fontSize="small" /> },
   { label: 'Store Content', href: '/admin/content', icon: <ImageOutlinedIcon fontSize="small" /> },
+  { label: 'Analytics', href: '/admin/analytics', icon: <InsightsOutlinedIcon fontSize="small" /> },
   { label: 'Reports', href: '/admin/reports', icon: <AssessmentOutlinedIcon fontSize="small" /> },
   { label: 'Settings', href: '/admin/settings', icon: <SettingsOutlinedIcon fontSize="small" /> },
 ];

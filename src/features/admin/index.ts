@@ -8,6 +8,7 @@ export * from './components/ProductForm';
 export * from './components/ReviewModeration';
 
 // Admin Views
+export * from './components/AdminAnalyticsView';
 export * from './components/AdminBannersView';
 export * from './components/AdminDashboardView';
 export * from './components/AdminProductsView';

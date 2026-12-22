@@ -209,10 +209,11 @@ model Product {
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
 
-  category         Category         @relation(fields: [categoryId], references: [id])
-  variants         ProductVariant[]
-  images           ProductImage[]
-  reviews          Review[]
+  category           Category            @relation(fields: [categoryId], references: [id])
+  variants           ProductVariant[]
+  images             ProductImage[]
+  reviews            Review[]
+  analyticsPageViews AnalyticsPageView[]
 
   @@index([categoryId])
   @@index([slug])
@@ -582,4 +583,72 @@ model HeroBanner {
 
   @@index([isActive, displayOrder])
   @@map("hero_banners")
+}
+
+// ----------------------------------------------------
+// FIRST-PARTY WEBSITE VISITOR ANALYTICS
+// ----------------------------------------------------
+
+model AnalyticsVisitor {
+  id           String              @id @default(cuid())
+  visitorId    String              @unique
+  firstVisitAt DateTime            @default(now())
+  lastVisitAt  DateTime            @default(now())
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  sessions     AnalyticsSession[]
+  pageViews    AnalyticsPageView[]
+
+  @@index([firstVisitAt])
+  @@index([lastVisitAt])
+  @@map("analytics_visitors")
+}
+
+model AnalyticsSession {
+  id             String              @id @default(cuid())
+  sessionId      String              @unique
+  visitorId      String
+  startedAt      DateTime            @default(now())
+  lastActivityAt DateTime            @default(now())
+  landingPage    String
+  referrer       String?
+  source         String              @default("Direct")
+  medium         String?
+  campaign       String?
+  deviceType     String              @default("Desktop")
+  browser        String              @default("Other")
+  createdAt      DateTime            @default(now())
+
+  visitor        AnalyticsVisitor    @relation(fields: [visitorId], references: [visitorId], onDelete: Cascade)
+  pageViews      AnalyticsPageView[]
+
+  @@index([visitorId])
+  @@index([startedAt])
+  @@index([lastActivityAt])
+  @@index([source])
+  @@index([deviceType])
+  @@map("analytics_sessions")
+}
+
+model AnalyticsPageView {
+  id        String           @id @default(cuid())
+  visitorId String
+  sessionId String
+  path      String
+  pageType  String           @default("other")
+  productId String?
+  viewedAt  DateTime         @default(now())
+
+  visitor   AnalyticsVisitor @relation(fields: [visitorId], references: [visitorId], onDelete: Cascade)
+  session   AnalyticsSession @relation(fields: [sessionId], references: [sessionId], onDelete: Cascade)
+  product   Product?         @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([visitorId])
+  @@index([sessionId])
+  @@index([path])
+  @@index([viewedAt])
+  @@index([productId])
+  @@index([pageType])
+  @@map("analytics_page_views")
 }

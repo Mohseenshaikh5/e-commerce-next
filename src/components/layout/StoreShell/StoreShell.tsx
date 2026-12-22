@@ -31,6 +31,11 @@ const MobileBottomNav = dynamic(
   () => import('../MobileBottomNav').then((m) => m.MobileBottomNav),
   { ssr: false }
 );
+const StorefrontAnalyticsTracker = dynamic(
+  () =>
+    import('@/features/analytics').then((m) => m.StorefrontAnalyticsTracker),
+  { ssr: false }
+);
 
 export function StoreShell({ children }: StoreShellProps) {
   const pathname = usePathname();
@@ -73,6 +78,9 @@ export function StoreShell({ children }: StoreShellProps) {
       <MobileNavDrawer />
       <SkinQuizModal />
       <MobileBottomNav />
+      <React.Suspense fallback={null}>
+        <StorefrontAnalyticsTracker />
+      </React.Suspense>
       <GlobalToast />
     </Box>
   );
