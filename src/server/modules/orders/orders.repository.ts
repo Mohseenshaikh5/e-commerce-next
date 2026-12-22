@@ -1,5 +1,6 @@
 import 'server-only';
 import crypto from 'node:crypto';
+import bcrypt from 'bcryptjs';
 import {
   OrderStatus,
   PaymentMethod,
@@ -11,6 +12,11 @@ import {
 import { serverEnv } from '../../config/env';
 import { prisma } from '../../db/prisma';
 import { evaluateCouponDiscountPaise } from '../coupons/couponDiscount';
+
+export const ORDER_TX_OPTIONS = {
+  maxWait: 10_000,
+  timeout: 25_000,
+} as const;
 
 const orderInclude = {
   items: {
@@ -52,7 +58,85 @@ export type OrderWithRelations = Prisma.OrderGetPayload<{
   include: typeof orderInclude;
 }>;
 
+type QuoteProductItem = {
+  productId: string;
+  slug?: string;
+  shadeId?: string;
+  shadeName?: string;
+  quantity: number;
+};
+
+type DbProductClient = Pick<Prisma.TransactionClient, 'product'>;
+
 export class OrdersRepository {
+  private async resolveOrderLineItems(
+    db: DbProductClient,
+    items: QuoteProductItem[],
+    includeImages: boolean
+  ) {
+    const productIds = Array.from(
+      new Set(items.map((item) => item.productId).filter(Boolean))
+    );
+    const slugs = Array.from(
+      new Set(
+        items
+          .map((item) => item.slug)
+          .filter((slug): slug is string => Boolean(slug))
+      )
+    );
+
+    const products = await db.product.findMany({
+      where: {
+        deletedAt: null,
+        OR: [
+          ...(productIds.length > 0 ? [{ id: { in: productIds } }] : []),
+          ...(slugs.length > 0 ? [{ slug: { in: slugs } }] : []),
+        ],
+      },
+      include: {
+        ...(includeImages
+          ? { images: { orderBy: { sortOrder: 'asc' as const } } }
+          : {}),
+        variants: {
+          where: { deletedAt: null },
+          include: { inventory: true },
+        },
+      },
+    });
+
+    const byId = new Map(products.map((p) => [p.id, p]));
+    const bySlug = new Map(products.map((p) => [p.slug, p]));
+
+    return items.map((reqItem) => {
+      const product =
+        byId.get(reqItem.productId) ??
+        (reqItem.slug ? bySlug.get(reqItem.slug) : undefined);
+
+      if (!product || product.variants.length === 0) {
+        throw new Error(`PRODUCT_NOT_FOUND:${reqItem.productId}`);
+      }
+
+      let variant =
+        product.variants.find((v) => v.isDefault) || product.variants[0];
+      if (reqItem.shadeId || reqItem.shadeName) {
+        const matched = product.variants.find((v) => {
+          const opts = v.options as {
+            shade?: { id?: string; name?: string };
+          } | null;
+          return (
+            (reqItem.shadeId && opts?.shade?.id === reqItem.shadeId) ||
+            (reqItem.shadeName &&
+              opts?.shade?.name?.toLowerCase() ===
+                reqItem.shadeName.toLowerCase()) ||
+            v.title.toLowerCase() === reqItem.shadeName?.toLowerCase()
+          );
+        });
+        if (matched) variant = matched;
+      }
+
+      return { reqItem, product, variant };
+    });
+  }
   async findAll(userEmail?: string, userId?: string): Promise<OrderWithRelations[]> {
     const customerFilter =
       userId && userEmail
@@ -132,41 +216,12 @@ export class OrdersRepository {
 
     let subtotalPaise = 0;
 
-    for (const reqItem of params.items) {
-      const product = await prisma.product.findFirst({
-        where: {
-          deletedAt: null,
-          OR: [
-            { id: reqItem.productId },
-            ...(reqItem.slug ? [{ slug: reqItem.slug }] : []),
-          ],
-        },
-        include: {
-          variants: {
-            where: { deletedAt: null },
-            include: { inventory: true },
-          },
-        },
-      });
-
-      if (!product || product.variants.length === 0) {
-        throw new Error(`PRODUCT_NOT_FOUND:${reqItem.productId}`);
-      }
-
-      let variant = product.variants.find((v) => v.isDefault) || product.variants[0];
-      if (reqItem.shadeId || reqItem.shadeName) {
-        const matched = product.variants.find((v) => {
-          const opts = v.options as { shade?: { id?: string; name?: string } } | null;
-          return (
-            (reqItem.shadeId && opts?.shade?.id === reqItem.shadeId) ||
-            (reqItem.shadeName &&
-              opts?.shade?.name?.toLowerCase() === reqItem.shadeName.toLowerCase()) ||
-            v.title.toLowerCase() === reqItem.shadeName?.toLowerCase()
-          );
-        });
-        if (matched) variant = matched;
-      }
-
+    const resolvedProducts = await this.resolveOrderLineItems(
+      prisma,
+      params.items,
+      false
+    );
+    for (const { reqItem, product, variant } of resolvedProducts) {
       if (variant.inventory && variant.inventory.quantity < reqItem.quantity) {
         throw new Error(`INSUFFICIENT_STOCK:${product.name}`);
       }
@@ -228,7 +283,7 @@ export class OrdersRepository {
     checkoutIntentId?: string;
     paymentMethod: PaymentMethod;
     couponCode?: string;
-    defaultCustomerHash: string;
+    defaultCustomerHash?: string;
     lockedQuote?: {
       subtotalPaise: number;
       discountPaise: number;
@@ -240,6 +295,7 @@ export class OrdersRepository {
       gatewayReference: string;
       razorpayOrderId?: string;
       razorpayPaymentId?: string;
+      razorpaySignature?: string;
       capturedAt?: Date;
       eventId?: string;
       source?: string;
@@ -261,6 +317,9 @@ export class OrdersRepository {
             razorpayPaymentId:
               params.paymentVerification?.razorpayPaymentId ??
               params.paymentVerification?.gatewayReference,
+            ...(params.paymentVerification?.razorpaySignature
+              ? { razorpaySignature: params.paymentVerification.razorpaySignature }
+              : {}),
           },
         });
 
@@ -309,12 +368,15 @@ export class OrdersRepository {
       }
 
       if (!user) {
+        const fallbackHash =
+          params.defaultCustomerHash ||
+          (await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 10));
         user = await tx.user.create({
           data: {
             email: params.customer.email.toLowerCase(),
             name: params.customer.fullName,
             phone: params.customer.phone,
-            passwordHash: params.defaultCustomerHash,
+            passwordHash: fallbackHash,
             role: UserRole.CUSTOMER,
           },
         });
@@ -353,43 +415,13 @@ export class OrdersRepository {
         thumbnailUrl?: string;
       }> = [];
 
-      for (const reqItem of params.items) {
-        const product = await tx.product.findFirst({
-          where: {
-            deletedAt: null,
-            OR: [
-              { id: reqItem.productId },
-              ...(reqItem.slug ? [{ slug: reqItem.slug }] : []),
-            ],
-          },
-          include: {
-            images: { orderBy: { sortOrder: 'asc' } },
-            variants: {
-              where: { deletedAt: null },
-              include: { inventory: true },
-            },
-          },
-        });
+      const resolvedProducts = await this.resolveOrderLineItems(
+        tx,
+        params.items,
+        true
+      );
 
-        if (!product || product.variants.length === 0) {
-          throw new Error(`PRODUCT_NOT_FOUND:${reqItem.productId}`);
-        }
-
-        // Match shade variant or fallback to default variant
-        let variant = product.variants.find((v) => v.isDefault) || product.variants[0];
-        if (reqItem.shadeId || reqItem.shadeName) {
-          const matched = product.variants.find((v) => {
-            const opts = v.options as { shade?: { id?: string; name?: string } } | null;
-            return (
-              (reqItem.shadeId && opts?.shade?.id === reqItem.shadeId) ||
-              (reqItem.shadeName &&
-                opts?.shade?.name?.toLowerCase() === reqItem.shadeName.toLowerCase()) ||
-              v.title.toLowerCase() === reqItem.shadeName?.toLowerCase()
-            );
-          });
-          if (matched) variant = matched;
-        }
-
+      for (const { reqItem, product, variant } of resolvedProducts) {
         if (variant.inventory) {
           const decremented = await tx.inventory.updateMany({
             where: {
@@ -407,6 +439,9 @@ export class OrdersRepository {
 
         const lineTotalPaise = variant.pricePaise * reqItem.quantity;
         subtotalPaise += lineTotalPaise;
+        const productWithImages = product as typeof product & {
+          images?: Array<{ url: string }>;
+        };
 
         resolvedItems.push({
           variantId: variant.id,
@@ -416,7 +451,7 @@ export class OrdersRepository {
           pricePaise: variant.pricePaise,
           quantity: reqItem.quantity,
           totalPaise: lineTotalPaise,
-          thumbnailUrl: product.images[0]?.url,
+          thumbnailUrl: productWithImages.images?.[0]?.url,
         });
       }
 
@@ -552,19 +587,26 @@ export class OrdersRepository {
         include: orderInclude,
       });
 
+      let linkedIntent = createdOrder.checkoutIntent;
       if (params.checkoutIntentId) {
-        await tx.checkoutIntent.update({
+        linkedIntent = await tx.checkoutIntent.update({
           where: { id: params.checkoutIntentId },
           data: {
             orderId: createdOrder.id,
             orderCreated: true,
             paymentStatus,
           },
+          select: {
+            id: true,
+            razorpayOrderId: true,
+            paymentStatus: true,
+            expiresAt: true,
+          },
         });
       }
 
       const createdPayment = createdOrder.payments[0];
-      await tx.paymentTransaction.create({
+      const createdTransaction = await tx.paymentTransaction.create({
         data: {
           paymentId: createdPayment?.id,
           checkoutIntentId: params.checkoutIntentId,
@@ -580,11 +622,12 @@ export class OrdersRepository {
         },
       });
 
-      return tx.order.findUniqueOrThrow({
-        where: { id: createdOrder.id },
-        include: orderInclude,
-      });
-    });
+      return {
+        ...createdOrder,
+        checkoutIntent: linkedIntent,
+        paymentTransactions: [createdTransaction, ...createdOrder.paymentTransactions],
+      };
+    }, ORDER_TX_OPTIONS);
   }
 
   async updateStatus(

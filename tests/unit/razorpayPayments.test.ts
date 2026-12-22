@@ -1589,4 +1589,156 @@ describe('Priority 1-7: Complete Razorpay Payment Scenarios (16 Scenarios)', () 
     expect(settled.filter((r) => r.status === 'rejected')).toHaveLength(1);
     expect(refundFetchCalls).toBe(1);
   });
+
+  it('23. Handles Prisma P2028 transaction timeout safely without leaking raw error or losing intent', async () => {
+    mockFetchSequence(async (url) => {
+      if (url.endsWith('/orders')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            id: 'order_rzp_p2028',
+            amount: 240000,
+            currency: 'INR',
+            status: 'created',
+          }),
+          text: async () => '',
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          id: 'pay_rzp_p2028',
+          order_id: 'order_rzp_p2028',
+          amount: 240000,
+          currency: 'INR',
+          status: 'captured',
+          method: 'upi',
+        }),
+        text: async () => '',
+      };
+    });
+
+    await service.createRazorpayOrder('usr_1', sampleCheckoutInput);
+
+    const { ordersRepository } = await import('@/server/modules/orders/orders.repository');
+    const txSpy = vi
+      .spyOn(ordersRepository, 'createOrderInTransaction')
+      .mockRejectedValueOnce(Object.assign(new Error('Transaction already closed'), { code: 'P2028' }));
+
+    await expect(
+      service.verifyAndCreateOrder('usr_1', {
+        razorpayOrderId: 'order_rzp_p2028',
+        razorpayPaymentId: 'pay_rzp_p2028',
+        razorpaySignature: signCheckout('order_rzp_p2028', 'pay_rzp_p2028'),
+      })
+    ).rejects.toMatchObject({
+      statusCode: 503,
+      code: 'SERVICE_UNAVAILABLE',
+    });
+
+    txSpy.mockRestore();
+
+    const intent = mem.intents.find((i) => i.razorpayOrderId === 'order_rzp_p2028');
+    expect(intent?.orderCreated).toBe(false);
+    expect(mem.orders).toHaveLength(0);
+    expect(mem.stock).toBe(10);
+  });
+
+  it('24. Reconciles captured payment safely via dryRun -> live recovery -> idempotent duplicate verification', async () => {
+    mockFetchSequence(async (url) => {
+      if (url.endsWith('/orders')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            id: 'order_rzp_recov',
+            amount: 240000,
+            currency: 'INR',
+            status: 'created',
+          }),
+          text: async () => '',
+        };
+      }
+      if (url.endsWith('/orders/order_rzp_recov/payments')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            items: [
+              {
+                id: 'pay_rzp_recov',
+                order_id: 'order_rzp_recov',
+                amount: 240000,
+                currency: 'INR',
+                status: 'captured',
+                method: 'upi',
+              },
+            ],
+          }),
+          text: async () => '',
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          id: 'pay_rzp_recov',
+          order_id: 'order_rzp_recov',
+          amount: 240000,
+          currency: 'INR',
+          status: 'captured',
+          method: 'upi',
+        }),
+        text: async () => '',
+      };
+    });
+
+    await service.createRazorpayOrder('usr_1', sampleCheckoutInput);
+
+    // Step 1: Dry-run reports WOULD_RECOVER_CAPTURED_ORDER with zero DB mutations
+    const drySummary = await service.reconcilePendingIntents(
+      { razorpayOrderId: 'order_rzp_recov', dryRun: true },
+      'owner_1'
+    );
+    expect(drySummary.dryRun).toBe(true);
+    expect(drySummary.recoveredOrders).toBe(1);
+    expect(drySummary.details[0]).toMatchObject({
+      razorpayOrderId: 'order_rzp_recov',
+      razorpayPaymentId: 'pay_rzp_recov',
+      amountPaise: 240000,
+      action: 'WOULD_RECOVER_CAPTURED_ORDER',
+    });
+    expect(mem.orders).toHaveLength(0);
+    expect(mem.stock).toBe(10);
+    expect(mem.audits.some((a) => a.action === 'PAYMENTS_RECONCILED')).toBe(false);
+
+    // Step 2: Live reconcile creates exactly 1 order and decrements stock once
+    const liveSummary = await service.reconcilePendingIntents(
+      { razorpayOrderId: 'order_rzp_recov' },
+      'owner_1'
+    );
+    expect(liveSummary.recoveredOrders).toBe(1);
+    expect(liveSummary.details[0]?.action).toBe('RECOVERED_CAPTURED_ORDER');
+    expect(mem.orders).toHaveLength(1);
+    expect(mem.stock).toBe(8);
+
+    // Step 3: Duplicate verify & second reconcile remain strictly idempotent
+    const dupVerify = await service.verifyAndCreateOrder('usr_1', {
+      razorpayOrderId: 'order_rzp_recov',
+      razorpayPaymentId: 'pay_rzp_recov',
+      razorpaySignature: signCheckout('order_rzp_recov', 'pay_rzp_recov'),
+    });
+    const secondReconcile = await service.reconcilePendingIntents(
+      { razorpayOrderId: 'order_rzp_recov' },
+      'owner_1'
+    );
+    expect(dupVerify.order?.id).toBe(`#${mem.orders[0].orderNumber}`);
+    expect(secondReconcile.recoveredOrders).toBe(0);
+    expect(secondReconcile.unchanged).toBe(1);
+    expect(secondReconcile.details[0]?.action).toBe('ALREADY_LINKED_ORDER');
+    expect(mem.orders).toHaveLength(1);
+    expect(mem.stock).toBe(8);
+  });
 });

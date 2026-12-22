@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { requireAdminSession } from '@/server/modules/auth';
+import { requireOwnerSession } from '@/server/modules/auth';
 import {
   paymentsService,
   reconcilePaymentsSchema,
@@ -10,7 +10,7 @@ import { withErrorHandler } from '@/server/middleware';
 export const dynamic = 'force-dynamic';
 
 export const POST = withErrorHandler(async (request: NextRequest) => {
-  const session = requireAdminSession();
+  const session = requireOwnerSession();
   await checkRateLimit(request, {
     keyPrefix: 'admin-payments-reconcile',
     limit: 10,

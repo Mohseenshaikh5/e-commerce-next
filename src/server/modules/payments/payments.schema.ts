@@ -25,6 +25,7 @@ export const initiateRefundSchema = z.object({
 export const reconcilePaymentsSchema = z.object({
   razorpayOrderId: z.string().trim().min(4).optional(),
   limit: z.number().int().min(1).max(100).optional(),
+  dryRun: z.boolean().optional(),
 });
 
 export type RazorpayCheckoutInput = z.infer<typeof razorpayCheckoutInputSchema>;

@@ -13,7 +13,7 @@ export const paymentOptions: PaymentOption[] = [
     title: 'UPI / QR Scan (Razorpay)',
     subtitle: 'Google Pay, PhonePe, Paytm, BHIM or Scan & Pay QR',
     detail:
-      'Instant secure Razorpay checkout supporting UPI ID, UPI Apps & live QR scan only.',
+      'Instant secure Razorpay checkout supporting UPI ID, UPI Apps & live QR scan. On desktop browsers, choose Scan QR or enter your UPI ID / VPA if UPI apps (such as PhonePe or Google Pay) are not installed on this device.',
   },
   {
     value: 'cod',

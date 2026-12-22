@@ -166,3 +166,14 @@ export function requireAdminSession(): SessionPayload {
   }
   return session;
 }
+
+/**
+ * Strict OWNER authorization guard for sensitive financial/reconciliation actions.
+ */
+export function requireOwnerSession(): SessionPayload {
+  const session = requireAdminSession();
+  if (session.role !== UserRole.OWNER) {
+    throw new ForbiddenError('Owner privileges are required to perform this action.');
+  }
+  return session;
+}

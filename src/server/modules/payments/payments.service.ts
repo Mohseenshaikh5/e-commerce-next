@@ -6,7 +6,6 @@ import {
   Prisma,
   RefundStatus,
 } from '@prisma/client';
-import bcrypt from 'bcryptjs';
 import type { Order } from '@/types/order';
 import { serverEnv } from '../../config/env';
 import { prisma } from '../../db/prisma';
@@ -64,6 +63,7 @@ export interface VerifyPaymentResponse {
 }
 
 export interface ReconciliationSummary {
+  dryRun?: boolean;
   scanned: number;
   recoveredOrders: number;
   updatedAuthorized: number;
@@ -76,6 +76,8 @@ export interface ReconciliationSummary {
     razorpayOrderId: string;
     action: string;
     orderNumber?: string;
+    razorpayPaymentId?: string;
+    amountPaise?: number;
     error?: string;
   }>;
 }
@@ -508,7 +510,12 @@ export class PaymentsService {
       where: { razorpayOrderId },
     });
 
-    if (intent && razorpaySignature && !intent.razorpaySignature) {
+    if (
+      intent &&
+      razorpaySignature &&
+      !intent.razorpaySignature &&
+      payment.status !== 'captured'
+    ) {
       await prisma.checkoutIntent.update({
         where: { id: intent.id },
         data: { razorpaySignature },
@@ -804,10 +811,6 @@ export class PaymentsService {
       );
     }
 
-    const defaultCustomerHash = await bcrypt.hash(
-      crypto.randomBytes(24).toString('hex'),
-      10
-    );
     const sanitizedGatewayResponse = {
       razorpayOrderId,
       razorpayPaymentId: payment.id,
@@ -828,12 +831,12 @@ export class PaymentsService {
         items,
         paymentMethod: PaymentMethod.UPI,
         couponCode,
-        defaultCustomerHash,
         lockedQuote,
         paymentVerification: {
           gatewayReference: payment.id,
           razorpayOrderId,
           razorpayPaymentId: payment.id,
+          razorpaySignature,
           capturedAt: payment.created_at
             ? new Date(payment.created_at * 1000)
             : new Date(),
@@ -851,6 +854,24 @@ export class PaymentsService {
         paymentStatus: 'CAPTURED',
       };
     } catch (err) {
+      const prismaCode =
+        err instanceof Prisma.PrismaClientKnownRequestError
+          ? err.code
+          : (err as { code?: string } | null)?.code;
+      if (prismaCode === 'P2028') {
+        logger.error('Database transaction timeout (P2028) while finalizing payment', {
+          code: prismaCode,
+          razorpayOrderId,
+          razorpayPaymentId: payment.id,
+          intentId: intent?.id ?? null,
+          source,
+        });
+        throw new AppError(
+          'Order confirmation timed out while saving. Your payment was captured safely — please retry or contact support for reconciliation.',
+          503,
+          'SERVICE_UNAVAILABLE'
+        );
+      }
       if (err instanceof Error && err.message.startsWith('INSUFFICIENT_STOCK:')) {
         const productName = err.message.replace('INSUFFICIENT_STOCK:', '');
         return this.handleCapturedOversoldPayment({
@@ -1609,6 +1630,7 @@ export class PaymentsService {
     actorUserId?: string
   ): Promise<ReconciliationSummary> {
     const limit = input.limit ?? 25;
+    const isDryRun = Boolean(input.dryRun);
     const where: Prisma.CheckoutIntentWhereInput = input.razorpayOrderId
       ? { razorpayOrderId: input.razorpayOrderId }
       : {
@@ -1630,6 +1652,7 @@ export class PaymentsService {
     });
 
     const summary: ReconciliationSummary = {
+      ...(isDryRun ? { dryRun: true } : {}),
       scanned: intents.length,
       recoveredOrders: 0,
       updatedAuthorized: 0,
@@ -1648,14 +1671,67 @@ export class PaymentsService {
             intentId: intent.id,
             razorpayOrderId: intent.razorpayOrderId,
             action: 'ALREADY_LINKED_ORDER',
+            orderNumber: intent.orderId,
           });
           continue;
         }
 
         const attempts = await this.fetchRazorpayOrderPayments(intent.razorpayOrderId);
-        const captured = attempts.find((p) => p.status === 'captured');
+        const captured = attempts.find(
+          (p) =>
+            p.status === 'captured' &&
+            Boolean(p.id) &&
+            (!p.order_id || p.order_id === intent.razorpayOrderId)
+        );
 
         if (captured) {
+          if (isDryRun) {
+            const existingByPayment = await ordersRepository.findPaymentByGatewayReference(
+              captured.id
+            );
+            if (existingByPayment?.order) {
+              summary.unchanged += 1;
+              summary.details.push({
+                intentId: intent.id,
+                razorpayOrderId: intent.razorpayOrderId,
+                razorpayPaymentId: captured.id,
+                amountPaise: captured.amount,
+                action: 'ALREADY_RECOVERED',
+                orderNumber: existingByPayment.order.id,
+              });
+              continue;
+            }
+
+            const paidCurrency = (captured.currency || 'INR').toUpperCase();
+            const isMethodValid = !captured.method || captured.method === 'upi';
+            const isAmountValid =
+              paidCurrency === 'INR' && captured.amount === intent.amountPaise;
+
+            if (!isMethodValid || !isAmountValid) {
+              summary.errors += 1;
+              summary.details.push({
+                intentId: intent.id,
+                razorpayOrderId: intent.razorpayOrderId,
+                razorpayPaymentId: captured.id,
+                amountPaise: captured.amount,
+                action: 'DRY_RUN_PAYMENT_MISMATCH',
+                error: !isMethodValid
+                  ? `Unsupported payment method: ${captured.method}`
+                  : `Expected ${intent.amountPaise} INR, received ${captured.amount} ${paidCurrency}`,
+              });
+            } else {
+              summary.recoveredOrders += 1;
+              summary.details.push({
+                intentId: intent.id,
+                razorpayOrderId: intent.razorpayOrderId,
+                razorpayPaymentId: captured.id,
+                amountPaise: captured.amount,
+                action: 'WOULD_RECOVER_CAPTURED_ORDER',
+              });
+            }
+            continue;
+          }
+
           const outcome = await this.finalizePaymentEvent({
             razorpayOrderId: intent.razorpayOrderId,
             payment: captured,
@@ -1667,6 +1743,8 @@ export class PaymentsService {
             summary.details.push({
               intentId: intent.id,
               razorpayOrderId: intent.razorpayOrderId,
+              razorpayPaymentId: captured.id,
+              amountPaise: captured.amount,
               action: outcome.autoRefunded
                 ? 'OVERSOLD_AUTO_REFUNDED'
                 : 'OVERSOLD_NEEDS_REFUND',
@@ -1677,6 +1755,8 @@ export class PaymentsService {
             summary.details.push({
               intentId: intent.id,
               razorpayOrderId: intent.razorpayOrderId,
+              razorpayPaymentId: captured.id,
+              amountPaise: captured.amount,
               action: 'RECOVERED_CAPTURED_ORDER',
               orderNumber: outcome.order.id,
             });
@@ -1685,6 +1765,8 @@ export class PaymentsService {
             summary.details.push({
               intentId: intent.id,
               razorpayOrderId: intent.razorpayOrderId,
+              razorpayPaymentId: captured.id,
+              amountPaise: captured.amount,
               action: 'ALREADY_RECOVERED',
               orderNumber: outcome.order?.id,
             });
@@ -1694,6 +1776,18 @@ export class PaymentsService {
 
         const authorized = attempts.find((p) => p.status === 'authorized');
         if (authorized) {
+          if (isDryRun) {
+            summary.updatedAuthorized += 1;
+            summary.details.push({
+              intentId: intent.id,
+              razorpayOrderId: intent.razorpayOrderId,
+              razorpayPaymentId: authorized.id,
+              amountPaise: authorized.amount,
+              action: 'WOULD_ATTEMPT_CAPTURE_AUTHORIZED',
+            });
+            continue;
+          }
+
           const outcome = await this.finalizePaymentEvent({
             razorpayOrderId: intent.razorpayOrderId,
             payment: authorized,
@@ -1727,6 +1821,16 @@ export class PaymentsService {
               'FAILED'
             )
           ) {
+            if (isDryRun) {
+              summary.markedFailed += 1;
+              summary.details.push({
+                intentId: intent.id,
+                razorpayOrderId: intent.razorpayOrderId,
+                razorpayPaymentId: latestFailed.id,
+                action: 'WOULD_MARK_FAILED',
+              });
+              continue;
+            }
             await prisma.checkoutIntent.update({
               where: { id: intent.id },
               data: {
@@ -1764,6 +1868,15 @@ export class PaymentsService {
         }
 
         if (attempts.length === 0 && isIntentExpired(intent.expiresAt)) {
+          if (isDryRun) {
+            summary.expiredCleaned += 1;
+            summary.details.push({
+              intentId: intent.id,
+              razorpayOrderId: intent.razorpayOrderId,
+              action: 'WOULD_MARK_EXPIRED',
+            });
+            continue;
+          }
           await prisma.checkoutIntent.update({
             where: { id: intent.id },
             data: {
@@ -1813,7 +1926,7 @@ export class PaymentsService {
       }
     }
 
-    if (actorUserId) {
+    if (actorUserId && !isDryRun) {
       await prisma.auditLog.create({
         data: {
           userId: actorUserId,
